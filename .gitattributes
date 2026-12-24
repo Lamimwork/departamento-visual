@@ -1,0 +1,3 @@
+# The pages are single HTML files, and almost all of their content is JavaScript drawing on a canvas.
+# This makes GitHub count them as JavaScript in the language bar of the repository.
+*.html linguist-language=JavaScript
