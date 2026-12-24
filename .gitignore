@@ -1,6 +1,7 @@
-# Dados de quem usa: nunca vão para o repositório.
+# Data of whoever uses the page: it never goes into the repository.
+my-data*.json
 meus-dados*.json
 
-# Protetor de tela: o pacote baixado e o que é compilado.
-protetor/pacotes/
+# Screensaver: the downloaded package and what gets compiled.
+screensaver/packages/
 *.scr

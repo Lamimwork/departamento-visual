@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Panorama dos projetos · ONG Exemplo</title>
-<meta name="claude:search" content="Mapa interativo em três dimensões dos projetos de um departamento de comunicação, no formato de um sistema solar sobre um céu escuro com galáxias ao longe: a equipe em volta de uma estrela, os projetos como planetas em órbitas inclinadas e os itens como luas coloridas pelo estado. Fios luminosos com pulsos ligam os sistemas distantes, numa cúpula sobre o conjunto. A pessoa gira a cena, aproxima, clica num ponto para trazê-lo à frente e acender as ligações dele, e filtra por estado ou por quem está com cada item. Também chamado de grafo de projetos ou mapa de constelação.">
+<title>Project panorama · Example NGO</title>
+<meta name="claude:search" content="Interactive three-dimensional map of the projects of a communications department, laid out as a solar system on a dark sky with distant galaxies: the team around a star, the projects as planets on tilted orbits and the items as moons colored by their state. Glowing threads with pulses link distant systems, in a dome over the whole. You turn the scene, zoom in, click a point to bring it forward and light up its links, and filter by state or by who has each item. Also called a project graph or a constellation map.">
 
 <style>
 :root{
@@ -25,7 +25,7 @@ button{cursor:pointer}
 .vidro{background:var(--vidro);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
   border:1px solid var(--borda);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
 
-/* topo */
+/* top */
 .topo{position:fixed;top:14px;left:14px;z-index:4;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;max-width:calc(100vw - 28px)}
 .titulo{padding:9px 14px}
 .titulo h1{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em}
@@ -39,7 +39,7 @@ button{cursor:pointer}
 #resultados button:hover,#resultados button:focus-visible{background:rgba(255,255,255,.08)}
 #resultados small{color:var(--txt2);margin-left:auto;white-space:nowrap}
 
-/* gaveta */
+/* drawer */
 .abre-gaveta{position:fixed;top:14px;right:14px;z-index:5;height:42px;padding:0 14px;border-radius:999px}
 .gaveta{position:fixed;top:66px;right:14px;max-height:calc(100vh - 140px);width:300px;z-index:4;padding:14px;overflow:auto;
   transition:transform .25s ease,opacity .25s ease}
@@ -52,11 +52,11 @@ button{cursor:pointer}
 .ficha:hover{background:rgba(255,255,255,.10)}
 .ficha[aria-pressed="true"]{background:rgba(92,196,207,.20);border-color:rgba(92,196,207,.65)}
 .ponto{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}
-.ponto.construcao{background:linear-gradient(90deg,var(--c) 50%,transparent 50%);border:1.5px solid var(--c)}
-.ponto.travado{background:linear-gradient(var(--c) 38%,#fff 38% 62%,var(--c) 62%)}
-.ponto.concluido{display:grid;place-items:center;font-size:9px;line-height:1;color:#fff} .ponto.concluido::after{content:"✓"}
-.ponto.sistema{border-radius:3px}
-.ponto.nota{transform:scale(.6)}
+.ponto.building{background:linear-gradient(90deg,var(--c) 50%,transparent 50%);border:1.5px solid var(--c)}
+.ponto.blocked{background:linear-gradient(var(--c) 38%,#fff 38% 62%,var(--c) 62%)}
+.ponto.done{display:grid;place-items:center;font-size:9px;line-height:1;color:#fff} .ponto.done::after{content:"✓"}
+.ponto.system{border-radius:3px}
+.ponto.note{transform:scale(.6)}
 .datas{list-style:none;margin:0;padding:0}
 .datas button{display:grid;grid-template-columns:86px 1fr;gap:8px;width:100%;text-align:left;background:transparent;border:0;
   border-radius:9px;padding:6px 7px;font-size:13px}
@@ -66,7 +66,7 @@ button{cursor:pointer}
 .formas li{margin:3px 0} .formas b{color:var(--c);font-weight:650}
 .rodape-gaveta{margin:14px 0 0;font-size:12px;color:var(--txt2)}
 
-/* inspetor */
+/* inspector */
 .inspetor{position:fixed;left:14px;bottom:72px;width:320px;max-width:calc(100vw - 28px);max-height:min(62vh,560px);
   z-index:4;padding:14px 14px 12px;overflow:auto;display:none}
 .inspetor.aberto{display:block}
@@ -88,7 +88,7 @@ button{cursor:pointer}
 .vizinho .ponto{transform:translateY(-1px)}
 .vizinho small{color:var(--txt2);margin-left:auto;text-align:right;font-size:12px}
 
-/* faixa de baixo e dica */
+/* bottom bar and tooltip */
 .faixa{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;padding:6px;border-radius:999px;max-width:calc(100vw - 28px)}
 .faixa .fichas{justify-content:center}
 .faixa .ficha{border-color:transparent;background:transparent}
@@ -97,7 +97,7 @@ button{cursor:pointer}
 #dica b{display:block;font-weight:600}
 #dica span{color:var(--txt2);font-size:12px}
 
-/* passeio: a cena anda sozinha, sem os painéis, e um cartão mostra as listas. É o modo do protetor de tela */
+/* tour: the scene moves on its own, without the panels, and a card shows the lists. It is the screensaver mode */
 body.passeio,body.passeio *{cursor:none !important}
 body.passeio .topo,body.passeio .abre-gaveta,body.passeio .gaveta,body.passeio .inspetor,body.passeio .faixa,body.passeio #dica{display:none !important}
 .cartao{position:fixed;top:50%;left:4vw;z-index:4;width:min(34vw,500px);min-width:290px;max-height:84vh;overflow:hidden;
@@ -131,7 +131,7 @@ body.passeio #assina{opacity:.5}
   .ficha{min-height:40px}
 }
 @media (prefers-reduced-motion:reduce){ .gaveta,#ceu{transition:none} }
-/* só na versão pública: início */
+/* public version only: start */
 .boas{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;width:min(560px,calc(100vw - 28px));
   max-height:calc(100vh - 28px);overflow:auto;padding:20px 22px 16px}
 .boas[hidden],.solte[hidden]{display:none}
@@ -149,356 +149,359 @@ body.passeio #assina{opacity:.5}
 .solte{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(3,7,10,.55);pointer-events:none}
 .solte .vidro{padding:18px 26px;font-size:17px;border-style:dashed;border-color:rgba(92,196,207,.7)}
 body.passeio .boas{display:none}
-/* só na versão pública: fim */
+/* public version only: end */
 </style>
 </head>
 <body>
 <canvas id="ceu" aria-hidden="true"></canvas>
-<canvas id="cena" role="img" aria-label="Mapa em três dimensões dos projetos do departamento de Comunicação da ONG Exemplo. Use a busca ou os filtros para navegar pelos pontos."></canvas>
+<canvas id="cena" role="img" aria-label="Three-dimensional map of the projects of the Communications department of the Example NGO. Use the search or the filters to move between the points."></canvas>
 
 <div class="topo">
   <div class="titulo vidro">
-    <h1>Panorama dos projetos</h1>
-    <p>estado em <span id="estadoEm"></span></p>
+    <h1>Project panorama</h1>
+    <p>as of <span id="estadoEm"></span></p>
   </div>
   <div class="busca vidro">
-    <input id="busca" type="search" autocomplete="off" placeholder="Buscar ( / )" aria-label="Buscar ponto no mapa" aria-controls="resultados">
+    <input id="busca" type="search" autocomplete="off" placeholder="Search ( / )" aria-label="Search for a point on the map" aria-controls="resultados">
     <div id="resultados" class="vidro"></div>
   </div>
 </div>
 
-<button id="abreGaveta" class="abre-gaveta vidro" aria-expanded="false" aria-controls="gaveta">Mais</button>
+<button id="abreGaveta" class="abre-gaveta vidro" aria-expanded="false" aria-controls="gaveta">More</button>
 
-<aside id="gaveta" class="gaveta vidro fechada" aria-label="Filtros e legenda">
-  <h2>Está com</h2>
+<aside id="gaveta" class="gaveta vidro fechada" aria-label="Filters and legend">
+  <h2>Who has it</h2>
   <div class="fichas" id="fichasPessoa"></div>
-  <h2>Próximas datas</h2>
+  <h2>Coming dates</h2>
   <ul class="datas" id="datas"></ul>
-  <h2>Mostrar sempre</h2>
+  <h2>Always show</h2>
   <div class="fichas" id="fichasCamada"></div>
-  <h2>Passeio</h2>
-  <div class="fichas"><button class="ficha" id="btPasseio">Começar o passeio</button></div>
-  <h2>Como ler</h2>
+  <h2>Tour</h2>
+  <div class="fichas"><button class="ficha" id="btPasseio">Start the tour</button></div>
+  <h2>How to read it</h2>
   <ul class="formas">
-    <li>Planeta é projeto; as luas são os itens dele. Mais luas, planeta maior. Os projetos se repartem em três órbitas.</li>
-    <li>No centro, a equipe em volta da estrela. Os satélites são os sistemas; as pedras pequenas, datas e notas.</li>
-    <li><b style="--c:#5cc4cf">Fio azul</b>: um alimenta o outro; o pulso corre no sentido.</li>
-    <li><b style="--c:#ff5448">Tracejado vermelho</b>: um segura o outro.</li>
-    <li><b style="--c:#ecb860">Fio dourado</b>: está com a pessoa.</li>
-    <li><b style="--c:#ff5448">Anel vermelho pulsando</b>: urgente.</li>
-    <li>Clicar traz o ponto para a frente e acende os fios dele; rolar mergulha no sistema. Arrastar gira, R reenquadra, Espaço liga e desliga o giro, Esc limpa.</li>
-    <li>No passeio (tecla P), a cena anda sozinha de sistema em sistema e mostra as listas de cada um; qualquer tecla ou clique encerra.</li>
+    <li>A planet is a project; its moons are that project's items. More moons, bigger planet. The projects are spread over three orbits.</li>
+    <li>At the center, the team around the star. The satellites are the systems; the small rocks are dates and notes.</li>
+    <li><b style="--c:#5cc4cf">Blue thread</b>: one feeds the other; the pulse runs in that direction.</li>
+    <li><b style="--c:#ff5448">Red dashes</b>: one holds the other up.</li>
+    <li><b style="--c:#ecb860">Gold thread</b>: that person has it.</li>
+    <li><b style="--c:#ff5448">Pulsing red ring</b>: urgent.</li>
+    <li>Clicking brings the point forward and lights up its threads; scrolling dives into the system. Drag to turn, R reframes, Space turns the spin on and off, Esc clears.</li>
+    <li>On the tour (P key), the scene moves on its own from system to system and shows the lists of each one; any key or click ends it.</li>
   </ul>
-  <p class="rodape-gaveta">Dados de exemplo: tudo aqui é inventado.</p>
+  <p class="rodape-gaveta">Example data: everything here is made up.</p>
 </aside>
 
-<section id="inspetor" class="inspetor vidro" aria-live="polite" aria-label="Detalhes do ponto selecionado"></section>
+<section id="inspetor" class="inspetor vidro" aria-live="polite" aria-label="Details of the selected point"></section>
 
-<footer class="faixa vidro" aria-label="Filtrar por estado"><div class="fichas" id="fichasEstado"></div></footer>
-<!-- só na versão pública: início -->
+<footer class="faixa vidro" aria-label="Filter by state"><div class="fichas" id="fichasEstado"></div></footer>
+<!-- public version only: start -->
 <div id="boas" class="boas vidro" role="dialog" aria-labelledby="boasT" hidden>
-  <button class="fecha" id="boasFecha" aria-label="Fechar">✕</button>
-  <h2 id="boasT">Este departamento é de exemplo</h2>
-  <p id="boasAbre">Tudo o que aparece aqui é inventado. Para ver o seu trabalho no lugar, são três passos.</p>
+  <button class="fecha" id="boasFecha" aria-label="Close">✕</button>
+  <h2 id="boasT">This department is an example</h2>
+  <p id="boasAbre">Everything shown here is made up. To see your own work in its place, there are three steps.</p>
   <ol>
-    <li><b>Passeie pelo exemplo.</b> Arraste para girar, clique num planeta, role para mergulhar. O seu vai ficar assim.</li>
-    <li><b>Monte o seu arquivo.</b> Entregue o roteiro ao seu assistente de IA, na pasta onde estão os seus arquivos de trabalho. Ele lê as suas áreas, tarefas e processos e escreve o <code>meus-dados.json</code>.</li>
-    <li><b>Traga o arquivo para cá.</b> Arraste o <code>.json</code> para esta página ou use o botão abaixo. Ele fica guardado só neste navegador: a página não envia nada a lugar nenhum.</li>
+    <li><b>Tour the example.</b> Drag to turn, click a planet, scroll to dive in. Yours will look like this.</li>
+    <li><b>Build your file.</b> Hand the guide to your AI assistant, in the folder where your work files are. It reads your areas, tasks and processes and writes <code>my-data.json</code>.</li>
+    <li><b>Bring the file here.</b> Drag the <code>.json</code> onto this page or use the button below. It is kept only in this browser: the page sends nothing anywhere.</li>
   </ol>
   <div class="fichas">
-    <button class="ficha" id="boasRoteiro">Copiar o roteiro</button>
-    <button class="ficha" id="boasCarrega">Carregar o meu arquivo</button>
-    <button class="ficha" id="boasExemplo">Ver o exemplo</button>
+    <button class="ficha" id="boasRoteiro">Copy the guide</button>
+    <button class="ficha" id="boasCarrega">Load my file</button>
+    <button class="ficha" id="boasExemplo">See the example</button>
   </div>
   <p class="nota" id="boasNota" role="status"></p>
-  <p class="nota">Também vira protetor de tela do Windows: as instruções estão na pasta <code>protetor</code> do repositório.</p>
+  <p class="nota">It also works as a Windows screensaver: the instructions are in the <code>screensaver</code> folder of the repository.</p>
 </div>
 <div id="problemas" class="boas vidro" role="alertdialog" aria-labelledby="probT" hidden>
-  <button class="fecha" id="probFecha" aria-label="Fechar">✕</button>
-  <h2 id="probT">O arquivo precisa de ajustes</h2>
-  <p>A página continua com os dados de antes. Devolva esta lista ao seu assistente de IA: ele corrige o arquivo.</p>
+  <button class="fecha" id="probFecha" aria-label="Close">✕</button>
+  <h2 id="probT">The file needs fixing</h2>
+  <p>The page keeps showing the data it had. Give this list back to your AI assistant: it will fix the file.</p>
   <ul id="probLista"></ul>
-  <div class="fichas"><button class="ficha" id="probCopia">Copiar a lista</button></div>
+  <div class="fichas"><button class="ficha" id="probCopia">Copy the list</button></div>
   <p class="nota" id="probNota" role="status"></p>
 </div>
-<div id="solte" class="solte" hidden><div class="vidro">Solte o arquivo <code>.json</code> aqui</div></div>
+<div id="solte" class="solte" hidden><div class="vidro">Drop the <code>.json</code> file here</div></div>
 <input type="file" id="arquivoDados" accept=".json,application/json" hidden>
-<!-- só na versão pública: fim -->
+<!-- public version only: end -->
 <div id="dica" class="vidro"></div>
 <aside id="cartao" class="cartao vidro" aria-hidden="true"></aside>
 <div id="assina" aria-hidden="true"></div>
 
 <script>
 /* ======================================================================
-   DADOS — exemplo inventado (ONG Exemplo, departamento de Comunicação).
-   Cópia embutida de dados/exemplo.json, com o mesmo conteúdo: a página
-   abre sozinha, sem ler o arquivo. Mudou um, muda o outro.
-   O mapa usa:
-     nos e ligacoes — o modelo comum às duas páginas do repositório;
-     nucleo e datas — o ponto central e as próximas datas, só do panorama;
-     estadoEm       — a data mostrada junto do título.
-   posicoesEm, hoje, onde e feitos são do campus e não aparecem aqui.
-   Quem traz o próprio arquivo (adaptar/roteiro.txt diz como montá-lo) vê
-   os dados dele no lugar do exemplo; as regras estão em confereDados.
-   Nó:      id, n (nome), t (projeto | item | pessoa | sistema),
-            g (id da área a que pertence), e (rodando | construcao |
-            travado | concluido | nota), u (urgente), r (resumo), d (detalhes)
-   Ligação: a → b, k (alimenta | trava | depende), nota
-            "trava":   a segura b (b espera por a)
-            "depende": a é a pessoa, b é o que está com ela
-   As ligações de estrutura (área → item) saem sozinhas do campo g.
+   DATA — made-up example (Example NGO, Communications department).
+   Embedded copy of data/example.json, with the same content: the page
+   opens on its own, without reading the file. Change one, change the other.
+   The map uses:
+     nodes and links — the model shared by the two pages of the repository;
+     core and dates  — the central point and the coming dates, panorama only;
+     asOf            — the date shown next to the title;
+     lang            — "pt" shows the page in Portuguese (otherwise, English).
+   positionsAt, today, where and done belong to the campus and do not show here.
+   Whoever brings their own file (adapt/guide.txt says how to build it) sees
+   their data in place of the example; the rules are in confereDados.
+   Node: id, n (name), t (project | item | person | system),
+         g (id of the area it belongs to), e (running | building |
+         blocked | done | note), u (urgent), r (summary), d (details)
+   Link: a → b, k (feeds | blocks | depends), note
+         "blocks":  a holds b up (b waits for a)
+         "depends": a is the person, b is what that person has
+   The structural links (area → item) come from the g field on their own.
    ====================================================================== */
 const EXEMPLO = {
-  "versao": "exemplo-2",
-  "estadoEm": "14/03/2030",
-  "posicoesEm": "14/03, 17h30",
-  "hoje": ["news-pontos","fil-folhetos","sis-impressao"],
-  "onde": {
-    "ana": {"sala":"site","motivo":"Último commit do dia: a página de voluntariado, às 16h40."},
-    "claude": {"sala":"site","motivo":"Montou a primeira versão das páginas de como ajudar."},
-    "bruno": {"sala":"site","motivo":"Último commit do dia: o menu novo, às 17h10."},
-    "caio": {"sala":"filial","motivo":"Sem commits. Fica na sala da última entrega: as fotos do mutirão (07/03)."},
-    "direcao": {"sala":"acervo","motivo":"Sem commits. Fica na recepção."}
+  "version": "example-3",
+  "asOf": "Mar 14, 2030",
+  "positionsAt": "Mar 14, 5:30 pm",
+  "today": ["news-signup","branch-flyers","sys-print"],
+  "where": {
+    "ana": {"room":"site","reason":"Last commit of the day: the volunteering page, at 4:40 pm."},
+    "claude": {"room":"site","reason":"Built the first draft of the how-to-help pages."},
+    "bruno": {"room":"site","reason":"Last commit of the day: the new menu, at 5:10 pm."},
+    "caio": {"room":"branch","reason":"No commits. Stays in the room of the last delivery: the photos of the volunteer day (Mar 7)."},
+    "president": {"room":"library","reason":"No commits. Stays at the front desk."}
   },
-  "feitos": {
-    "seo": [["14/03","Lote de dez artigos revisado"],["13/03","Artigo sobre economia de água agendado"],["12/03","Mapa de temas com vinte buscas novas"],["11/03","Fontes dos artigos de fevereiro conferidas"]],
-    "redes": [["14/03","Calendário de abril fechado"],["12/03","Roteiro da série de bastidores aprovado"]],
-    "radar": [["14/03","Duas rodadas, quatro pautas aproveitadas"],["13/03","Fonte de avisos do tempo incluída"],["11/03","Itens repetidos mapeados"]],
-    "dados": [["11/03","Relatório semanal entregue"],["08/03","Painel de fevereiro apresentado"],["07/03","Metas do trimestre anotadas no painel"]],
-    "ads": [["14/03","Campanhas conferidas, sem alerta"],["12/03","Anúncio da campanha de inverno criado, pausado"],["08/03","Palavras sem clique retiradas"]],
-    "news": [["05/03","Edição de março enviada"],["04/03","Mensagem de boas-vindas reescrita"]],
-    "imprensa": [["13/03","Política de imprensa publicada"],["12/03","Roteiro de crise, primeira versão"],["11/03","Três pedidos de jornalistas respondidos"],["07/03","Modelo de registro de pedidos pronto"]],
-    "campanha": [["14/03","Oitavo ponto de coleta confirmado"],["12/03","Texto do cartaz aprovado"],["10/03","Lista de comércios para visitar fechada"]],
-    "site": [["14/03","Menu novo desenhado"],["13/03","Página de voluntariado reescrita"],["11/03","Teste do menu com duas pessoas"]],
-    "filial": [["13/03","Dois posts publicados"],["12/03","Página com os horários novos"],["07/03","Fotos do mutirão recebidas"]],
+  "done": {
+    "seo": [["Mar 14","Batch of ten articles reviewed"],["Mar 13","Water-saving article scheduled"],["Mar 12","Topic map with twenty new searches"],["Mar 11","Sources of the February articles checked"]],
+    "social": [["Mar 14","April calendar closed"],["Mar 12","Script of the behind-the-scenes series approved"]],
+    "radar": [["Mar 14","Two rounds, four stories used"],["Mar 13","Weather alert source added"],["Mar 11","Duplicate items mapped"]],
+    "data": [["Mar 11","Weekly report delivered"],["Mar 8","February dashboard presented"],["Mar 7","Quarter goals noted on the dashboard"]],
+    "ads": [["Mar 14","Campaigns checked, no alerts"],["Mar 12","Winter campaign ad created, paused"],["Mar 8","Keywords with no clicks removed"]],
+    "news": [["Mar 5","March issue sent"],["Mar 4","Welcome message rewritten"]],
+    "press": [["Mar 13","Press policy published"],["Mar 12","Crisis playbook, first draft"],["Mar 11","Three journalist requests answered"],["Mar 7","Request log template ready"]],
+    "campaign": [["Mar 14","Eighth collection point confirmed"],["Mar 12","Poster copy approved"],["Mar 10","List of shops to visit closed"]],
+    "site": [["Mar 14","New menu designed"],["Mar 13","Volunteering page rewritten"],["Mar 11","Menu tested with two people"]],
+    "branch": [["Mar 13","Two posts published"],["Mar 12","Page with the new opening hours"],["Mar 7","Photos of the volunteer day received"]],
     "hist": [],
-    "en": [],
-    "sistema": [["14/03","Calendário abre direto na semana atual"],["12/03","Filtro por responsável no calendário"],["11/03","Manual do sistema revisado"]],
-    "acervo": [["14/03","Pendências da semana revisadas"],["13/03","Histórico de fevereiro arquivado"],["11/03","Regras de imprensa incluídas"]]
+    "es": [],
+    "system": [["Mar 14","Calendar opens straight on the current week"],["Mar 12","Filter by owner on the calendar"],["Mar 11","System manual revised"]],
+    "library": [["Mar 14","Week's open items reviewed"],["Mar 13","February history archived"],["Mar 11","Press rules added"]]
   },
-  "nos": [
-    {"id":"seo","n":"Artigos SEO","t":"projeto","e":"rodando","r":"Artigos para quem busca ajuda e informação no site; dois por dia útil.","d":["Cada artigo responde a uma busca só.","Toda orientação leva fonte oficial."]},
-    {"id":"redes","n":"Redes Sociais","t":"projeto","e":"rodando","r":"Posts, vídeos curtos e respostas nas redes da organização.","d":["Três posts por semana.","Toda arte passa por revisão antes de sair."]},
-    {"id":"radar","n":"Radar de pautas","t":"projeto","g":"redes","e":"rodando","r":"Leitura diária de notícias e avisos que podem virar pauta.","d":["Duas rodadas por dia.","Só entra o que tem fonte."]},
-    {"id":"dados","n":"Tráfego e Dados","t":"projeto","e":"rodando","r":"Números de visita, busca e alcance, lidos toda semana."},
-    {"id":"ads","n":"Anúncios de busca","t":"projeto","e":"rodando","r":"Anúncios nos buscadores, com verba mensal pequena e teto por dia.","d":["Campanha nova nasce pausada; uma pessoa ativa."]},
-    {"id":"news","n":"Newsletter","t":"projeto","e":"construcao","r":"Boletim mensal por e-mail: inscrição, boas-vindas e as edições de cada mês."},
-    {"id":"imprensa","n":"Imprensa","t":"projeto","e":"construcao","r":"Relação com jornalistas: sala de imprensa, lista de contatos e resposta a pedidos.","d":["Todo pedido tem resposta no mesmo dia.","Ninguém dá entrevista sem treino antes."]},
-    {"id":"campanha","n":"Campanha de inverno","t":"projeto","e":"construcao","r":"Arrecadação de agasalhos, com cafés e padarias do bairro como pontos de coleta."},
-    {"id":"site","n":"Site institucional","t":"projeto","e":"construcao","r":"Reforma do site: menu mais simples e páginas novas.","d":["Nada vai ao ar sem teste com gente de fora."]},
-    {"id":"filial","n":"Filial da Serra","t":"projeto","e":"construcao","r":"Apoio à comunicação da filial: redes, página e material de divulgação."},
-    {"id":"hist","n":"História da ONG","t":"projeto","e":"concluido","r":"Página com a linha do tempo da organização."},
-    {"id":"en","n":"Tradução EN","t":"projeto","e":"concluido","r":"Páginas principais e notícias do site em inglês."},
-    {"id":"sistema","n":"Sistema interno","t":"sistema","r":"Onde pautas, calendário e aprovações ficam registrados.","d":["Tudo o que é publicado passa por ele.","O que está no ar vale mais que qualquer anotação."]},
-    {"id":"acervo","n":"Acervo","t":"sistema","r":"Pasta de trabalho do departamento: regras, histórico e as pendências de todas as frentes."},
-    {"id":"ana","n":"Ana","t":"pessoa","r":"Redatora: textos, pautas e o dia a dia das redes."},
-    {"id":"bruno","n":"Bruno","t":"pessoa","r":"Coordenador de Comunicação: aprova, publica e cuida do código."},
-    {"id":"caio","n":"Caio","t":"pessoa","r":"Designer: artes e vídeos."},
-    {"id":"direcao","n":"Dora","t":"pessoa","r":"Presidente: assina e fala pela organização."},
-    {"id":"claude","n":"Claude","t":"pessoa","r":"Assistente de IA: pesquisa, redige, confere e programa."},
-    {"id":"seo-lote","n":"Lote da semana","t":"item","g":"seo","e":"rodando","r":"Dez artigos da semana escritos e revisados; saem dois por dia."},
-    {"id":"seo-mapa","n":"Mapa de temas","t":"item","g":"seo","e":"rodando","r":"Uma busca por página, para um artigo não disputar com outro."},
-    {"id":"seo-fontes","n":"Conferência de fontes","t":"item","g":"seo","e":"rodando","r":"Orientação de saúde ou segurança só sai com fonte oficial conferida."},
-    {"id":"seo-antigos","n":"Revisão dos artigos antigos","t":"item","g":"seo","e":"construcao","r":"Reler os artigos do ano passado e atualizar datas, links e números."},
-    {"id":"seo-agua","n":"Dia da água, 22/03","t":"item","g":"seo","e":"nota","r":"O artigo sobre economia de água precisa sair até a véspera."},
-    {"id":"seo-julho","n":"Pausa de julho","t":"item","g":"seo","e":"nota","r":"Em julho o ritmo cai para um artigo por dia."},
-    {"id":"seo-medida","n":"Medida do trimestre","t":"item","g":"seo","e":"nota","r":"No fim de março, comparar as visitas dos artigos novos com as dos antigos."},
-    {"id":"redes-calendario","n":"Calendário do mês","t":"item","g":"redes","e":"rodando","r":"Posts do mês planejados, com data, formato e responsável."},
-    {"id":"redes-respostas","n":"Respostas a comentários","t":"item","g":"redes","e":"rodando","r":"Comentários e mensagens respondidos em até um dia útil."},
-    {"id":"redes-bastidores","n":"Série de bastidores","t":"item","g":"redes","e":"construcao","r":"Cinco posts sobre um dia de trabalho da equipe; faltam as fotos de duas áreas."},
-    {"id":"redes-video","n":"Vídeo curto do voluntariado","t":"item","g":"redes","e":"construcao","r":"Roteiro aprovado; a gravação está marcada para a semana que vem."},
-    {"id":"redes-bio","n":"Bio e destaques","t":"item","g":"redes","e":"construcao","r":"Reescrever a bio e reorganizar os destaques por assunto."},
-    {"id":"redes-tom","n":"Guia de tom de voz","t":"item","g":"redes","e":"construcao","r":"Uma página com exemplos de como a organização fala e do que evita."},
-    {"id":"redes-enquete","n":"Enquete com seguidores","t":"item","g":"redes","e":"construcao","r":"Perguntar que assuntos o público quer ver no próximo trimestre."},
-    {"id":"radar-rodadas","n":"Rodadas diárias","t":"item","g":"radar","e":"rodando","r":"Leitura das fontes de manhã e à tarde, com o que vale virar pauta."},
-    {"id":"radar-fontes","n":"Lista de fontes","t":"item","g":"radar","e":"construcao","r":"Tirar as fontes que não rendem e incluir os avisos do tempo."},
-    {"id":"radar-clima","n":"Avisos de clima agrupados","t":"item","g":"radar","e":"construcao","r":"Um item por evento de chuva ou calor, em vez de um por aviso."},
-    {"id":"radar-repetidos","n":"Filtro de repetidos","t":"item","g":"radar","e":"construcao","r":"A mesma notícia chega por três fontes; mostrar uma vez só."},
-    {"id":"dados-semanal","n":"Relatório semanal","t":"item","g":"dados","e":"rodando","r":"Visitas, buscas e páginas mais lidas, toda segunda-feira."},
-    {"id":"dados-painel","n":"Painel do mês","t":"item","g":"dados","e":"rodando","r":"Resumo do alcance das redes e do site para a reunião mensal."},
-    {"id":"ads-campanhas","n":"Campanhas no ar","t":"item","g":"ads","e":"rodando","r":"Duas campanhas ativas, conferidas todo dia útil."},
-    {"id":"ads-horarios","n":"Horário dos anúncios","t":"item","g":"ads","e":"construcao","r":"Mostrar os anúncios só de dia, quando há quem atenda o telefone."},
-    {"id":"news-edicao","n":"Edição do mês","t":"item","g":"news","e":"rodando","r":"A edição de março foi enviada; a de abril começa na última semana."},
-    {"id":"news-boasvindas","n":"Mensagem de boas-vindas","t":"item","g":"news","e":"rodando","r":"Quem se inscreve recebe a apresentação da organização no mesmo dia."},
-    {"id":"news-pontos","n":"Pontos de inscrição","t":"item","g":"news","e":"construcao","u":true,"r":"Pôr o formulário no rodapé do site, nos artigos e na bio das redes."},
-    {"id":"news-sequencia","n":"Sequência de três e-mails","t":"item","g":"news","e":"construcao","r":"Depois das boas-vindas: como ajudar, histórias e agenda."},
-    {"id":"news-modelo","n":"Modelo novo","t":"item","g":"news","e":"construcao","r":"Um modelo mais leve, que abre bem no celular."},
-    {"id":"news-lista","n":"Limpeza da lista","t":"item","g":"news","e":"travado","r":"Tirar os endereços que não abrem há um ano; espera a regra de privacidade."},
-    {"id":"news-meta","n":"Meta do semestre","t":"item","g":"news","e":"nota","r":"Dobrar o número de inscritos até junho."},
-    {"id":"news-dia","n":"Dia de envio","t":"item","g":"news","e":"nota","r":"Sai na primeira terça do mês, de manhã."},
-    {"id":"imp-sala","n":"Sala de imprensa no site","t":"item","g":"imprensa","e":"construcao","r":"Página com contatos, fotos em alta e textos de apoio."},
-    {"id":"imp-lista","n":"Lista de jornalistas","t":"item","g":"imprensa","e":"construcao","r":"Reunir, por assunto, os contatos de quem já cobriu a organização."},
-    {"id":"imp-equipamento","n":"Equipamento de gravação","t":"item","g":"imprensa","e":"travado","r":"Microfone e tripé comprados; a loja entrega em 17/03."},
-    {"id":"imp-treino","n":"Treino de entrevista","t":"item","g":"imprensa","e":"travado","r":"Simular entrevistas e rever a gravação; espera o equipamento."},
-    {"id":"imp-crise","n":"Roteiro de crise","t":"item","g":"imprensa","e":"construcao","r":"Quem avisa quem, e o que se diz na primeira hora."},
-    {"id":"imp-kit","n":"Kit de imprensa","t":"item","g":"imprensa","e":"construcao","r":"Uma página com números, história e fotos da organização."},
-    {"id":"imp-pedidos","n":"Fila de pedidos","t":"item","g":"imprensa","e":"construcao","r":"Registrar cada pedido de jornalista, com prazo e quem respondeu."},
-    {"id":"imp-clipping","n":"Clipping","t":"item","g":"imprensa","e":"construcao","r":"Guardar, mês a mês, o que sai na imprensa sobre a organização."},
-    {"id":"imp-politica","n":"Política de imprensa","t":"item","g":"imprensa","e":"concluido","r":"Regras de atendimento aprovadas e publicadas."},
-    {"id":"imp-cafe","n":"Café com jornalistas","t":"item","g":"imprensa","e":"nota","r":"Marcado para 20/03, com quem cobre o bairro."},
-    {"id":"camp-pontos","n":"Pontos de coleta","t":"item","g":"campanha","e":"rodando","r":"Oito cafés e padarias já recebem doações."},
-    {"id":"camp-cartaz","n":"Cartaz e adesivo","t":"item","g":"campanha","e":"construcao","r":"A arte do cartaz para a porta e do adesivo para o caixa."},
-    {"id":"camp-pagina","n":"Página da campanha","t":"item","g":"campanha","e":"construcao","r":"Explica o que doar, onde entregar e até quando."},
-    {"id":"camp-parceiros","n":"Novos parceiros","t":"item","g":"campanha","e":"construcao","r":"Visitar os comércios da lista e combinar a coleta."},
-    {"id":"camp-balanco","n":"Balanço semanal","t":"item","g":"campanha","e":"construcao","r":"Somar as doações de cada ponto e divulgar o total."},
-    {"id":"camp-prazo","n":"Prazo","t":"item","g":"campanha","e":"nota","r":"A coleta vai até o fim de junho."},
-    {"id":"site-menu","n":"Menu novo","t":"item","g":"site","e":"construcao","r":"Reduzir o menu a cinco entradas e testar com três pessoas de fora antes de trocar."},
-    {"id":"site-paginas","n":"Páginas de como ajudar","t":"item","g":"site","e":"construcao","r":"Reescrever doação, voluntariado e parcerias, cada uma com um pedido só e um botão."},
-    {"id":"fil-posts","n":"Posts da filial","t":"item","g":"filial","e":"rodando","r":"Dois posts por semana, com fotos enviadas pela equipe local."},
-    {"id":"fil-pagina","n":"Página da filial","t":"item","g":"filial","e":"rodando","r":"Endereço, horários e serviços atualizados."},
-    {"id":"fil-folhetos","n":"Folhetos na gráfica","t":"item","g":"filial","e":"travado","u":true,"r":"A gráfica atrasou a impressão; os folhetos chegam na semana que vem."},
-    {"id":"fil-distribuicao","n":"Distribuição no bairro","t":"item","g":"filial","e":"travado","r":"Só começa quando os folhetos chegarem."},
-    {"id":"fil-banca","n":"Banca na feira","t":"item","g":"filial","e":"travado","r":"A banca de sábado precisa dos folhetos para entregar."},
-    {"id":"fil-guia","n":"Guia para a equipe local","t":"item","g":"filial","e":"construcao","r":"Como pedir post, enviar foto e avisar de evento."},
-    {"id":"hist-pagina","n":"Página no ar","t":"item","g":"hist","e":"concluido","r":"Linha do tempo publicada."},
-    {"id":"en-paginas","n":"Tradução no ar","t":"item","g":"en","e":"concluido","r":"Páginas principais e notícias traduzidas e revisadas."},
-    {"id":"sis-impressao","n":"Calendário para imprimir","t":"item","g":"sistema","e":"travado","u":true,"r":"A versão de impressão corta a última semana do mês; espera a correção."},
-    {"id":"sis-cores","n":"Cores por área","t":"item","g":"sistema","e":"construcao","r":"Cada área com uma cor no calendário, para ler de relance."},
-    {"id":"sis-arquivo","n":"Arquivo de pautas","t":"item","g":"sistema","e":"construcao","r":"Tirar da tela principal as pautas com mais de um ano."}
+  "nodes": [
+    {"id":"seo","n":"SEO articles","t":"project","e":"running","r":"Articles for people looking for help and information on the site; two per working day.","d":["Each article answers a single search.","Every piece of guidance cites an official source."]},
+    {"id":"social","n":"Social media","t":"project","e":"running","r":"Posts, short videos and replies on the organization's social channels.","d":["Three posts a week.","Every piece of artwork is reviewed before it goes out."]},
+    {"id":"radar","n":"Story radar","t":"project","g":"social","e":"running","r":"Daily reading of news and alerts that could become a story.","d":["Two rounds a day.","Only what has a source gets in."]},
+    {"id":"data","n":"Traffic and data","t":"project","e":"running","r":"Visit, search and reach numbers, read every week."},
+    {"id":"ads","n":"Search ads","t":"project","e":"running","r":"Ads on search engines, with a small monthly budget and a daily cap.","d":["A new campaign starts paused; a person turns it on."]},
+    {"id":"news","n":"Newsletter","t":"project","e":"building","r":"Monthly email bulletin: sign-up, welcome and each month's issue."},
+    {"id":"press","n":"Press","t":"project","e":"building","r":"Relations with journalists: press room, contact list and replies to requests.","d":["Every request gets an answer the same day.","Nobody gives an interview without training first."]},
+    {"id":"campaign","n":"Winter campaign","t":"project","e":"building","r":"Coat drive, with neighborhood cafés and bakeries as collection points."},
+    {"id":"site","n":"Website","t":"project","e":"building","r":"Site overhaul: a simpler menu and new pages.","d":["Nothing goes live without a test with outside people."]},
+    {"id":"branch","n":"Hillside branch","t":"project","e":"building","r":"Support for the branch's communication: social media, page and outreach material."},
+    {"id":"hist","n":"History of the NGO","t":"project","e":"done","r":"Page with the organization's timeline."},
+    {"id":"es","n":"Spanish translation","t":"project","e":"done","r":"Main pages and news of the site in Spanish."},
+    {"id":"system","n":"Internal system","t":"system","r":"Where stories, the calendar and approvals are recorded.","d":["Everything that is published goes through it.","What is live counts for more than any note."]},
+    {"id":"library","n":"Library","t":"system","r":"The department's working folder: rules, history and the open items of every front."},
+    {"id":"ana","n":"Ana","t":"person","r":"Writer: copy, stories and the day-to-day of social media."},
+    {"id":"bruno","n":"Bruno","t":"person","r":"Communications coordinator: approves, publishes and looks after the code."},
+    {"id":"caio","n":"Caio","t":"person","r":"Designer: artwork and videos."},
+    {"id":"president","n":"Dora","t":"person","r":"President: signs and speaks for the organization."},
+    {"id":"claude","n":"Claude","t":"person","r":"AI assistant: researches, drafts, checks and codes."},
+    {"id":"seo-batch","n":"This week's batch","t":"item","g":"seo","e":"running","r":"Ten articles for the week written and reviewed; two go out a day."},
+    {"id":"seo-map","n":"Topic map","t":"item","g":"seo","e":"running","r":"One search per page, so one article does not compete with another."},
+    {"id":"seo-sources","n":"Source check","t":"item","g":"seo","e":"running","r":"Health or safety guidance only goes out with a verified official source."},
+    {"id":"seo-old","n":"Review of old articles","t":"item","g":"seo","e":"building","r":"Reread last year's articles and update dates, links and figures."},
+    {"id":"seo-water","n":"World Water Day, Mar 22","t":"item","g":"seo","e":"note","r":"The article on saving water has to be out by the day before."},
+    {"id":"seo-july","n":"July slowdown","t":"item","g":"seo","e":"note","r":"In July the pace drops to one article a day."},
+    {"id":"seo-review","n":"Quarterly review","t":"item","g":"seo","e":"note","r":"At the end of March, compare visits to the new articles with visits to the old ones."},
+    {"id":"social-calendar","n":"Monthly calendar","t":"item","g":"social","e":"running","r":"The month's posts planned, with date, format and owner."},
+    {"id":"social-replies","n":"Replies to comments","t":"item","g":"social","e":"running","r":"Comments and messages answered within one working day."},
+    {"id":"social-backstage","n":"Behind-the-scenes series","t":"item","g":"social","e":"building","r":"Five posts about a working day of the team; photos from two areas are still missing."},
+    {"id":"social-video","n":"Short volunteering video","t":"item","g":"social","e":"building","r":"Script approved; the shoot is set for next week."},
+    {"id":"social-bio","n":"Bio and highlights","t":"item","g":"social","e":"building","r":"Rewrite the bio and reorganize the highlights by subject."},
+    {"id":"social-voice","n":"Tone of voice guide","t":"item","g":"social","e":"building","r":"One page with examples of how the organization speaks and what it avoids."},
+    {"id":"social-poll","n":"Follower poll","t":"item","g":"social","e":"building","r":"Ask which subjects the audience wants to see next quarter."},
+    {"id":"radar-rounds","n":"Daily rounds","t":"item","g":"radar","e":"running","r":"Reading the sources in the morning and in the afternoon, with what is worth a story."},
+    {"id":"radar-sources","n":"Source list","t":"item","g":"radar","e":"building","r":"Drop the sources that yield nothing and add the weather alerts."},
+    {"id":"radar-weather","n":"Grouped weather alerts","t":"item","g":"radar","e":"building","r":"One item per rain or heat event, instead of one per alert."},
+    {"id":"radar-dupes","n":"Duplicate filter","t":"item","g":"radar","e":"building","r":"The same news arrives from three sources; show it only once."},
+    {"id":"data-weekly","n":"Weekly report","t":"item","g":"data","e":"running","r":"Visits, searches and most-read pages, every Monday."},
+    {"id":"data-dashboard","n":"Monthly dashboard","t":"item","g":"data","e":"running","r":"Summary of social and site reach for the monthly meeting."},
+    {"id":"ads-campaigns","n":"Live campaigns","t":"item","g":"ads","e":"running","r":"Two active campaigns, checked every working day."},
+    {"id":"ads-hours","n":"Ad schedule","t":"item","g":"ads","e":"building","r":"Show the ads only during the day, when someone answers the phone."},
+    {"id":"news-issue","n":"This month's issue","t":"item","g":"news","e":"running","r":"The March issue has been sent; April's starts in the last week."},
+    {"id":"news-welcome","n":"Welcome message","t":"item","g":"news","e":"running","r":"Whoever signs up gets the organization's introduction the same day."},
+    {"id":"news-signup","n":"Sign-up points","t":"item","g":"news","e":"building","u":true,"r":"Put the form in the site footer, in the articles and in the social bio."},
+    {"id":"news-sequence","n":"Three-email sequence","t":"item","g":"news","e":"building","r":"After the welcome: how to help, stories and what's on."},
+    {"id":"news-template","n":"New template","t":"item","g":"news","e":"building","r":"A lighter template that opens well on a phone."},
+    {"id":"news-list","n":"List cleanup","t":"item","g":"news","e":"blocked","r":"Remove the addresses that have not opened in a year; waiting on the privacy rule."},
+    {"id":"news-goal","n":"Half-year goal","t":"item","g":"news","e":"note","r":"Double the number of subscribers by June."},
+    {"id":"news-day","n":"Send day","t":"item","g":"news","e":"note","r":"Goes out on the first Tuesday of the month, in the morning."},
+    {"id":"press-room","n":"Press room on the site","t":"item","g":"press","e":"building","r":"Page with contacts, high-resolution photos and background copy."},
+    {"id":"press-list","n":"Journalist list","t":"item","g":"press","e":"building","r":"Gather, by subject, the contacts of those who have covered the organization."},
+    {"id":"press-gear","n":"Recording equipment","t":"item","g":"press","e":"blocked","r":"Microphone and tripod bought; the shop delivers on Mar 17."},
+    {"id":"press-training","n":"Interview training","t":"item","g":"press","e":"blocked","r":"Mock interviews and a review of the recording; waiting on the equipment."},
+    {"id":"press-crisis","n":"Crisis playbook","t":"item","g":"press","e":"building","r":"Who tells whom, and what is said in the first hour."},
+    {"id":"press-kit","n":"Press kit","t":"item","g":"press","e":"building","r":"One page with the organization's figures, history and photos."},
+    {"id":"press-requests","n":"Request queue","t":"item","g":"press","e":"building","r":"Log each journalist's request, with the deadline and who answered."},
+    {"id":"press-clippings","n":"Clippings","t":"item","g":"press","e":"building","r":"Keep, month by month, what the press publishes about the organization."},
+    {"id":"press-policy","n":"Press policy","t":"item","g":"press","e":"done","r":"Rules for dealing with the press approved and published."},
+    {"id":"press-coffee","n":"Coffee with journalists","t":"item","g":"press","e":"note","r":"Set for Mar 20, with those who cover the neighborhood."},
+    {"id":"camp-points","n":"Collection points","t":"item","g":"campaign","e":"running","r":"Eight cafés and bakeries already take donations."},
+    {"id":"camp-poster","n":"Poster and sticker","t":"item","g":"campaign","e":"building","r":"The artwork for the door poster and the till sticker."},
+    {"id":"camp-page","n":"Campaign page","t":"item","g":"campaign","e":"building","r":"Explains what to donate, where to drop it off and until when."},
+    {"id":"camp-partners","n":"New partners","t":"item","g":"campaign","e":"building","r":"Visit the shops on the list and arrange the collection."},
+    {"id":"camp-tally","n":"Weekly tally","t":"item","g":"campaign","e":"building","r":"Add up each point's donations and publish the total."},
+    {"id":"camp-deadline","n":"Deadline","t":"item","g":"campaign","e":"note","r":"The collection runs until the end of June."},
+    {"id":"site-menu","n":"New menu","t":"item","g":"site","e":"building","r":"Cut the menu down to five entries and test it with three outside people before switching."},
+    {"id":"site-pages","n":"How-to-help pages","t":"item","g":"site","e":"building","r":"Rewrite donations, volunteering and partnerships, each with a single ask and one button."},
+    {"id":"branch-posts","n":"Branch posts","t":"item","g":"branch","e":"running","r":"Two posts a week, with photos sent by the local team."},
+    {"id":"branch-page","n":"Branch page","t":"item","g":"branch","e":"running","r":"Address, opening hours and services up to date."},
+    {"id":"branch-flyers","n":"Flyers at the printer","t":"item","g":"branch","e":"blocked","u":true,"r":"The printer is running late; the flyers arrive next week."},
+    {"id":"branch-handout","n":"Neighborhood handout","t":"item","g":"branch","e":"blocked","r":"Only starts when the flyers arrive."},
+    {"id":"branch-stall","n":"Stall at the street market","t":"item","g":"branch","e":"blocked","r":"Saturday's stall needs the flyers to hand out."},
+    {"id":"branch-guide","n":"Guide for the local team","t":"item","g":"branch","e":"building","r":"How to ask for a post, send a photo and flag an event."},
+    {"id":"hist-page","n":"Page live","t":"item","g":"hist","e":"done","r":"Timeline published."},
+    {"id":"es-pages","n":"Translation live","t":"item","g":"es","e":"done","r":"Main pages and news translated and reviewed."},
+    {"id":"sys-print","n":"Printable calendar","t":"item","g":"system","e":"blocked","u":true,"r":"The print version cuts off the last week of the month; waiting on the fix."},
+    {"id":"sys-colors","n":"Colors by area","t":"item","g":"system","e":"building","r":"Each area with its own color on the calendar, to read at a glance."},
+    {"id":"sys-archive","n":"Story archive","t":"item","g":"system","e":"building","r":"Take stories more than a year old off the main screen."}
   ],
-  "ligacoes": [
-    {"a":"radar","b":"redes","k":"alimenta","nota":"pautas do dia"},
-    {"a":"redes","b":"site","k":"alimenta","nota":"chamadas para as notícias"},
-    {"a":"seo","b":"ads","k":"alimenta","nota":"páginas de destino dos anúncios"},
-    {"a":"seo","b":"news","k":"alimenta","nota":"artigos da edição"},
-    {"a":"campanha","b":"news","k":"alimenta","nota":"chamada da campanha"},
-    {"a":"campanha","b":"imprensa","k":"alimenta","nota":"texto para os jornais do bairro"},
-    {"a":"imprensa","b":"seo","k":"alimenta","nota":"o que os jornalistas perguntam"},
-    {"a":"redes","b":"en","k":"alimenta","nota":"posts com versão em inglês"},
-    {"a":"hist","b":"en","k":"alimenta","nota":"linha do tempo traduzida"},
-    {"a":"site","b":"dados","k":"alimenta","nota":"visitas e buscas"},
-    {"a":"dados","b":"seo","k":"alimenta","nota":"o que as pessoas procuram"},
-    {"a":"redes","b":"filial","k":"alimenta","nota":"modelos de post"},
-    {"a":"acervo","b":"sistema","k":"alimenta","nota":"regras e pautas"},
-    {"a":"acervo","b":"site","k":"alimenta","nota":"textos de base"},
-    {"a":"seo","b":"sistema","k":"alimenta","nota":"artigos para aprovar"},
-    {"a":"radar","b":"sistema","k":"alimenta","nota":"itens do dia"},
-    {"a":"sistema","b":"site","k":"alimenta","nota":"publicação"},
-    {"a":"sistema","b":"redes","k":"alimenta","nota":"calendário"},
-    {"a":"sistema","b":"news","k":"alimenta","nota":"edição aprovada"},
-    {"a":"sistema","b":"ads","k":"alimenta","nota":"campanhas pausadas"},
-    {"a":"fil-folhetos","b":"fil-distribuicao","k":"trava"},
-    {"a":"fil-folhetos","b":"fil-banca","k":"trava"},
-    {"a":"imp-equipamento","b":"imp-treino","k":"trava"},
-    {"a":"imp-lista","b":"imp-pedidos","k":"trava"},
-    {"a":"imp-lista","b":"imp-clipping","k":"trava"},
-    {"a":"imp-sala","b":"imp-kit","k":"trava"},
-    {"a":"camp-cartaz","b":"camp-parceiros","k":"trava"},
-    {"a":"claude","b":"ads-horarios","k":"depende","nota":"levantar os horários de clique"},
-    {"a":"bruno","b":"imp-equipamento","k":"depende","nota":"receber a entrega"},
-    {"a":"bruno","b":"imp-sala","k":"depende","nota":"publicar"},
-    {"a":"bruno","b":"fil-folhetos","k":"depende","nota":"ligar para a gráfica"},
-    {"a":"bruno","b":"sis-impressao","k":"depende","nota":"corrigir"},
-    {"a":"bruno","b":"sis-cores","k":"depende"},
-    {"a":"bruno","b":"sis-arquivo","k":"depende"},
-    {"a":"bruno","b":"site-menu","k":"depende","nota":"publicar"},
-    {"a":"bruno","b":"camp-pagina","k":"depende","nota":"publicar"},
-    {"a":"bruno","b":"camp-parceiros","k":"depende","nota":"visitas"},
-    {"a":"caio","b":"redes-bastidores","k":"depende","nota":"fotos"},
-    {"a":"direcao","b":"imp-treino","k":"depende","nota":"participar"},
-    {"a":"ana","b":"redes-bastidores","k":"depende","nota":"legendas"},
-    {"a":"ana","b":"redes-video","k":"depende","nota":"roteiro"},
-    {"a":"ana","b":"redes-bio","k":"depende"},
-    {"a":"ana","b":"redes-tom","k":"depende","nota":"redigir"},
-    {"a":"ana","b":"news-pontos","k":"depende","nota":"textos do formulário"},
-    {"a":"ana","b":"ads-horarios","k":"depende","nota":"combinar com o atendimento"},
-    {"a":"ana","b":"fil-guia","k":"depende","nota":"redigir"},
-    {"a":"ana","b":"imp-lista","k":"depende"},
-    {"a":"ana","b":"imp-crise","k":"depende","nota":"redigir"},
-    {"a":"ana","b":"imp-kit","k":"depende","nota":"textos"},
-    {"a":"ana","b":"imp-pedidos","k":"depende"},
-    {"a":"ana","b":"imp-clipping","k":"depende"},
-    {"a":"ana","b":"site-menu","k":"depende","nota":"teste com gente de fora"},
-    {"a":"ana","b":"site-paginas","k":"depende","nota":"reescrever"},
-    {"a":"ana","b":"camp-cartaz","k":"depende","nota":"texto"},
-    {"a":"claude","b":"site-paginas","k":"depende","nota":"primeira versão"},
-    {"a":"claude","b":"camp-pagina","k":"depende","nota":"montar"},
-    {"a":"claude","b":"camp-balanco","k":"depende","nota":"somar os pontos"},
-    {"a":"claude","b":"camp-cartaz","k":"depende","nota":"variações do texto"},
-    {"a":"claude","b":"radar-clima","k":"depende","nota":"programar"},
-    {"a":"claude","b":"radar-repetidos","k":"depende","nota":"programar"}
+  "links": [
+    {"a":"radar","b":"social","k":"feeds","note":"today's stories"},
+    {"a":"social","b":"site","k":"feeds","note":"teasers for the news"},
+    {"a":"seo","b":"ads","k":"feeds","note":"landing pages for the ads"},
+    {"a":"seo","b":"news","k":"feeds","note":"articles for the issue"},
+    {"a":"campaign","b":"news","k":"feeds","note":"campaign teaser"},
+    {"a":"campaign","b":"press","k":"feeds","note":"copy for the local papers"},
+    {"a":"press","b":"seo","k":"feeds","note":"what journalists ask"},
+    {"a":"social","b":"es","k":"feeds","note":"posts with a Spanish version"},
+    {"a":"hist","b":"es","k":"feeds","note":"translated timeline"},
+    {"a":"site","b":"data","k":"feeds","note":"visits and searches"},
+    {"a":"data","b":"seo","k":"feeds","note":"what people search for"},
+    {"a":"social","b":"branch","k":"feeds","note":"post templates"},
+    {"a":"library","b":"system","k":"feeds","note":"rules and stories"},
+    {"a":"library","b":"site","k":"feeds","note":"background copy"},
+    {"a":"seo","b":"system","k":"feeds","note":"articles to approve"},
+    {"a":"radar","b":"system","k":"feeds","note":"today's items"},
+    {"a":"system","b":"site","k":"feeds","note":"publishing"},
+    {"a":"system","b":"social","k":"feeds","note":"calendar"},
+    {"a":"system","b":"news","k":"feeds","note":"approved issue"},
+    {"a":"system","b":"ads","k":"feeds","note":"paused campaigns"},
+    {"a":"branch-flyers","b":"branch-handout","k":"blocks"},
+    {"a":"branch-flyers","b":"branch-stall","k":"blocks"},
+    {"a":"press-gear","b":"press-training","k":"blocks"},
+    {"a":"press-list","b":"press-requests","k":"blocks"},
+    {"a":"press-list","b":"press-clippings","k":"blocks"},
+    {"a":"press-room","b":"press-kit","k":"blocks"},
+    {"a":"camp-poster","b":"camp-partners","k":"blocks"},
+    {"a":"claude","b":"ads-hours","k":"depends","note":"find the click hours"},
+    {"a":"bruno","b":"press-gear","k":"depends","note":"take the delivery"},
+    {"a":"bruno","b":"press-room","k":"depends","note":"publish"},
+    {"a":"bruno","b":"branch-flyers","k":"depends","note":"call the printer"},
+    {"a":"bruno","b":"sys-print","k":"depends","note":"fix"},
+    {"a":"bruno","b":"sys-colors","k":"depends"},
+    {"a":"bruno","b":"sys-archive","k":"depends"},
+    {"a":"bruno","b":"site-menu","k":"depends","note":"publish"},
+    {"a":"bruno","b":"camp-page","k":"depends","note":"publish"},
+    {"a":"bruno","b":"camp-partners","k":"depends","note":"visits"},
+    {"a":"caio","b":"social-backstage","k":"depends","note":"photos"},
+    {"a":"president","b":"press-training","k":"depends","note":"take part"},
+    {"a":"ana","b":"social-backstage","k":"depends","note":"captions"},
+    {"a":"ana","b":"social-video","k":"depends","note":"script"},
+    {"a":"ana","b":"social-bio","k":"depends"},
+    {"a":"ana","b":"social-voice","k":"depends","note":"write"},
+    {"a":"ana","b":"news-signup","k":"depends","note":"form copy"},
+    {"a":"ana","b":"ads-hours","k":"depends","note":"agree with the front desk"},
+    {"a":"ana","b":"branch-guide","k":"depends","note":"write"},
+    {"a":"ana","b":"press-list","k":"depends"},
+    {"a":"ana","b":"press-crisis","k":"depends","note":"write"},
+    {"a":"ana","b":"press-kit","k":"depends","note":"copy"},
+    {"a":"ana","b":"press-requests","k":"depends"},
+    {"a":"ana","b":"press-clippings","k":"depends"},
+    {"a":"ana","b":"site-menu","k":"depends","note":"test with outside people"},
+    {"a":"ana","b":"site-pages","k":"depends","note":"rewrite"},
+    {"a":"ana","b":"camp-poster","k":"depends","note":"copy"},
+    {"a":"claude","b":"site-pages","k":"depends","note":"first draft"},
+    {"a":"claude","b":"camp-page","k":"depends","note":"build"},
+    {"a":"claude","b":"camp-tally","k":"depends","note":"add up the points"},
+    {"a":"claude","b":"camp-poster","k":"depends","note":"copy variations"},
+    {"a":"claude","b":"radar-weather","k":"depends","note":"code"},
+    {"a":"claude","b":"radar-dupes","k":"depends","note":"code"}
   ],
-  "nucleo": {"n":"Comunicação","r":"Departamento de Comunicação da ONG Exemplo.","d":["Quatro pessoas e o Claude.","Dados de exemplo: nada aqui é real."]},
-  "datas": [
-    {"q":"18/03","t":"Relatório semanal","n":"dados-semanal"},
-    {"q":"19/03","t":"Gravação do vídeo","n":"redes-video"},
-    {"q":"20/03","t":"Café com jornalistas","n":"imp-cafe"},
-    {"q":"21/03","t":"Artigo do Dia da Água no ar","n":"seo-agua"},
-    {"q":"25/03","t":"Começa a edição de abril","n":"news-edicao"},
-    {"q":"29/03","t":"Medida do trimestre","n":"seo-medida"},
-    {"q":"02/04","t":"Envio da newsletter","n":"news-dia"},
-    {"q":"junho","t":"Meta de inscritos","n":"news-meta"},
-    {"q":"30/06","t":"Fim da coleta","n":"camp-prazo"},
-    {"q":"julho","t":"Ritmo menor nos artigos","n":"seo-julho"}
+  "core": {"n":"Communications","r":"Communications department of the Example NGO.","d":["Four people and Claude.","Example data: nothing here is real."]},
+  "dates": [
+    {"q":"Mar 18","t":"Weekly report","n":"data-weekly"},
+    {"q":"Mar 19","t":"Video shoot","n":"social-video"},
+    {"q":"Mar 20","t":"Coffee with journalists","n":"press-coffee"},
+    {"q":"Mar 21","t":"Water Day article live","n":"seo-water"},
+    {"q":"Mar 25","t":"April issue starts","n":"news-issue"},
+    {"q":"Mar 29","t":"Quarterly review","n":"seo-review"},
+    {"q":"Apr 2","t":"Newsletter goes out","n":"news-day"},
+    {"q":"June","t":"Subscriber goal","n":"news-goal"},
+    {"q":"Jun 30","t":"Collection ends","n":"camp-deadline"},
+    {"q":"July","t":"Slower pace for articles","n":"seo-july"}
   ]
 };
 
-/* confere:início — as regras do arquivo de dados. O adaptar/confere.mjs lê este trecho para conferir um arquivo fora da página. */
-function confereDados(d){ // devolve a lista de problemas, em palavras; vazia quando o arquivo serve
+/* check:start — the rules of the data file. adapt/check.mjs reads this stretch to check a file outside the page. */
+function confereDados(d){ // returns the list of problems, in words; empty when the file is fine
   const p = [], diz = t => { if (p.length < 30) p.push(t); };
-  const TIPOS = ['projeto', 'item', 'pessoa', 'sistema'], ESTADOS = ['rodando', 'construcao', 'travado', 'concluido', 'nota'], ELOS = ['alimenta', 'trava', 'depende'];
+  const TIPOS = ['project', 'item', 'person', 'system'], ESTADOS = ['running', 'building', 'blocked', 'done', 'note'], ELOS = ['feeds', 'blocks', 'depends'];
   const txt = v => typeof v === 'string' && v.trim() !== '', obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
-  const opc = (v, onde, campo) => { if (v != null && typeof v !== 'string') diz(`${onde}: "${campo}" deve ser um texto.`); };
-  const frases = (v, onde) => { if (v != null && !(Array.isArray(v) && v.every(x => typeof x === 'string'))) diz(`${onde}: "d" deve ser uma lista de textos.`); };
-  if (!obj(d)) return ['O arquivo precisa ser um objeto JSON com a lista "nos".'];
-  if (!Array.isArray(d.nos) || !d.nos.length) return ['Falta a lista "nos", com as áreas, as pessoas e os itens.'];
+  const opc = (v, onde, campo) => { if (v != null && typeof v !== 'string') diz(`${onde}: "${campo}" must be text.`); };
+  const frases = (v, onde) => { if (v != null && !(Array.isArray(v) && v.every(x => typeof x === 'string'))) diz(`${onde}: "d" must be a list of texts.`); };
+  if (!obj(d)) return ['The file must be a JSON object with the "nodes" list.'];
+  if (!Array.isArray(d.nodes) && Array.isArray(d.nos)) return ['This file uses the old field names ("nos", "ligacoes"). Ask your AI assistant to write it again following the current guide (adapt/guide.txt).'];
+  if (!Array.isArray(d.nodes) || !d.nodes.length) return ['The "nodes" list is missing, with the areas, the people and the items.'];
   const ids = new Map();
-  d.nos.forEach((n, i) => {
-    const onde = `nos[${i}]` + (obj(n) && txt(n.id) ? ` "${n.id}"` : '');
-    if (!obj(n)){ diz(`${onde}: deve ser um objeto.`); return; }
-    if (!txt(n.id)) diz(`${onde}: falta o "id".`);
-    else if (n.id === 'nucleo') diz(`${onde}: o id "nucleo" é reservado para o ponto central.`);
-    else if (ids.has(n.id)) diz(`${onde}: id repetido (já está em nos[${ids.get(n.id)}]).`);
+  d.nodes.forEach((n, i) => {
+    const onde = `nodes[${i}]` + (obj(n) && txt(n.id) ? ` "${n.id}"` : '');
+    if (!obj(n)){ diz(`${onde}: must be an object.`); return; }
+    if (!txt(n.id)) diz(`${onde}: the "id" is missing.`);
+    else if (n.id === 'core') diz(`${onde}: the id "core" is reserved for the central point.`);
+    else if (ids.has(n.id)) diz(`${onde}: repeated id (it is already in nodes[${ids.get(n.id)}]).`);
     else ids.set(n.id, i);
-    if (!txt(n.n)) diz(`${onde}: falta o nome ("n").`);
-    if (!TIPOS.includes(n.t)) diz(`${onde}: "t" deve ser ${TIPOS.join(', ')}.`);
-    if (n.e != null && !ESTADOS.includes(n.e)) diz(`${onde}: "e" deve ser ${ESTADOS.join(', ')}.`);
-    if (n.t === 'item' && !txt(n.g)) diz(`${onde}: item precisa de "g", o id da área a que pertence.`);
+    if (!txt(n.n)) diz(`${onde}: the name ("n") is missing.`);
+    if (!TIPOS.includes(n.t)) diz(`${onde}: "t" must be ${TIPOS.join(', ')}.`);
+    if (n.e != null && !ESTADOS.includes(n.e)) diz(`${onde}: "e" must be ${ESTADOS.join(', ')}.`);
+    if (n.t === 'item' && !txt(n.g)) diz(`${onde}: an item needs "g", the id of the area it belongs to.`);
     opc(n.r, onde, 'r'); frases(n.d, onde);
   });
-  d.nos.forEach((n, i) => {
+  d.nodes.forEach((n, i) => {
     if (!obj(n) || n.g == null) return;
-    if (n.g === n.id) diz(`nos[${i}] "${n.id}": "g" aponta para o próprio nó.`);
-    else if (!ids.has(n.g)) diz(`nos[${i}] "${n.id}": "g" aponta para "${n.g}", que não existe.`);
+    if (n.g === n.id) diz(`nodes[${i}] "${n.id}": "g" points to the node itself.`);
+    else if (!ids.has(n.g)) diz(`nodes[${i}] "${n.id}": "g" points to "${n.g}", which does not exist.`);
   });
-  const areas = d.nos.filter(n => obj(n) && n.t === 'projeto').length;
-  if (!areas) diz('Precisa haver pelo menos uma área (um nó com "t": "projeto").');
-  if (areas > 60) diz(`São ${areas} áreas; o mapa comporta até 60.`);
-  if (d.nos.length > 1200) diz(`São ${d.nos.length} nós; o mapa comporta até 1200.`);
-  const existe = id => ids.has(id) || id === 'nucleo';
-  if (d.ligacoes != null && !Array.isArray(d.ligacoes)) diz('"ligacoes" deve ser uma lista.');
-  else (d.ligacoes || []).forEach((l, i) => {
-    const onde = `ligacoes[${i}]`;
-    if (!obj(l)){ diz(`${onde}: deve ser um objeto.`); return; }
+  const areas = d.nodes.filter(n => obj(n) && n.t === 'project').length;
+  if (!areas) diz('There must be at least one area (a node with "t": "project").');
+  if (areas > 60) diz(`There are ${areas} areas; the map holds up to 60.`);
+  if (d.nodes.length > 1200) diz(`There are ${d.nodes.length} nodes; the map holds up to 1200.`);
+  const existe = id => ids.has(id) || id === 'core';
+  if (d.links != null && !Array.isArray(d.links)) diz('"links" must be a list.');
+  else (d.links || []).forEach((l, i) => {
+    const onde = `links[${i}]`;
+    if (!obj(l)){ diz(`${onde}: must be an object.`); return; }
     for (const c of ['a', 'b']){
-      if (!txt(l[c])) diz(`${onde}: falta "${c}".`);
-      else if (!existe(l[c])) diz(`${onde}: "${c}" aponta para "${l[c]}", que não existe.`);
+      if (!txt(l[c])) diz(`${onde}: "${c}" is missing.`);
+      else if (!existe(l[c])) diz(`${onde}: "${c}" points to "${l[c]}", which does not exist.`);
     }
-    if (!ELOS.includes(l.k)) diz(`${onde}: "k" deve ser ${ELOS.join(', ')}.`);
-    else if (l.k === 'depende' && ids.has(l.a) && d.nos[ids.get(l.a)].t !== 'pessoa') diz(`${onde}: em "depende", "a" deve ser uma pessoa ("${l.a}" não é).`);
-    if (txt(l.a) && l.a === l.b) diz(`${onde}: liga "${l.a}" a ele mesmo.`);
-    opc(l.nota, onde, 'nota');
+    if (!ELOS.includes(l.k)) diz(`${onde}: "k" must be ${ELOS.join(', ')}.`);
+    else if (l.k === 'depends' && ids.has(l.a) && d.nodes[ids.get(l.a)].t !== 'person') diz(`${onde}: in "depends", "a" must be a person ("${l.a}" is not).`);
+    if (txt(l.a) && l.a === l.b) diz(`${onde}: links "${l.a}" to itself.`);
+    opc(l.note, onde, 'note');
   });
-  if (d.datas != null && !Array.isArray(d.datas)) diz('"datas" deve ser uma lista.');
-  else (d.datas || []).forEach((x, i) => {
-    const onde = `datas[${i}]`;
-    if (!obj(x)){ diz(`${onde}: deve ser um objeto.`); return; }
-    if (!txt(x.q)) diz(`${onde}: falta "q" (quando).`);
-    if (!txt(x.t)) diz(`${onde}: falta "t" (o que acontece).`);
-    if (x.n != null && !existe(x.n)) diz(`${onde}: "n" aponta para "${x.n}", que não existe.`);
+  if (d.dates != null && !Array.isArray(d.dates)) diz('"dates" must be a list.');
+  else (d.dates || []).forEach((x, i) => {
+    const onde = `dates[${i}]`;
+    if (!obj(x)){ diz(`${onde}: must be an object.`); return; }
+    if (!txt(x.q)) diz(`${onde}: "q" (when) is missing.`);
+    if (!txt(x.t)) diz(`${onde}: "t" (what happens) is missing.`);
+    if (x.n != null && !existe(x.n)) diz(`${onde}: "n" points to "${x.n}", which does not exist.`);
   });
-  if (d.nucleo != null && !obj(d.nucleo)) diz('"nucleo" deve ser um objeto com "n", o nome da equipe.');
-  else if (d.nucleo){
-    if (!txt(d.nucleo.n)) diz('"nucleo": falta o nome ("n").');
-    opc(d.nucleo.r, '"nucleo"', 'r'); frases(d.nucleo.d, '"nucleo"');
+  if (d.core != null && !obj(d.core)) diz('"core" must be an object with "n", the name of the team.');
+  else if (d.core){
+    if (!txt(d.core.n)) diz('"core": the name ("n") is missing.');
+    opc(d.core.r, '"core"', 'r'); frases(d.core.d, '"core"');
   }
-  opc(d.estadoEm, 'O arquivo', 'estadoEm');
+  opc(d.asOf, 'The file', 'asOf');
+  if (d.lang != null && d.lang !== 'en' && d.lang !== 'pt') diz('"lang" must be "en" or "pt".');
   return p;
 }
-/* confere:fim */
+/* check:end */
 
-/* De onde vêm os dados, nesta ordem: do protetor de tela (que entrega o arquivo da pessoa em PANORAMA_DADOS_B64), do
-   arquivo que ela trouxe para esta página (guardado no navegador) e, sem nenhum dos dois ou com problema neles, do exemplo. */
+/* Where the data comes from, in this order: from the screensaver (which hands over the person's file in PANORAMA_DADOS_B64), from the
+   file the person brought to this page (kept in the browser) and, with neither of them or with a problem in them, from the example. */
 const CHAVE_DADOS = 'panorama.meus-dados';
 const MEUS = (() => {
   let origem = null, texto = null;
@@ -508,23 +511,57 @@ const MEUS = (() => {
       try { texto = window[nome].getItem(CHAVE_DADOS); } catch (e){}
       if (texto){ origem = 'navegador'; break; }
     }
-  } catch (e){ return {dados:null, origem, problemas:['Não consegui ler os dados recebidos.']}; }
+  } catch (e){ return {dados:null, origem, problemas:['Could not read the data received.']}; }
   if (!texto) return {dados:null, origem:null, problemas:[]};
   let d;
-  try { d = JSON.parse(texto.replace(/^\uFEFF/, '')); } catch (e){ return {dados:null, origem, problemas:['O arquivo não é um JSON válido: ' + e.message]}; }
+  try { d = JSON.parse(texto.replace(/^\uFEFF/, '')); } catch (e){ return {dados:null, origem, problemas:['The file is not valid JSON: ' + e.message]}; }
   const problemas = confereDados(d);
   return {dados:problemas.length ? null : d, origem, problemas};
 })();
-if (MEUS.origem === 'protetor' && MEUS.problemas.length) window.PANORAMA_AVISO = 'o arquivo de dados tem problema: este é o exemplo';
+if (MEUS.origem === 'protetor' && MEUS.problemas.length) window.PANORAMA_AVISO = 'the data file has a problem: this is the example';
 const BASE = MEUS.dados || EXEMPLO;
-// Só os campos do modelo entram no mapa: o motor guarda os próprios cálculos em cada nó, e um campo a mais com o mesmo nome o confundiria.
-const ESTADO_EM = BASE.estadoEm || '', DATAS = (BASE.datas || []).map(({q, t, n}) => ({q, t, n}));
-const LIGACOES = (BASE.ligacoes || []).map(({a, b, k, nota}) => ({a, b, k, nota}));
-const NOS = [{n:'Equipe', ...BASE.nucleo, id:'nucleo', t:'nucleo'}, ...BASE.nos].map(({id, n, t, g, e, u, r, d}) => ({id, n, t, g, e, u, r, d})); // o núcleo é o primeiro ponto: a estrela no centro
+// Only the fields of the model go into the map: the engine keeps its own calculations on each node, and an extra field with the same name would confuse it.
+const ESTADO_EM = BASE.asOf || '', DATAS = (BASE.dates || []).map(({q, t, n}) => ({q, t, n}));
+const LIGACOES = (BASE.links || []).map(({a, b, k, note}) => ({a, b, k, note}));
+const NOS = [{n:BASE.lang === 'pt' ? 'Equipe' : 'Team', ...BASE.core, id:'core', t:'core'}, ...BASE.nodes].map(({id, n, t, g, e, u, r, d}) => ({id, n, t, g, e, u, r, d})); // the core is the first point: the star at the center
+const LINGUA_DADOS = BASE.lang; // "pt" shows the page in Portuguese
 
 /* ======================================================================
-   MOTOR — desenho em canvas, sem biblioteca externa.
+   ENGINE — drawn on canvas, no external library.
    ====================================================================== */
+/* Language: the page is written in English. Data that says "pt" (or ?lang=pt in the address) shows it in Portuguese,
+   through the PT table: English text → Portuguese text. Text that is not in the table stays as it is. */
+const LINGUA = (new URLSearchParams(location.search).get('lang') || LINGUA_DADOS) === 'pt' ? 'pt' : 'en';
+const PT = {
+  'Project panorama': 'Panorama dos projetos', 'as of': 'estado em', 'Search ( / )': 'Buscar ( / )', 'Search for a point on the map': 'Buscar ponto no mapa',
+  'More': 'Mais', 'Filters and legend': 'Filtros e legenda', 'Who has it': 'Está com', 'Coming dates': 'Próximas datas', 'Always show': 'Mostrar sempre',
+  'Tour': 'Passeio', 'Start the tour': 'Começar o passeio', 'How to read it': 'Como ler',
+  "A planet is a project; its moons are that project's items. More moons, bigger planet. The projects are spread over three orbits.": 'Planeta é projeto; as luas são os itens dele. Mais luas, planeta maior. Os projetos se repartem em três órbitas.',
+  'At the center, the team around the star. The satellites are the systems; the small rocks are dates and notes.': 'No centro, a equipe em volta da estrela. Os satélites são os sistemas; as pedras pequenas, datas e notas.',
+  'Blue thread': 'Fio azul', ': one feeds the other; the pulse runs in that direction.': ': um alimenta o outro; o pulso corre no sentido.',
+  'Red dashes': 'Tracejado vermelho', ': one holds the other up.': ': um segura o outro.',
+  'Gold thread': 'Fio dourado', ': that person has it.': ': está com a pessoa.',
+  'Pulsing red ring': 'Anel vermelho pulsando', ': urgent.': ': urgente.',
+  'Clicking brings the point forward and lights up its threads; scrolling dives into the system. Drag to turn, R reframes, Space turns the spin on and off, Esc clears.': 'Clicar traz o ponto para a frente e acende os fios dele; rolar mergulha no sistema. Arrastar gira, R reenquadra, Espaço liga e desliga o giro, Esc limpa.',
+  'On the tour (P key), the scene moves on its own from system to system and shows the lists of each one; any key or click ends it.': 'No passeio (tecla P), a cena anda sozinha de sistema em sistema e mostra as listas de cada um; qualquer tecla ou clique encerra.',
+  'Details of the selected point': 'Detalhes do ponto selecionado', 'Filter by state': 'Filtrar por estado',
+  'Running': 'Rodando', 'In progress': 'Em construção', 'Waiting on someone': 'Esperando alguém', 'Done': 'Concluído', 'Date or note': 'Data ou nota',
+  'Core': 'Núcleo', 'Project': 'Projeto', 'Person': 'Pessoa', 'System': 'Sistema',
+  'Part of': 'Faz parte de', 'Waiting for': 'Espera por', 'Holding up': 'Segura', 'Feeds': 'Alimenta', 'Receives from': 'Recebe de', 'With this person': 'Com esta pessoa', 'Contains': 'Contém',
+  'Urgent': 'Urgente', 'Close details': 'Fechar detalhes', 'See more': 'Ver mais', 'State': 'Estado',
+  'Who feeds whom': 'Quem alimenta quem', 'Who has what': 'Com quem está', 'What blocks what': 'O que trava', 'All names': 'Todos os nomes', 'Spin': 'Girar',
+  'Nothing found.': 'Nada encontrado.', 'and {0} more': 'e mais {0}', 'in {0}': 'em {0}',
+};
+const tr = (s, ...v) => { let x = (LINGUA === 'pt' && PT[s]) || s; v.forEach((a, i) => { x = x.replace('{' + i + '}', () => a); }); return x; };
+function traduzPagina(raiz){ // the text written in the HTML: each piece of text and a few attributes, looked up in PT
+  if (LINGUA !== 'pt' || !(raiz = raiz || document.body)) return;
+  document.documentElement.lang = 'pt-BR';
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode()); ){ const s = n.nodeValue.trim(); if (s && n.parentNode.nodeName !== 'SCRIPT' && PT[s]) n.nodeValue = n.nodeValue.replace(s, () => PT[s]); }
+  for (const e of raiz.querySelectorAll('[placeholder],[aria-label],[title]'))
+    for (const a of ['placeholder', 'aria-label', 'title']){ const v = e.getAttribute(a); if (v && PT[v]) e.setAttribute(a, PT[v]); }
+}
+traduzPagina();
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
@@ -544,29 +581,29 @@ function el(tag, attrs, ...filhos){
 }
 
 const COR = {
-  rodando:[247,238,214], construcao:[92,196,207], travado:[255,84,72], concluido:[104,134,137],
-  nota:[132,158,160], pessoa:[236,184,96], sistema:[176,200,204], nucleo:[236,184,96],
+  running:[247,238,214], building:[92,196,207], blocked:[255,84,72], done:[104,134,137],
+  note:[132,158,160], person:[236,184,96], system:[176,200,204], core:[236,184,96],
   fluxo:[92,196,207]
 };
-const NOME_ESTADO = {rodando:'Rodando', construcao:'Em construção', travado:'Esperando alguém', concluido:'Concluído', nota:'Data ou nota'};
-const NOME_TIPO = {nucleo:'Núcleo', projeto:'Projeto', item:'Item', pessoa:'Pessoa', sistema:'Sistema'};
-const RAIO = {nucleo:22, projeto:11.5, sistema:10, pessoa:10, item:5.6};
-const corDe = n => n.t === 'pessoa' ? COR.pessoa : n.t === 'sistema' ? COR.sistema : n.t === 'nucleo' ? COR.nucleo : (COR[n.e] || COR.nota);
+const NOME_ESTADO = {running:tr('Running'), building:tr('In progress'), blocked:tr('Waiting on someone'), done:tr('Done'), note:tr('Date or note')};
+const NOME_TIPO = {core:tr('Core'), project:tr('Project'), item:tr('Item'), person:tr('Person'), system:tr('System')};
+const RAIO = {core:22, project:11.5, system:10, person:10, item:5.6};
+const corDe = n => n.t === 'person' ? COR.person : n.t === 'system' ? COR.system : n.t === 'core' ? COR.core : (COR[n.e] || COR.note);
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-/* ---------- grafo ---------- */
+/* ---------- graph ---------- */
 const porId = new Map(NOS.map(n => [n.id, n]));
 const L = [];
 for (const n of NOS){
   n.lig = [];
-  n.raio = n.e === 'nota' ? 4 : RAIO[n.t];
+  n.raio = n.e === 'note' ? 4 : RAIO[n.t];
   n.cor = corDe(n);
   n.al = 0; n.alAlvo = 1;
-  if (n.g) L.push({a:n.g, b:n.id, k:'parte'});
-  else if (n.t !== 'nucleo') L.push({a:'nucleo', b:n.id, k:'parte'});
+  if (n.g) L.push({a:n.g, b:n.id, k:'part'});
+  else if (n.t !== 'core') L.push({a:'core', b:n.id, k:'part'});
 }
 for (const l of LIGACOES){
-  if (!porId.has(l.a) || !porId.has(l.b)){ console.warn('Ligação com id desconhecido:', l); continue; }
+  if (!porId.has(l.a) || !porId.has(l.b)){ console.warn('Link with an unknown id:', l); continue; }
   L.push({...l});
 }
 for (const l of L){
@@ -575,30 +612,30 @@ for (const l of L){
   l.fase = Math.random();
 }
 for (const n of NOS) n.grau = n.lig.length;
-/* ---------- disposição: equipe no centro, projetos em volta, itens em órbita do projeto ---------- */
+/* ---------- layout: team at the center, projects around it, items orbiting their project ---------- */
 let semente = 20261221;
 const sorteio = () => { semente |= 0; semente = semente + 0x6D2B79F5 | 0;
   let t = Math.imul(semente ^ semente >>> 15, 1 | semente); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
   return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 const R_PROJETOS = 330, R_EQUIPE = 120;
-const ORDEM = ['travado', 'construcao', 'rodando', 'concluido', 'nota'];
-const PLANETAS = NOS.filter(n => n.t === 'projeto' || NOS.some(m => m.g === n.id));
+const ORDEM = ['blocked', 'building', 'running', 'done', 'note'];
+const PLANETAS = NOS.filter(n => n.t === 'project' || NOS.some(m => m.g === n.id));
 const CENTRO = {x:0, y:0, z:0}, EX = [1, 0, 0], EZ = [0, 0, 1];
 const CUP_A = .22, CUP_B = .25, GOLD_H0 = 45, GOLD_HD = .24;
-const emRoda = (lista, raio, c, e1 = EX, e2 = EZ) => lista.forEach((n, i) => { // pontos em roda em volta de c, no plano (e1, e2)
+const emRoda = (lista, raio, c, e1 = EX, e2 = EZ) => lista.forEach((n, i) => { // points in a ring around c, in the plane (e1, e2)
   const a = i*2*Math.PI/lista.length - Math.PI/2, p = raio*Math.cos(a), q = raio*Math.sin(a);
   n.x = c.x + p*e1[0] + q*e2[0]; n.y = c.y + p*e1[1] + q*e2[1]; n.z = c.z + p*e1[2] + q*e2[2];
 });
-emRoda(NOS.filter(n => n.t === 'nucleo'), 0, CENTRO);
-emRoda(NOS.filter(n => n.t !== 'nucleo' && !n.g && !PLANETAS.includes(n)), R_EQUIPE, CENTRO);
-/* Três órbitas em volta da estrela, quase no mesmo plano mas não iguais: cada uma é uma elipse (com a estrela num dos
-   focos, então a volta fica deslocada para um lado) e tem uma inclinação bem leve. Os projetos se alternam entre as três,
-   de modo que vizinhos nunca caem na mesma. e1 é a direção em que o plano da órbita corta o plano de base, e2 a direção
-   inclinada. As luas giram no plano da órbita do seu planeta. */
+emRoda(NOS.filter(n => n.t === 'core'), 0, CENTRO);
+emRoda(NOS.filter(n => n.t !== 'core' && !n.g && !PLANETAS.includes(n)), R_EQUIPE, CENTRO);
+/* Three orbits around the star, almost in the same plane but not equal: each one is an ellipse (with the star at one of
+   the foci, so the loop sits off to one side) and has a very slight tilt. The projects alternate between the three, so
+   that neighbors never land on the same one. e1 is the direction in which the plane of the orbit cuts the base plane, e2
+   the tilted direction. The moons turn in the plane of their planet's orbit. */
 const ORBITAS = [{a:252, e:.09, w:.5, inc:.045, no:.3}, {a:306, e:.07, w:1.1, inc:-.03, no:2.2}, {a:362, e:.08, w:.2, inc:.055, no:4}];
 for (const o of ORBITAS){ const c = Math.cos(o.no), s = Math.sin(o.no); o.e1 = [c, 0, s]; o.e2 = [-s*Math.cos(o.inc), -Math.sin(o.inc), c*Math.cos(o.inc)]; }
-const raioEm = (o, az) => o.a*(1 - o.e*o.e)/(1 + o.e*Math.cos(az - o.w)); // distância da órbita à estrela na direção az
+const raioEm = (o, az) => o.a*(1 - o.e*o.e)/(1 + o.e*Math.cos(az - o.w)); // distance from the orbit to the star in the direction az
 PLANETAS.forEach((p, i) => {
   const o = p.orb = ORBITAS[i === PLANETAS.length - 1 ? 1 : i % 3], az = i*2*Math.PI/PLANETAS.length - Math.PI/2;
   const r = raioEm(o, az), a = r*Math.cos(az - o.no), b = r*Math.sin(az - o.no);
@@ -608,25 +645,25 @@ PLANETAS.forEach((p, i) => {
   p.orbita = p.luas.length ? p.raio + 18 + p.luas.length*1.4 : 0;
   emRoda(p.luas, p.orbita, p, o.e1, o.e2);
 });
-for (const n of NOS) n.sis = n.g && !PLANETAS.includes(n) ? porId.get(n.g) : n; // o sistema do ponto: o planeta que ele orbita, ou ele mesmo
+for (const n of NOS) n.sis = n.g && !PLANETAS.includes(n) ? porId.get(n.g) : n; // the system of the point: the planet it orbits, or itself
 
-/* ---------- fios: o caminho de cada ligação no espaço ----------
-   Dentro de um sistema, linha reta. Entre sistemas, uma curva que sobe do plano:
-   os fluxos sobem quase a prumo e fecham uma cúpula sobre o centro (quanto mais longe
-   os dois pontos, mais alto o arco: os que atravessam o mapa sobem mais que o raio do anel),
-   e os fios de cada pessoa sobem em chafariz e se abrem na chegada, como um dendrito. */
+/* ---------- threads: the path of each link in space ----------
+   Inside a system, a straight line. Between systems, a curve that rises from the plane:
+   the flows rise almost straight up and close a dome over the center (the farther apart
+   the two points, the higher the arc: those that cross the map rise higher than the radius of the ring),
+   and each person's threads rise like a fountain and open out on arrival, like a dendrite. */
 for (const l of L){
-  if (l.k === 'parte') continue;
+  if (l.k === 'part') continue;
   const A = l.A, B = l.B, d = Math.hypot(B.x - A.x, B.y - A.y, B.z - A.z);
   let p1, p2;
   l.longa = A.sis !== B.sis;
   if (!l.longa){ p1 = [A.x + (B.x - A.x)/3, A.y, A.z + (B.z - A.z)/3]; p2 = [B.x + (A.x - B.x)/3, B.y, B.z + (A.z - B.z)/3]; }
-  else if (l.k === 'depende'){
+  else if (l.k === 'depends'){
     const S = B.sis, h = GOLD_H0 + d*GOLD_HD;
     p1 = [A.x + (S.x - A.x)*.25, A.y - h, A.z + (S.z - A.z)*.25];
     p2 = [S.x + (A.x - S.x)*.3, S.y - h*.85, S.z + (A.z - S.z)*.3];
   } else {
-    const v = Math.min(1, d/(2*R_PROJETOS)), h = d*(CUP_A + CUP_B*v), g = .05 + .1*v; // h: quanto sobe; g: quanto se inclina para o centro
+    const v = Math.min(1, d/(2*R_PROJETOS)), h = d*(CUP_A + CUP_B*v), g = .05 + .1*v; // h: how high it rises; g: how much it leans toward the center
     p1 = [A.x*(1 - g), A.y - h, A.z*(1 - g)];
     p2 = [B.x*(1 - g), B.y - h, B.z*(1 - g)];
   }
@@ -638,46 +675,46 @@ for (const l of L){
 }
 const RAIO_MUNDO = Math.max(...NOS.map(n => Math.hypot(n.x, n.y, n.z)));
 
-/* ---------- cena e câmera ---------- */
+/* ---------- scene and camera ---------- */
 const canvas = $('#cena'), ctx = canvas.getContext('2d');
-const PROTETOR = !!window.PANORAMA_PROTETOR || new URLSearchParams(location.search).has('protetor'); // aberta como protetor de tela: já começa no passeio
+const PROTETOR = !!window.PANORAMA_PROTETOR || new URLSearchParams(location.search).has('screensaver'); // opened as a screensaver: it starts on the tour right away
 const reduzMov = !PROTETOR && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P = {ativo:false, tela:false, vel:{yaw:0, pitch:0, dist:0, tx:0, ty:0, tz:0}, passos:[], ate:0, perto:false, reserva:false, lado:1,
-  yaw0:0, pitch0:0, t0:0, volta:0, iPlaneta:0, iExtra:0}; // o passeio (mais abaixo)
+  yaw0:0, pitch0:0, t0:0, volta:0, iPlaneta:0, iExtra:0}; // the tour (further down)
 let W = 0, H = 0, dpr = 1, foco = 800, cx = -1, cxAlvo = 0, cy = 0, cyAlvo = 0;
 const cam = {yaw:0, pitch:.62, dist:2400, tx:0, ty:0, tz:0};
 const alvo = {yaw:0, pitch:.62, dist:1000, tx:0, ty:0, tz:0};
 let distBase = 1000;
 let pitchBase = .62;
-const camada = {alimenta:true, trava:true, depende:true, pulsos:!reduzMov, rotulos:false, giro:!reduzMov};
+const camada = {feeds:true, blocks:true, depends:true, pulsos:!reduzMov, rotulos:false, giro:!reduzMov};
 let sel = null, sobre = null, fEstado = null, fPessoa = null, modoFoco = null;
 let ultimaInteracao = -1e9, tempo = 0, ultimo = 0, inicio = 0;
 
-function pinta(lado, desenha){ // um canvas pequeno, desenhado uma vez só e depois carimbado na cena a cada quadro
+function pinta(lado, desenha){ // a small canvas, drawn only once and then stamped onto the scene every frame
   const c = document.createElement('canvas'); c.width = c.height = Math.ceil(lado);
   const g = c.getContext('2d'); g.translate(lado/2, lado/2); desenha(g);
   return c;
 }
 const ATLAS = document.createElement('canvas'), actx = ATLAS.getContext('2d'), vaga = {x:2, y:2, alt:0};
-ATLAS.width = ATLAS.height = PLANETAS.length > 13 ? 2048 : 1024; // cada planeta tem o seu desenho: com muitos, o atlas dobra de lado
-function noAtlas(lado, desenha){ // desenha num pedaço do atlas: os corpos saem todos de uma imagem só, o que deixa o carimbo bem mais barato
+ATLAS.width = ATLAS.height = PLANETAS.length > 13 ? 2048 : 1024; // each planet has its own drawing: with many of them, the atlas doubles in size
+function noAtlas(lado, desenha){ // draws on a piece of the atlas: all the bodies come out of a single image, which makes the stamp much cheaper
   lado = Math.ceil(lado);
   if (vaga.x + lado + 2 > ATLAS.width){ vaga.x = 2; vaga.y += vaga.alt + 2; vaga.alt = 0; }
   const x = vaga.x, y = vaga.y; vaga.x += lado + 2; vaga.alt = Math.max(vaga.alt, lado);
-  if (y + lado > ATLAS.height) console.warn('Atlas dos corpos cheio');
+  if (y + lado > ATLAS.height) console.warn('The atlas of bodies is full');
   actx.save(); actx.beginPath(); actx.rect(x, y, lado, lado); actx.clip(); actx.translate(x + lado/2, y + lado/2); desenha(actx); actx.restore();
   return {x, y, lado};
 }
 const tom = (c, k) => `rgb(${Math.min(255, c[0]*k) | 0},${Math.min(255, c[1]*k) | 0},${Math.min(255, c[2]*k) | 0})`;
 const disco = (g, R, x = 0, y = 0) => { g.beginPath(); g.arc(x, y, R, 0, 6.2832); };
 
-/* ---------- corpos ----------
-   Estrela no centro; planetas com faixas e atmosfera; luas com crateras; datas e notas como asteroides; sistemas como
-   satélites, com painéis solares; pessoas como figuras com brilho de estrela. Os estados continuam os da legenda:
-   aceso inteiro (rodando), metade acesa (em construção), barra (esperando alguém) e visto (concluído).
-   Todos ficam num canvas só (o atlas), e cada desenho já leva o brilho em volta. Os planetas sem sinal por cima são desenhados com a luz vindo da esquerda
-   e girados, na cena, para a estrela. */
-function globo(g, R, c, lx, ly){ // preenche o caminho atual como esfera iluminada de (lx, ly)
+/* ---------- bodies ----------
+   A star at the center; planets with bands and an atmosphere; moons with craters; dates and notes as asteroids; systems as
+   satellites, with solar panels; people as figures with a star's glow. The states are still the ones in the legend:
+   fully lit (running), half lit (in progress), a bar (waiting on someone) and a check mark (done).
+   They all sit on a single canvas (the atlas), and each drawing already carries the glow around it. Planets with no mark on top are drawn with the light coming from the left
+   and turned, in the scene, toward the star. */
+function globo(g, R, c, lx, ly){ // fills the current path as a sphere lit from (lx, ly)
   const gr = g.createRadialGradient(R*lx*.6, R*ly*.6, R*.08, R*lx*.15, R*ly*.15, R*1.3);
   gr.addColorStop(0, tom(c, 1.15)); gr.addColorStop(.45, tom(c, 1)); gr.addColorStop(1, tom(c, .4));
   g.fillStyle = gr; g.fill();
@@ -690,10 +727,10 @@ function crateras(g, R, q){
   }
 }
 function corpoDe(n){
-  const R = n.t === 'item' || n.t === 'pessoa' ? 20 : 40, c = n.cor, sinal = n.e === 'travado' || n.e === 'concluido';
-  const brilho = R*(n.t === 'item' ? 1.7 : 2.1), gira = n.t === 'projeto' && !sinal; // só os planetas giram para a estrela: nas luas, pequenas, não se nota
+  const R = n.t === 'item' || n.t === 'person' ? 20 : 40, c = n.cor, sinal = n.e === 'blocked' || n.e === 'done';
+  const brilho = R*(n.t === 'item' ? 1.7 : 2.1), gira = n.t === 'project' && !sinal; // only the planets turn toward the star: on the moons, which are small, it does not show
   let margem = brilho/R + .05, desenha;
-  if (n.t === 'nucleo'){ desenha = g => { // estrela: coroa, disco quente no miolo, granulação
+  if (n.t === 'core'){ desenha = g => { // star: corona, hot disc at the core, granulation
     const co = g.createRadialGradient(0, 0, R*.85, 0, 0, R*1.75);
     co.addColorStop(0, rgba(c, .5)); co.addColorStop(.35, rgba(c, .16)); co.addColorStop(1, rgba(c, 0));
     disco(g, R*1.75); g.fillStyle = co; g.fill();
@@ -702,7 +739,7 @@ function corpoDe(n){
     disco(g, R); g.fillStyle = gr; g.fill();
     for (let i = 0; i < 26; i++){ const a = sorteio()*6.2832, d = Math.sqrt(sorteio())*R*.85; disco(g, (.04 + .07*sorteio())*R, d*Math.cos(a), d*Math.sin(a)); g.fillStyle = 'rgba(255,250,225,.15)'; g.fill(); }
   }; }
-  else if (n.t === 'pessoa'){ margem = 2.5; desenha = g => { // figura com brilho de estrela em cruz
+  else if (n.t === 'person'){ margem = 2.5; desenha = g => { // figure with a star's cross-shaped glow
     const fl = g.createRadialGradient(0, 0, 0, 0, 0, R*2.4); fl.addColorStop(0, rgba(c, .5)); fl.addColorStop(1, rgba(c, 0));
     g.fillStyle = fl;
     for (let k = 0; k < 2; k++){ g.rotate(k*Math.PI/2); g.beginPath(); g.moveTo(-R*2.4, 0); g.lineTo(0, -R*.12); g.lineTo(R*2.4, 0); g.lineTo(0, R*.12); g.closePath(); g.fill(); }
@@ -711,7 +748,7 @@ function corpoDe(n){
     disco(g, R*.5, 0, -R*.55); g.fill();
     g.beginPath(); g.arc(0, R*.95, R*.9, Math.PI, 0); g.closePath(); g.fill();
   }; }
-  else if (n.t === 'sistema'){ desenha = g => { // satélite: corpo, dois painéis solares e antena
+  else if (n.t === 'system'){ desenha = g => { // satellite: body, two solar panels and an antenna
     const pa = [96, 150, 196];
     g.fillStyle = tom(c, .62); g.fillRect(-R*1.95, -R*.06, R*3.9, R*.12);
     for (const s of [-1, 1]){
@@ -728,40 +765,40 @@ function corpoDe(n){
     g.beginPath(); g.moveTo(0, -R*.74); g.lineTo(R*.3, -R*1.2); g.lineWidth = R*.07; g.strokeStyle = tom(c, .9); g.stroke();
     disco(g, R*.11, R*.3, -R*1.2); g.fillStyle = tom(c, 1.1); g.fill();
   }; }
-  else if (n.e === 'nota'){ desenha = g => { // asteroide: pedra irregular
+  else if (n.e === 'note'){ desenha = g => { // asteroid: an irregular rock
     g.beginPath();
     for (let i = 0; i < 9; i++){ const a = i*6.2832/9, r = R*(.7 + sorteio()*.36); g[i ? 'lineTo' : 'moveTo'](r*Math.cos(a), r*Math.sin(a)); }
     g.closePath(); globo(g, R, c, -.6, -.6);
   }; }
-  else { desenha = g => { // planeta (projeto) ou lua (item)
-    const meia = n.e === 'construcao', lx = gira ? -1 : -.6, ly = gira ? 0 : -.6;
-    if (meia){ disco(g, R); g.fillStyle = '#0a1a22'; g.fill(); g.lineWidth = R*.1; g.strokeStyle = rgba(c, .85); g.stroke(); } // o lado da noite
+  else { desenha = g => { // planet (project) or moon (item)
+    const meia = n.e === 'building', lx = gira ? -1 : -.6, ly = gira ? 0 : -.6;
+    if (meia){ disco(g, R); g.fillStyle = '#0a1a22'; g.fill(); g.lineWidth = R*.1; g.strokeStyle = rgba(c, .85); g.stroke(); } // the night side
     g.save(); g.beginPath(); g.arc(0, 0, R, meia ? Math.PI/2 : 0, meia ? Math.PI*1.5 : 6.2832); g.closePath(); g.clip();
     disco(g, R*1.2); globo(g, R, c, lx, ly);
-    if (n.t === 'projeto') for (let i = 0, q = 3 + (sorteio()*3 | 0); i < q; i++){ // faixas, como num gigante gasoso
+    if (n.t === 'project') for (let i = 0, q = 3 + (sorteio()*3 | 0); i < q; i++){ // bands, as on a gas giant
       g.fillStyle = sorteio() < .7 ? 'rgba(0,0,0,.11)' : 'rgba(255,255,255,.10)';
       g.fillRect(-R, (sorteio()*1.6 - .8)*R, 2*R, (.07 + sorteio()*.16)*R);
-    } else if (!meia && n.e !== 'travado') crateras(g, R, 3);
+    } else if (!meia && n.e !== 'blocked') crateras(g, R, 3);
     g.restore();
-    if (n.t === 'projeto' && !meia){ disco(g, R*1.05); g.lineWidth = R*.06; g.strokeStyle = rgba(c, .3); g.stroke(); } // atmosfera
-    if (n.e === 'travado'){ g.fillStyle = '#fff'; g.fillRect(-R*.6, -R*.18, R*1.2, R*.36); }
-    if (n.e === 'concluido'){ g.beginPath(); g.moveTo(-R*.45, 0); g.lineTo(-R*.1, R*.35); g.lineTo(R*.45, -R*.35); g.lineWidth = R*.2; g.strokeStyle = '#fff'; g.stroke(); }
+    if (n.t === 'project' && !meia){ disco(g, R*1.05); g.lineWidth = R*.06; g.strokeStyle = rgba(c, .3); g.stroke(); } // atmosphere
+    if (n.e === 'blocked'){ g.fillStyle = '#fff'; g.fillRect(-R*.6, -R*.18, R*1.2, R*.36); }
+    if (n.e === 'done'){ g.beginPath(); g.moveTo(-R*.45, 0); g.lineTo(-R*.1, R*.35); g.lineTo(R*.45, -R*.35); g.lineWidth = R*.2; g.strokeStyle = '#fff'; g.stroke(); }
   }; }
-  return {...noAtlas(R*2*margem, g => { // primeiro o brilho em volta, depois o corpo
-    const h = g.createRadialGradient(0, 0, 0, 0, 0, brilho), a = n.e === 'nota' ? .2 : .45;
+  return {...noAtlas(R*2*margem, g => { // first the glow around it, then the body
+    const h = g.createRadialGradient(0, 0, 0, 0, 0, brilho), a = n.e === 'note' ? .2 : .45;
     h.addColorStop(0, rgba(c, a)); h.addColorStop(.16, rgba(c, a*.47)); h.addColorStop(.45, rgba(c, a*.12)); h.addColorStop(1, rgba(c, 0));
     disco(g, brilho); g.fillStyle = h; g.fill();
     desenha(g);
   }), r:R, gira};
 }
-const CORPOS = new Map(), SOL = NOS.find(n => n.t === 'nucleo');
+const CORPOS = new Map(), SOL = NOS.find(n => n.t === 'core');
 NOS.forEach((n, i) => {
-  const chave = n.t === 'projeto' || n.t === 'nucleo' ? n.id : n.t === 'item' ? n.e + i % 3 : n.t;
+  const chave = n.t === 'project' || n.t === 'core' ? n.id : n.t === 'item' ? n.e + i % 3 : n.t;
   if (!CORPOS.has(chave)) CORPOS.set(chave, corpoDe(n));
   n.corpo = CORPOS.get(chave);
 });
-const RAIOS = noAtlas(232, g => { // os raios da estrela: carimbados girando devagar atrás dela
-  const gr = g.createRadialGradient(0, 0, 40, 0, 0, 114); gr.addColorStop(0, rgba(COR.nucleo, .26)); gr.addColorStop(1, rgba(COR.nucleo, 0));
+const RAIOS = noAtlas(232, g => { // the star's rays: stamped turning slowly behind it
+  const gr = g.createRadialGradient(0, 0, 40, 0, 0, 114); gr.addColorStop(0, rgba(COR.core, .26)); gr.addColorStop(1, rgba(COR.core, 0));
   g.fillStyle = gr;
   for (let i = 0; i < 12; i++){
     const a = i*6.2832/12 + sorteio()*.3, l = 74 + sorteio()*40, w = .05 + sorteio()*.04;
@@ -769,13 +806,13 @@ const RAIOS = noAtlas(232, g => { // os raios da estrela: carimbados girando dev
   }
 });
 
-/* ---------- céu de fundo ----------
-   Um céu maior que a tela, medido em ângulo, pintado uma vez só num canvas próprio (#ceu) que fica atrás da cena e apenas
-   desliza, bem pouco, quando a câmera gira (CEU_F): é isso que dá a impressão de distância, e não custa nada por quadro.
-   Tem estrelas de três cores, parte delas numa faixa ondulada (como a Via Láctea), e os astros decorativos: galáxias,
-   aglomerados, nebulosas pequenas, estrelas com brilho em cruz e um cometa. Tudo fraco, para não disputar com o mapa. */
-const CEU_L = 2.1, CEU_A = 1.3, CEU_F = .04, CEU_S = .35, CEU_SY = .1, CORES_CEU = ['#dfe6ee', '#f1dcba', '#b9cdf5']; // largura e altura do céu, quanto ele acompanha o giro e até onde desliza
-const noCeu = faixa => { // um ponto qualquer do céu, ou um perto da faixa
+/* ---------- background sky ----------
+   A sky larger than the screen, measured in angle, painted only once on its own canvas (#ceu) that sits behind the scene and just
+   slides, very slightly, when the camera turns (CEU_F): that is what gives the impression of distance, and it costs nothing per frame.
+   It has stars in three colors, some of them in a wavy band (like the Milky Way), and the decorative bodies: galaxies,
+   clusters, small nebulae, stars with a cross-shaped glow and a comet. All faint, so as not to compete with the map. */
+const CEU_L = 2.1, CEU_A = 1.3, CEU_F = .04, CEU_S = .35, CEU_SY = .1, CORES_CEU = ['#dfe6ee', '#f1dcba', '#b9cdf5']; // width and height of the sky, how much it follows the turn and how far it slides
+const noCeu = faixa => { // any point of the sky, or one near the band
   const x = (sorteio() - .5)*CEU_L;
   return [x, faixa ? .3*Math.sin(x*6.2832/CEU_L + 1) + (sorteio() + sorteio() + sorteio() - 1.5)*.13 : (sorteio() - .5)*CEU_A];
 };
@@ -783,7 +820,7 @@ const ESTRELAS = Array.from({length:1000}, (_, i) => {
   const fx = i >= 600, [x, y] = noCeu(fx), r = sorteio();
   return {x, y, c:r < .7 ? 0 : r < .88 ? 1 : 2, b:(fx ? .15 : .22) + sorteio()*(fx ? .45 : .75), f:sorteio()*6.28, t:.5 + sorteio()*1.3};
 });
-const cruz = cor => pinta(64, g => { // estrela brilhante, com as quatro pontas de difração
+const cruz = cor => pinta(64, g => { // bright star, with the four diffraction spikes
   const gr = g.createRadialGradient(0, 0, 0, 0, 0, 10); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, rgba(cor, .8)); gr.addColorStop(1, rgba(cor, 0));
   g.fillStyle = gr; g.fillRect(-10, -10, 20, 20);
   const l = g.createLinearGradient(-30, 0, 30, 0); l.addColorStop(0, rgba(cor, 0)); l.addColorStop(.5, rgba(cor, .9)); l.addColorStop(1, rgba(cor, 0));
@@ -793,29 +830,29 @@ const cruz = cor => pinta(64, g => { // estrela brilhante, com as quatro pontas 
 const galaxia = (tipo, cor, giro) => pinta(128, g => {
   g.rotate(giro);
   const mancha = (r, a) => { const m = g.createRadialGradient(0, 0, 0, 0, 0, r); m.addColorStop(0, rgba(cor, a)); m.addColorStop(.25, rgba(cor, a*.4)); m.addColorStop(1, rgba(cor, 0)); disco(g, r); g.fillStyle = m; g.fill(); };
-  if (tipo === 0){ // espiral, um pouco deitada: miolo e dois braços de pontinhos
+  if (tipo === 0){ // spiral, lying down a little: a core and two arms of dots
     g.scale(1, .55); mancha(56, .5);
     g.fillStyle = rgba(cor, 1);
     for (let b = 0; b < 2; b++) for (let i = 0; i < 64; i++){
       const u = i/64, a = b*Math.PI + u*4.4, r = 6 + u*46;
       g.globalAlpha = (1 - u)*.55; disco(g, 1.7 - u, r*Math.cos(a) + (sorteio() - .5)*5, r*Math.sin(a) + (sorteio() - .5)*5); g.fill();
     }
-  } else if (tipo === 1){ g.scale(1, .2); mancha(60, .7); } // de perfil: um fuso
-  else { g.scale(1, .72); mancha(42, .6); }                 // elíptica: uma mancha
+  } else if (tipo === 1){ g.scale(1, .2); mancha(60, .7); } // edge-on: a spindle
+  else { g.scale(1, .72); mancha(42, .6); }                 // elliptical: a smudge
 });
-const aglomerado = cor => pinta(96, g => { // aglomerado de estrelas: um punhado de pontinhos, mais juntos no meio
+const aglomerado = cor => pinta(96, g => { // star cluster: a handful of dots, closer together in the middle
   for (let i = 0; i < 80; i++){
     const a = sorteio()*6.2832, d = Math.abs(sorteio() + sorteio() + sorteio() - 1.5)*30;
     g.globalAlpha = .35 + sorteio()*.6; disco(g, .5 + sorteio()*1.1, d*Math.cos(a), d*Math.sin(a)); g.fillStyle = sorteio() < .75 ? '#e8eefc' : rgba(cor, 1); g.fill();
   }
 });
-const nebulosa = (c1, c2) => pinta(160, g => { // nebulosa pequena e distante: algumas manchas de duas cores, sobrepostas
+const nebulosa = (c1, c2) => pinta(160, g => { // small, distant nebula: a few smudges in two colors, overlapping
   for (let i = 0; i < 6; i++){
     const x = (sorteio() - .5)*56, y = (sorteio() - .5)*40, r = 22 + sorteio()*22, c = i % 2 ? c1 : c2, m = g.createRadialGradient(x, y, 0, x, y, r);
     m.addColorStop(0, rgba(c, .13)); m.addColorStop(1, rgba(c, 0)); disco(g, r, x, y); g.fillStyle = m; g.fill();
   }
 });
-const COMETA = pinta(128, g => { // cometa: a cabeça e a cauda aberta para trás
+const COMETA = pinta(128, g => { // comet: the head and the tail open behind it
   g.rotate(-.5);
   const l = g.createLinearGradient(-50, 0, 40, 0); l.addColorStop(0, 'rgba(190,220,255,0)'); l.addColorStop(1, 'rgba(190,220,255,.5)');
   g.fillStyle = l; g.beginPath(); g.moveTo(40, 0); g.lineTo(-50, -13); g.lineTo(-50, 9); g.closePath(); g.fill();
@@ -825,14 +862,14 @@ const TONS = [[236, 212, 180], [176, 196, 240], [224, 188, 214]], NEB = [[[150, 
 const CRUZES = [cruz([190, 208, 250]), cruz([250, 226, 190])], GALAXIAS = Array.from({length:9}, (_, i) => galaxia(i % 3, TONS[(i/3 | 0) % 3], sorteio()*3.14));
 const LONGE = [], poe = (q, faz) => { for (let i = 0; i < q; i++){ const [x, y] = noCeu(false); LONGE.push({x, y, ...faz(i)}); } };
 poe(7, i => ({img:nebulosa(NEB[i % 3][0], NEB[i % 3][1]), tam:110 + sorteio()*120, a:.6 + sorteio()*.3}));
-poe(30, i => ({img:GALAXIAS[i % 9], tam:16 + sorteio()*sorteio()*70, a:.45 + sorteio()*.3})); // a maioria pequena, poucas maiores
+poe(30, i => ({img:GALAXIAS[i % 9], tam:16 + sorteio()*sorteio()*70, a:.45 + sorteio()*.3})); // most of them small, a few larger
 poe(8, i => ({img:aglomerado(TONS[i % 3]), tam:30 + sorteio()*34, a:.5 + sorteio()*.3}));
 poe(34, i => ({img:CRUZES[i % 2], tam:12 + sorteio()*18, a:.5 + sorteio()*.4}));
 poe(1, () => ({img:COMETA, tam:70, a:.55}));
-const PISCAM = ESTRELAS.filter((s, i) => s.b > .7 && i % 4 === 0); // as poucas que cintilam, por cima do céu parado
+const PISCAM = ESTRELAS.filter((s, i) => s.b > .7 && i % 4 === 0); // the few that twinkle, on top of the still sky
 const ceu = $('#ceu'), cctx = ceu.getContext('2d');
 let ceuFe = 0, ceuX = 0, ceuY = 0;
-function pintaCeu(){ // chamada no começo e quando a janela muda de tamanho
+function pintaCeu(){ // called at the start and when the window changes size
   const fe = Math.max(W, H)*.75, larg = Math.ceil(W + 2*CEU_S*fe), alt = Math.ceil(H + 2*CEU_SY*fe);
   if (fe === ceuFe && ceu.width === Math.round(larg*dpr) && ceu.height === Math.round(alt*dpr)) return;
   ceuFe = fe; ceu.width = Math.round(larg*dpr); ceu.height = Math.round(alt*dpr); ceu.style.width = larg + 'px'; ceu.style.height = alt + 'px';
@@ -844,7 +881,7 @@ function pintaCeu(){ // chamada no começo e quando a janela muda de tamanho
 
 function gavetaAberta(){ return !$('#gaveta').classList.contains('fechada'); }
 function mede(){
-  dpr = Math.min(P.ativo ? 1.5 : 2, window.devicePixelRatio || 1); // no passeio, que roda por horas, uma tela menos fina basta
+  dpr = Math.min(P.ativo ? 1.5 : 2, window.devicePixelRatio || 1); // on the tour, which runs for hours, a less fine screen is enough
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
   const largo = W > 820;
@@ -856,9 +893,9 @@ function mede(){
   if (cx < 0){ cx = cxAlvo; cy = cyAlvo; }
   pintaCeu();
 }
-const livre = {x0:0, x1:0, y0:0, y1:0}; // o pedaço da tela que os painéis deixam livre
-function centraliza(){ // o centro da cena é o meio desse pedaço
-  if (P.ativo){ // no passeio só o cartão ocupa a tela, de um lado ou do outro
+const livre = {x0:0, x1:0, y0:0, y1:0}; // the part of the screen the panels leave free
+function centraliza(){ // the center of the scene is the middle of that part
+  if (P.ativo){ // on the tour only the card takes up the screen, on one side or the other
     const m = P.reserva ? cartao.offsetWidth + W*.06 : 0;
     livre.x0 = P.lado ? 0 : m; livre.x1 = P.lado ? W - m : W; livre.y0 = H*.07; livre.y1 = H*.93;
     cxAlvo = (livre.x0 + livre.x1)/2; cyAlvo = H/2;
@@ -871,7 +908,7 @@ function centraliza(){ // o centro da cena é o meio desse pedaço
   cyAlvo = largo ? H/2 - 38 : sel ? H*.34 : H/2 + 24;
 }
 const pr = {sx:0, sy:0, f:0, zc:0};
-function projeta(x, y, z, esc, c = cam, ox = cx, oy = cy){ // devolve sempre o mesmo objeto: usar na hora
+function projeta(x, y, z, esc, c = cam, ox = cx, oy = cy){ // always returns the same object: use it right away
   x = x*esc - c.tx; y = y*esc - c.ty; z = z*esc - c.tz;
   const cyw = Math.cos(c.yaw), syw = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
   const x1 = x*cyw - z*syw, z1 = x*syw + z*cyw;
@@ -895,16 +932,16 @@ function halo(c){
   return s;
 }
 
-/* ---------- foco: o que fica aceso ---------- */
+/* ---------- focus: what stays lit ---------- */
 function recalculaFoco(){
   let conj = null; modoFoco = null;
-  const doSel = l => l.A === sel || l.B === sel || (sel.orbita && l.k !== 'parte' && (l.A.sis === sel || l.B.sis === sel)); // planeta escolhido: vale o sistema inteiro
+  const doSel = l => l.A === sel || l.B === sel || (sel.orbita && l.k !== 'part' && (l.A.sis === sel || l.B.sis === sel)); // planet chosen: the whole system counts
   if (sel){
     conj = new Set([sel.id]); modoFoco = 'sel';
     for (const l of L) if (doSel(l)){ conj.add(l.a); conj.add(l.b); }
   } else if (fPessoa){
-    conj = new Set([fPessoa]); modoFoco = 'pessoa';
-    for (const l of L) if (l.k === 'depende' && l.a === fPessoa){ conj.add(l.b); if (l.B.g) conj.add(l.B.g); }
+    conj = new Set([fPessoa]); modoFoco = 'person';
+    for (const l of L) if (l.k === 'depends' && l.a === fPessoa){ conj.add(l.b); if (l.B.g) conj.add(l.B.g); }
   } else if (fEstado){
     conj = new Set(NOS.filter(n => n.e === fEstado).map(n => n.id)); modoFoco = 'estado';
   }
@@ -913,23 +950,23 @@ function recalculaFoco(){
   for (const l of L){
     if (!conj) l.aceso = null;
     else if (modoFoco === 'sel') l.aceso = doSel(l);
-    else if (modoFoco === 'pessoa') l.aceso = conj.has(l.a) && conj.has(l.b) && (l.k === 'depende' ? l.a === fPessoa : l.k !== 'alimenta');
+    else if (modoFoco === 'person') l.aceso = conj.has(l.a) && conj.has(l.b) && (l.k === 'depends' ? l.a === fPessoa : l.k !== 'feeds');
     else l.aceso = conj.has(l.a) && conj.has(l.b);
   }
 }
 
-/* ---------- desenho ---------- */
+/* ---------- drawing ---------- */
 function forma(n, x, y, r, a, t){
   const s = n.corpo, w = s.lado*r/s.r;
   const girado = (c, lado, g) => { const co = Math.cos(g)*dpr, si = Math.sin(g)*dpr; ctx.setTransform(co, si, -si, co, x*dpr, y*dpr); ctx.drawImage(ATLAS, c.x, c.y, c.lado, c.lado, -lado/2, -lado/2, lado, lado); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   ctx.globalAlpha = a;
   if (n === SOL) girado(RAIOS, RAIOS.lado*r/40, reduzMov ? 0 : t*.05);
-  if (s.gira && SOL.vis) girado(s, w, Math.atan2(SOL.sy - y, SOL.sx - x) - Math.PI); // o lado claro fica virado para a estrela
+  if (s.gira && SOL.vis) girado(s, w, Math.atan2(SOL.sy - y, SOL.sx - x) - Math.PI); // the bright side faces the star
   else ctx.drawImage(ATLAS, s.x, s.y, s.lado, s.lado, x - w/2, y - w/2, w, w);
-  if (n.u){ // farol de urgente
+  if (n.u){ // urgent beacon
     const p = (t*.7 + n.grau*.13) % 1;
     ctx.beginPath(); ctx.arc(x, y, r*(1.4 + p*2.8), 0, 6.2832);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(COR.travado, (1 - p)*.85); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(COR.blocked, (1 - p)*.85); ctx.stroke();
   }
   if (n === sel && !n.orbita){
     ctx.beginPath(); ctx.arc(x, y, r*2.2 + 3, 0, 6.2832); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
@@ -937,12 +974,12 @@ function forma(n, x, y, r, a, t){
   ctx.globalAlpha = 1;
 }
 
-function ponto2(l, t, out){ // posição ao longo do fio, t de 0 a 1
+function ponto2(l, t, out){ // position along the thread, t from 0 to 1
   const x = limita(t, 0, 1)*l.seg, i = Math.min(l.seg - 1, x | 0), f = x - i, p = l.xy;
   out.x = p[2*i] + (p[2*i + 2] - p[2*i])*f; out.y = p[2*i + 1] + (p[2*i + 3] - p[2*i + 1])*f;
   return out;
 }
-function recua(l, d, out){ // ponto do fio a d pixels do destino, medido ao longo dele
+function recua(l, d, out){ // point of the thread d pixels from the destination, measured along it
   const p = l.xy;
   for (let i = l.seg; i > 0; i--){
     const dx = p[2*i - 2] - p[2*i], dy = p[2*i - 1] - p[2*i + 1], c = Math.hypot(dx, dy) || 1;
@@ -951,19 +988,19 @@ function recua(l, d, out){ // ponto do fio a d pixels do destino, medido ao long
   }
 }
 const tmp = {x:0, y:0}, tmp2 = {x:0, y:0};
-const BASE = {alimenta:.38, trava:.55, depende:.26}, ACESO = {alimenta:.95, trava:.95, depende:.8};
+const BASE = {feeds:.38, blocks:.55, depends:.26}, ACESO = {feeds:.95, blocks:.95, depends:.8};
 const LOTES = new Map();
-const COR_FIO = {alimenta:COR.fluxo, trava:COR.travado, depende:COR.pessoa};
+const COR_FIO = {feeds:COR.fluxo, blocks:COR.blocked, depends:COR.person};
 
 function quadro(agora){
   requestAnimationFrame(quadro);
   if (!inicio) inicio = ultimo = agora;
-  if (P.ativo && agora - ultimo < 29) return; // no passeio, 30 quadros por segundo bastam
+  if (P.ativo && agora - ultimo < 29) return; // on the tour, 30 frames per second are enough
   const dt = Math.min(60, agora - ultimo); ultimo = agora; tempo += dt/1000;
   const entrada = reduzMov ? 1 : 1 - Math.pow(1 - limita((agora - inicio)/(PROTETOR ? 4000 : 1500), 0, 1), 3);
   const esc = .04 + .96*entrada;
 
-  if (P.ativo){ // a câmera segue o passeio sem arranque nem freada; os painéis somem e voltam devagar
+  if (P.ativo){ // the camera follows the tour with no jerk at the start or at the stop; the panels fade out and come back slowly
     passo(dt);
     for (const p in cam) amortece(p, 1.7, dt/1000);
     const kc = 1 - Math.exp(-dt/700); cx += (cxAlvo - cx)*kc; cy += (cyAlvo - cy)*kc;
@@ -973,14 +1010,14 @@ function quadro(agora){
     for (const p in cam) cam[p] += (alvo[p] - cam[p]) * k;
     cx += (cxAlvo - cx) * k; cy += (cyAlvo - cy) * k;
   }
-  const lento = P.ativo ? 5 : 1; // no passeio, acender e apagar levam mais tempo
+  const lento = P.ativo ? 5 : 1; // on the tour, lighting up and fading take longer
 
   ctx.setTransform(1,0,0,1,0,0);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(dpr,0,0,dpr,0,0);
 
-  // céu de fundo: a camada pronta só desliza, bem pouco, com o giro da câmera; por cima, cintilam umas poucas estrelas
+  // background sky: the ready-made layer only slides, very slightly, with the turn of the camera; on top, a few stars twinkle
   { const ox = CEU_S*Math.sin(cam.yaw*CEU_F/CEU_S), oy = limita((cam.pitch - pitchBase)*CEU_F*2, -CEU_SY, CEU_SY);
     const x = -(CEU_S + ox)*ceuFe, y = -(CEU_SY + oy)*ceuFe;
     if (Math.abs(x - ceuX) + Math.abs(y - ceuY) > .2){ ceuX = x; ceuY = y; ceu.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
@@ -996,7 +1033,7 @@ function quadro(agora){
     }
   }
 
-  // projeção dos nós
+  // projection of the nodes
   const perto = cam.dist - RAIO_MUNDO;
   for (const n of NOS){
     n.al += (n.alAlvo - n.al) * (reduzMov ? 1 : 1 - Math.exp(-dt/(110*lento)));
@@ -1010,9 +1047,9 @@ function quadro(agora){
   if (rato) olha();
 
   ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'miter';
-  // órbitas: a roda da equipe, as três voltas dos projetos (mais forte a do planeta sob o mouse ou do sistema escolhido)
-  // e, em volta de cada planeta, a das luas
-  const volta = (c, raio, e1, e2, passos) => { // raio: um número, ou uma das ORBITAS
+  // orbits: the ring of the team, the three loops of the projects (stronger for the planet under the mouse or the chosen system)
+  // and, around each planet, that of its moons
+  const volta = (c, raio, e1, e2, passos) => { // raio: a number, or one of the ORBITAS
     let pena = false;
     for (let i = 0; i <= passos; i++){
       const u = 6.2832*i/passos, r = raio.a ? raioEm(raio, u + raio.no) : raio, a = r*Math.cos(u), b = r*Math.sin(u);
@@ -1021,7 +1058,7 @@ function quadro(agora){
       pena ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy); pena = true;
     }
   };
-  const traca = a => { ctx.strokeStyle = rgba(COR.sistema, a*entrada); ctx.stroke(); };
+  const traca = a => { ctx.strokeStyle = rgba(COR.system, a*entrada); ctx.stroke(); };
   const viva = sobre && sobre.orb || sel && sel.sis.orb;
   ctx.lineWidth = 1;
   ctx.beginPath(); volta(CENTRO, R_EQUIPE, EX, EZ, 48);
@@ -1030,21 +1067,21 @@ function quadro(agora){
   if (viva){ ctx.beginPath(); volta(CENTRO, viva, viva.e1, viva.e2, 80); traca(.36); }
   for (const p of PLANETAS) if (p.orbita && p.al > .02){ ctx.beginPath(); volta(p, p.orbita, p.orb.e1, p.orb.e2, 48); traca((sel && sel.sis === p ? .7 : .30)*p.al); }
 
-  // fios. Entre sistemas distantes ficam sempre à vista, fracos; os de dentro de um sistema, só de perto.
-  // Passar o mouse ou escolher um ponto acende os fios dele (os do sistema inteiro, se for planeta) e apaga um pouco os outros.
-  const deDentro = cam.dist < distBase*.6, fraco = W > 820 ? 1 : .7; // na tela pequena a teia fica mais discreta
+  // threads. Between distant systems they are always in view, faint; those inside a system, only from close up.
+  // Hovering over a point or choosing it lights up its threads (those of the whole system, if it is a planet) and dims the others a little.
+  const deDentro = cam.dist < distBase*.6, fraco = W > 820 ? 1 : .7; // on a small screen the web is more discreet
   const doSobre = l => l.A === sobre || l.B === sobre || (sobre.orbita && (l.A.sis === sobre || l.B.sis === sobre));
-  const temSobre = !!sobre && L.some(l => l.k !== 'parte' && doSobre(l));
+  const temSobre = !!sobre && L.some(l => l.k !== 'part' && doSobre(l));
   const kf = reduzMov ? 1 : 1 - Math.exp(-dt/(140*lento));
   for (const b of LOTES.values()) b.fios.length = 0;
   for (const l of L){
-    if (l.k === 'parte') continue;
+    if (l.k === 'part') continue;
     l.viva = l.aceso === true || (temSobre && doSobre(l));
     const quer = l.viva ? ACESO[l.k] : !camada[l.k] || !(l.longa || deDentro) ? 0 : BASE[l.k] * fraco * (l.aceso === false ? .12 : temSobre ? .45 : 1);
     l.al += (quer - l.al)*kf;
     l.vis = false;
     if (l.al < .008 || !l.A.vis || !l.B.vis) continue;
-    const c = l.c, p = l.xy, n = l.seg, bal = l.longa && !reduzMov ? 6*Math.sin(tempo*.5 + l.fase*6.28) : 0; // o fio balança de leve
+    const c = l.c, p = l.xy, n = l.seg, bal = l.longa && !reduzMov ? 6*Math.sin(tempo*.5 + l.fase*6.28) : 0; // the thread sways slightly
     let i = 0;
     for (; i <= n; i++){
       const t = i/n, u = 1 - t, b0 = u*u*u, b1 = 3*u*u*t, b2 = 3*u*t*t, b3 = t*t*t;
@@ -1052,9 +1089,9 @@ function quadro(agora){
       if (!q) break;
       p[2*i] = q.sx; p[2*i + 1] = q.sy;
     }
-    if (i <= n) continue; // um trecho ficou atrás da câmera
+    if (i <= n) continue; // a stretch ended up behind the camera
     l.alfa = l.al * entrada;
-    const nivel = Math.round(Math.sqrt(l.alfa)*10); // força do traço em dez degraus, para os fios saírem em poucos lotes
+    const nivel = Math.round(Math.sqrt(l.alfa)*10); // strength of the stroke in ten steps, so the threads come out in a few batches
     if (!nivel) continue;
     l.vis = true;
     const chave = l.k + (l.viva ? 1 : 0) + nivel;
@@ -1062,17 +1099,17 @@ function quadro(agora){
     if (!b) LOTES.set(chave, b = {k:l.k, viva:l.viva, a:nivel*nivel/100, fios:[]});
     b.fios.push(l);
   }
-  // um traço por lote (tipo, aceso ou não, força): cada traço custa caro no Firefox, e em repouso são só três
+  // one stroke per batch (kind, lit or not, strength): each stroke is expensive in Firefox, and at rest there are only three
   for (const b of LOTES.values()){
     if (!b.fios.length) continue;
     const cor = COR_FIO[b.k];
     ctx.beginPath();
     for (const l of b.fios){ const p = l.xy; ctx.moveTo(p[0], p[1]); for (let i = 1; i <= l.seg; i++) ctx.lineTo(p[2*i], p[2*i + 1]); }
-    if (b.k === 'trava') ctx.setLineDash([5, 4]);
-    else if (b.viva){ ctx.lineWidth = 5; ctx.strokeStyle = rgba(cor, b.a*.13); ctx.stroke(); } // brilho em volta dos fios acesos
-    ctx.lineWidth = b.k === 'depende' ? 1 : 1.4; ctx.strokeStyle = rgba(cor, b.a); ctx.stroke(); // cor lisa: traço com degradê derruba o desempenho do canvas no Firefox
+    if (b.k === 'blocks') ctx.setLineDash([5, 4]);
+    else if (b.viva){ ctx.lineWidth = 5; ctx.strokeStyle = rgba(cor, b.a*.13); ctx.stroke(); } // glow around the lit threads
+    ctx.lineWidth = b.k === 'depends' ? 1 : 1.4; ctx.strokeStyle = rgba(cor, b.a); ctx.stroke(); // flat color: a stroke with a gradient wrecks canvas performance in Firefox
     ctx.setLineDash([]);
-    if (b.viva && b.k !== 'depende') for (const l of b.fios){ // seta perto do destino
+    if (b.viva && b.k !== 'depends') for (const l of b.fios){ // arrow near the destination
       const d = l.B.sr*1.6 + 4; recua(l, d, tmp); recua(l, d + 6, tmp2);
       const ang = Math.atan2(tmp.y - tmp2.y, tmp.x - tmp2.x), s = 5.5;
       ctx.fillStyle = rgba(cor, Math.min(1, b.a*1.5));
@@ -1082,21 +1119,21 @@ function quadro(agora){
       ctx.closePath(); ctx.fill();
     }
   }
-  // pulsos: o sinal correndo pelo fio, da origem ao destino
+  // pulses: the signal running along the thread, from origin to destination
   if (camada.pulsos) for (const l of L){
-    if (!l.vis || (l.k === 'depende' && !l.viva)) continue;
-    const qtd = l.viva && l.k === 'alimenta' ? 2 : 1, img = halo(COR_FIO[l.k]);
+    if (!l.vis || (l.k === 'depends' && !l.viva)) continue;
+    const qtd = l.viva && l.k === 'feeds' ? 2 : 1, img = halo(COR_FIO[l.k]);
     for (let i = 0; i < qtd; i++){
       const t = (tempo*l.vel + l.fase + i/qtd) % 1;
       ponto2(l, t, tmp);
-      const s = (l.k === 'alimenta' ? 12 : 9) * limita((l.A.f + l.B.f)/2, .6, 1.8);
+      const s = (l.k === 'feeds' ? 12 : 9) * limita((l.A.f + l.B.f)/2, .6, 1.8);
       ctx.globalAlpha = Math.min(1, l.alfa*2.2) * Math.sin(t*Math.PI);
       ctx.drawImage(img, tmp.x - s/2, tmp.y - s/2, s, s);
     }
   }
   ctx.globalAlpha = 1;
 
-  // nós, do fundo para a frente. O brilho de cada um já vem no desenho; só a estrela e o ponto escolhido ganham um a mais, pulsando
+  // nodes, from back to front. Each one's glow already comes in the drawing; only the star and the chosen point get an extra one, pulsing
   const ordem = NOS.filter(n => n.vis).sort((a, b) => b.zc - a.zc);
   for (const n of ordem) if (n === SOL || n === sel){
     const s = n.sr * (n.t === 'item' ? 3.4 : 4.2) * (1 + .12*Math.sin(tempo*2.2));
@@ -1107,10 +1144,10 @@ function quadro(agora){
   ctx.globalCompositeOperation = 'source-over';
   for (const n of ordem) forma(n, n.sx, n.sy, n.sr, n.al * (.35 + .65*n.nev) * entrada, tempo);
 
-  // rótulos, com guarda contra sobreposição
+  // labels, with a guard against overlap
   const ocupados = [];
-  for (const n of ordem) if (n.al > .5 && (n.t !== 'item' || n === sel)){ const m = n.sr*(n.t === 'sistema' ? 1.95 : 1); ocupados.push([n.sx - m, n.sy - n.sr, n.sx + m, n.sy + n.sr]); }
-  const prio =n => (n === sel ? 100 : n === sobre ? 90 : 0) + (n.t === 'nucleo' ? 20 : n.t === 'projeto' ? 40 : n.t === 'item' ? 10 : 30) + (modoFoco && n.al > .9 ? 35 : 0) - n.zc/100000;
+  for (const n of ordem) if (n.al > .5 && (n.t !== 'item' || n === sel)){ const m = n.sr*(n.t === 'system' ? 1.95 : 1); ocupados.push([n.sx - m, n.sy - n.sr, n.sx + m, n.sy + n.sr]); }
+  const prio =n => (n === sel ? 100 : n === sobre ? 90 : 0) + (n.t === 'core' ? 20 : n.t === 'project' ? 40 : n.t === 'item' ? 10 : 30) + (modoFoco && n.al > .9 ? 35 : 0) - n.zc/100000;
   const cand = ordem.filter(n => {
     if (n.al < .35 && n !== sobre) return false;
     if (n.t !== 'item' || n === sel || n === sobre || camada.rotulos) return true;
@@ -1119,15 +1156,15 @@ function quadro(agora){
   }).sort((a, b) => prio(b) - prio(a));
   ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
   for (const n of cand){
-    const tam = (n.t === 'nucleo' ? 15.5 : n.t === 'projeto' ? 14 : n.t === 'item' ? 12 : 12.5) * limita(n.f, W > 820 ? .9 : .8, 1.15) * (P.ativo ? 1.15 : 1);
+    const tam = (n.t === 'core' ? 15.5 : n.t === 'project' ? 14 : n.t === 'item' ? 12 : 12.5) * limita(n.f, W > 820 ? .9 : .8, 1.15) * (P.ativo ? 1.15 : 1);
     ctx.font = `${n.t === 'item' ? 500 : 650} ${tam.toFixed(1)}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
     const w = ctx.measureText(n.n).width, x = n.sx;
-    let folga = n.sr*(n === SOL ? 1.9 : n.t === 'pessoa' ? 1.5 : 1.35) + 4;
-    if (n.luas) for (const m of n.luas) if (m.vis) folga = Math.max(folga, Math.abs(m.sy - n.sy) + m.sr + 8*n.f); // o nome do planeta fica fora da roda das luas
-    const fixo = (n.t === 'projeto' && n.al > .9) || n === sel || n === sobre;
-    // tenta embaixo, em cima, à direita e à esquerda do ponto antes de desistir
+    let folga = n.sr*(n === SOL ? 1.9 : n.t === 'person' ? 1.5 : 1.35) + 4;
+    if (n.luas) for (const m of n.luas) if (m.vis) folga = Math.max(folga, Math.abs(m.sy - n.sy) + m.sr + 8*n.f); // the planet's name stays outside the ring of moons
+    const fixo = (n.t === 'project' && n.al > .9) || n === sel || n === sobre;
+    // tries below, above, to the right and to the left of the point before giving up
     const lado = folga + w/2 + 2, xb = Math.max(w/2 + 8, Math.min(W - w/2 - 8, x)), tent = [[xb, n.sy + folga], [xb, n.sy - folga - tam], [x + lado, n.sy - tam/2], [x - lado, n.sy - tam/2]];
-    if (n.t === 'item' && n.g){ const i = n.sx < porId.get(n.g).sx ? 3 : 2; tent.unshift(tent.splice(i, 1)[0]); } // nome da lua para fora do planeta
+    if (n.t === 'item' && n.g){ const i = n.sx < porId.get(n.g).sx ? 3 : 2; tent.unshift(tent.splice(i, 1)[0]); } // the moon's name goes on the side away from the planet
     let lx = tent[0][0], ly = tent[0][1], bate = true;
     for (const [tx, ty] of tent){
       const a0 = tx - w/2 - 3, a1 = tx + w/2 + 3, b0 = ty - 1, b1 = ty + tam + 2;
@@ -1145,10 +1182,10 @@ function quadro(agora){
   ctx.globalAlpha = 1;
 }
 
-/* ---------- interação ---------- */
+/* ---------- interaction ---------- */
 const pts = new Map();
 let arrasto = null, pinca = null, rato = null;
-function olha(){ // a cena gira sozinha e voa até o ponto escolhido: o que está sob o mouse parado muda sem ele se mexer
+function olha(){ // the scene turns on its own and flies to the chosen point: what is under a still mouse changes without it moving
   const s = rato && !pts.size ? pega(rato.x, rato.y) : null;
   if (s === sobre) return;
   sobre = s; canvas.classList.toggle('sobre', !!s); mostraDica(s, rato ? rato.x : 0, rato ? rato.y : 0);
@@ -1158,7 +1195,7 @@ const distPts = () => { const [p, q] = [...pts.values()]; return Math.hypot(p.x 
 function pega(x, y){
   let melhor = null, md = 1e9;
   for (const n of NOS){
-    if (!n.vis || n.al < .1) continue; // ponto apagado pelo foco continua clicável: dá para pular de um sistema a outro
+    if (!n.vis || n.al < .1) continue; // a point dimmed by the focus is still clickable: you can jump from one system to another
     const d = Math.hypot(n.sx - x, n.sy - y), lim = Math.max(n.sr*1.5 + 5, 13);
     if (d < lim && d - n.sr < md){ md = d - n.sr; melhor = n; }
   }
@@ -1205,13 +1242,13 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); if (P.ativo) return;
 canvas.addEventListener('dblclick', e => { if (!pega(e.clientX, e.clientY)) reenquadra(); });
 
 function reenquadra(){ alvo.tx = alvo.ty = alvo.tz = 0; alvo.dist = distBase; alvo.pitch = pitchBase; tocou(); }
-function aproxima(d){ // rolar ou pinçar: com um ponto escolhido, a câmera mergulha no sistema dele
+function aproxima(d){ // scrolling or pinching: with a point chosen, the camera dives into its system
   alvo.dist = limita(d, 170, 3200);
   if (!sel) return;
   const s = sel.sis, m = limita((1 - alvo.dist/distBase)/.54, 0, 1);
   alvo.tx = s.x*m; alvo.ty = s.y*m; alvo.tz = s.z*m;
 }
-function enquadra(){ // o sistema escolhido vem para a frente, e a câmera chega perto só até onde as ligações dele ainda cabem na tela
+function enquadra(){ // the chosen system comes forward, and the camera only gets as close as its links still fit on the screen
   const s = sel.sis, c = {...alvo};
   if (PLANETAS.includes(s)){ const d = Math.atan2(-s.x, -s.z) - alvo.yaw; c.yaw = alvo.yaw += Math.atan2(Math.sin(d), Math.cos(d)); }
   const cabe = (lista, k) => {
@@ -1219,15 +1256,15 @@ function enquadra(){ // o sistema escolhido vem para a frente, e a câmera chega
     return lista.every(n => { const q = projeta(n.x, n.y, n.z, 1, c, cxAlvo, cyAlvo); return q && q.sx > livre.x0 + 40 && q.sx < livre.x1 - 40 && q.sy > livre.y0 && q.sy < livre.y1; });
   };
   const noFio = (l, t) => { const u = 1 - t, b = [u*u*u, 3*u*u*t, 3*u*t*t, t*t*t], em = i => b[0]*l.c[i] + b[1]*l.c[i + 3] + b[2]*l.c[i + 6] + b[3]*l.c[i + 9]; return {x:em(0), y:em(1), z:em(2)}; };
-  const acesos = NOS.filter(n => n.alAlvo === 1); // os pontos acesos e, logo abaixo, três pontos do arco de cada fio longo entre eles
+  const acesos = NOS.filter(n => n.alAlvo === 1); // the lit points and, right below, three points of the arc of each long thread between them
   for (const l of L) if (l.aceso === true && l.longa) acesos.push(noFio(l, .3), noFio(l, .5), noFio(l, .7));
-  aproxima(distBase*([.46, .55, .64, .73, .82, .91, 1].find(k => cabe(acesos, k)) || (W > 820 ? 1 : .46))); // se nem de longe couber: tela larga fica com o conjunto, celular com o sistema
+  aproxima(distBase*([.46, .55, .64, .73, .82, .91, 1].find(k => cabe(acesos, k)) || (W > 820 ? 1 : .46))); // if it does not fit even from afar: a wide screen keeps the whole, a phone keeps the system
 }
 function seleciona(n, voar){
   const antes = sel;
   sel = n || null;
   recalculaFoco(); pintaInspetor(); pintaFichas(); centraliza();
-  if (sel && voar) enquadra(); else if (!sel && antes){ alvo.tx = alvo.ty = alvo.tz = 0; alvo.dist = distBase; } // soltou o ponto: volta à vista geral
+  if (sel && voar) enquadra(); else if (!sel && antes){ alvo.tx = alvo.ty = alvo.tz = 0; alvo.dist = distBase; } // let go of the point: back to the overview
   tocou();
 }
 
@@ -1242,29 +1279,29 @@ function mostraDica(n, x, y){
 }
 function escondeDica(){ dica.style.display = 'none'; }
 
-/* ---------- inspetor ---------- */
+/* ---------- inspector ---------- */
 const inspetor = $('#inspetor');
 const GRUPOS = [
-  ['parteDe', 'Faz parte de'], ['pessoas', 'Está com'], ['espera', 'Espera por'], ['segura', 'Segura'],
-  ['alimenta', 'Alimenta'], ['recebe', 'Recebe de'], ['cuida', 'Com esta pessoa'], ['contem', 'Contém']
+  ['parteDe', tr('Part of')], ['pessoas', tr('Who has it')], ['espera', tr('Waiting for')], ['segura', tr('Holding up')],
+  ['feeds', tr('Feeds')], ['recebe', tr('Receives from')], ['cuida', tr('With this person')], ['contem', tr('Contains')]
 ];
-const ponto = n => el('span', {class:`ponto ${n.t === 'sistema' ? 'sistema' : n.e || ''}`, style:`--c:${rgba(n.cor, 1)}`});
+const ponto = n => el('span', {class:`ponto ${n.t === 'system' ? 'system' : n.e || ''}`, style:`--c:${rgba(n.cor, 1)}`});
 function pintaInspetor(){
   if (!sel){ inspetor.classList.remove('aberto'); inspetor.replaceChildren(); return; }
   const n = sel, g = {};
   for (const [k] of GRUPOS) g[k] = [];
   for (const l of n.lig){
     const sai = l.a === n.id, o = sai ? l.B : l.A;
-    const k = l.k === 'parte' ? (sai ? 'contem' : 'parteDe') : l.k === 'alimenta' ? (sai ? 'alimenta' : 'recebe')
-            : l.k === 'trava' ? (sai ? 'segura' : 'espera') : (sai ? 'cuida' : 'pessoas');
+    const k = l.k === 'part' ? (sai ? 'contem' : 'parteDe') : l.k === 'feeds' ? (sai ? 'feeds' : 'recebe')
+            : l.k === 'blocks' ? (sai ? 'segura' : 'espera') : (sai ? 'cuida' : 'pessoas');
     g[k].push({o, l});
   }
   const cab = el('header', null,
     el('div', null,
-      el('span', {class:'selo'}, ponto(n), NOME_TIPO[n.t] + (n.e && n.t !== 'pessoa' && n.t !== 'sistema' ? ' · ' + NOME_ESTADO[n.e] : '')),
-      n.u ? el('span', {class:'selo urgente', text:'Urgente'}) : null,
+      el('span', {class:'selo'}, ponto(n), NOME_TIPO[n.t] + (n.e && n.t !== 'person' && n.t !== 'system' ? ' · ' + NOME_ESTADO[n.e] : '')),
+      n.u ? el('span', {class:'selo urgente', text:tr('Urgent')}) : null,
       el('h2', {text:n.n})),
-    el('button', {class:'fecha', 'aria-label':'Fechar detalhes', text:'✕', onclick:() => seleciona(null)}));
+    el('button', {class:'fecha', 'aria-label':tr('Close details'), text:'✕', onclick:() => seleciona(null)}));
   const corpo = [cab];
   if (n.r) corpo.push(el('p', {text:n.r}));
   const resto = [];
@@ -1274,26 +1311,26 @@ function pintaInspetor(){
     (['pessoas', 'espera', 'segura'].includes(k) ? corpo : resto).push(el('h3', {text:titulo}),
       el('div', {class:'vizinhos'}, ...g[k].map(({o, l}) =>
         el('button', {class:'vizinho', onclick:() => seleciona(o, true)}, ponto(o), el('span', {text:o.n}),
-          l.nota ? el('small', {text:l.nota}) : null))));
+          l.note ? el('small', {text:l.note}) : null))));
   }
-  if (resto.length) corpo.push(el('details', null, el('summary', {text:'Ver mais'}), ...resto));
+  if (resto.length) corpo.push(el('details', null, el('summary', {text:tr('See more')}), ...resto));
   inspetor.replaceChildren(...corpo);
   inspetor.classList.add('aberto'); inspetor.scrollTop = 0;
 }
 
-/* ---------- gaveta: fichas, camadas, datas ---------- */
+/* ---------- drawer: chips, layers, dates ---------- */
 function ficha(rotulo, cor, ativo, aoClicar, estado){
   return el('button', {class:'ficha', 'aria-pressed':String(!!ativo), onclick:aoClicar},
     cor ? el('span', {class:`ponto ${estado || ''}`, style:`--c:${cor}`}) : null, rotulo);
 }
 function pintaFichas(){
-  $('#fichasEstado').replaceChildren(...['rodando', 'construcao', 'travado', 'concluido'].map(e =>
+  $('#fichasEstado').replaceChildren(...['running', 'building', 'blocked', 'done'].map(e =>
     ficha(`${NOME_ESTADO[e]} ${NOS.filter(n => n.e === e).length}`, rgba(COR[e], 1), fEstado === e, () => {
       fEstado = fEstado === e ? null : e; fPessoa = null; sel = null; recalculaFoco(); pintaInspetor(); pintaFichas(); centraliza(); reenquadra(); }, e)));
-  $('#fichasPessoa').replaceChildren(...NOS.filter(n => n.t === 'pessoa').map(p =>
-    ficha(`${p.n} (${p.lig.filter(l => l.k === 'depende').length})`, rgba(COR.pessoa, 1), fPessoa === p.id, () => {
+  $('#fichasPessoa').replaceChildren(...NOS.filter(n => n.t === 'person').map(p =>
+    ficha(`${p.n} (${p.lig.filter(l => l.k === 'depends').length})`, rgba(COR.person, 1), fPessoa === p.id, () => {
       fPessoa = fPessoa === p.id ? null : p.id; fEstado = null; sel = null; recalculaFoco(); pintaInspetor(); pintaFichas(); centraliza(); reenquadra(); })));
-  const CAM = [['alimenta', 'Quem alimenta quem'], ['depende', 'Com quem está'], ['trava', 'O que trava'], ['rotulos', 'Todos os nomes'], ['giro', 'Girar']];
+  const CAM = [['feeds', tr('Who feeds whom')], ['depends', tr('Who has what')], ['blocks', tr('What blocks what')], ['rotulos', tr('All names')], ['giro', tr('Spin')]];
   $('#fichasCamada').replaceChildren(...CAM.map(([k, r]) => ficha(r, null, camada[k], () => { camada[k] = !camada[k]; pintaFichas(); })));
 }
 $('#datas').replaceChildren(...DATAS.map(d => el('li', null,
@@ -1309,7 +1346,7 @@ function alternaGaveta(abrir){
 }
 abreGaveta.addEventListener('click', () => alternaGaveta());
 
-/* ---------- busca ---------- */
+/* ---------- search ---------- */
 const busca = $('#busca'), resultados = $('#resultados');
 function procura(){
   const q = semAcento(busca.value.trim());
@@ -1318,7 +1355,7 @@ function procura(){
     .sort((a, b) => (semAcento(b.n).includes(q) - semAcento(a.n).includes(q)) || (b.grau - a.grau)).slice(0, 8);
   resultados.replaceChildren(...(achados.length ? achados.map(n =>
     el('button', {onclick:() => escolhe(n)}, ponto(n),
-      el('span', {text:n.n}), el('small', {text:n.g ? porId.get(n.g).n : NOME_TIPO[n.t]}))) : [el('p', {text:'Nada encontrado.', style:'margin:6px 9px;color:var(--txt2)'})]));
+      el('span', {text:n.n}), el('small', {text:n.g ? porId.get(n.g).n : NOME_TIPO[n.t]}))) : [el('p', {text:tr('Nothing found.'), style:'margin:6px 9px;color:var(--txt2)'})]));
   resultados.classList.add('aberto');
   return achados;
 }
@@ -1343,18 +1380,18 @@ addEventListener('keydown', e => {
   else if (e.key === ' ' && e.target === document.body){ e.preventDefault(); camada.giro = !camada.giro; pintaFichas(); }
 });
 
-/* ---------- passeio ----------
-   A cena anda sozinha: fica um tempo na vista geral, girando devagar, e de parada em parada vai a um sistema, mostra num
-   cartão a lista dos itens dele e, às vezes, mergulha num item que espera alguém. De três em três paradas entra uma de
-   outro tipo: o que está com uma pessoa, tudo o que espera alguém ou as próximas datas. Começa pela tecla P ou pelo
-   botão da gaveta, e sozinho quando a página é aberta como protetor de tela (PROTETOR). Qualquer tecla ou clique encerra. */
+/* ---------- tour ----------
+   The scene moves on its own: it stays a while on the overview, turning slowly, and from stop to stop it goes to a system, shows on a
+   card the list of its items and, sometimes, dives into an item that is waiting on someone. Every third stop is of
+   another kind: what a person has, everything that is waiting on someone or the coming dates. It starts with the P key or the
+   button in the drawer, and on its own when the page is opened as a screensaver (PROTETOR). Any key or click ends it. */
 const cartao = $('#cartao'), MAX_LISTA = 9;
-function amortece(p, st, s){ // leva cam[p] até alvo[p] como uma mola sem repique: sai do repouso devagar e chega devagar. st: tempo de assentar; s: segundos do quadro
+function amortece(p, st, s){ // takes cam[p] to alvo[p] like a spring with no bounce: it leaves rest slowly and arrives slowly. st: settling time; s: seconds of the frame
   const om = 2/st, x = om*s, ex = 1/(1 + x + .48*x*x + .235*x*x*x), d = cam[p] - alvo[p], t = (P.vel[p] + om*d)*s;
   P.vel[p] = (P.vel[p] - om*t)*ex;
   cam[p] = alvo[p] + (d + t)*ex;
 }
-function passo(dt){ // a cada quadro: o balanço da câmera e, vencido o prazo, o próximo passo da parada
+function passo(dt){ // every frame: the sway of the camera and, once the time is up, the next step of the stop
   if (P.perto){ const t = tempo - P.t0; alvo.yaw = P.yaw0 + .09*Math.sin(t*.2); alvo.pitch = P.pitch0 + .05*Math.sin(t*.16); }
   else { alvo.yaw += dt*.000045; alvo.pitch = pitchBase + .1*Math.sin(tempo*.08); alvo.dist = distBase*(1.07 + .05*Math.sin(tempo*.05)); }
   if (tempo < P.ate) return;
@@ -1363,20 +1400,20 @@ function passo(dt){ // a cada quadro: o balanço da câmera e, vencido o prazo, 
   P.ate = tempo + dur;
   if (faz) faz();
 }
-function visita(n){ // a câmera vai até o ponto, como num clique
+function visita(n){ // the camera goes to the point, as on a click
   fEstado = fPessoa = null; seleciona(n, true);
   P.perto = true; P.yaw0 = alvo.yaw; P.pitch0 = alvo.pitch; P.t0 = tempo;
 }
-function vistaGeral(estado, pessoa){ // volta à vista geral, acendendo um estado, o que está com uma pessoa ou nada
+function vistaGeral(estado, pessoa){ // back to the overview, lighting up a state, what a person has or nothing
   fEstado = estado || null; fPessoa = pessoa || null; P.perto = false;
   if (sel) seleciona(null); else { recalculaFoco(); centraliza(); }
   alvo.tx = alvo.ty = alvo.tz = 0;
 }
 const EXTRAS = [];
-function proximaParada(){ // desdobra a próxima parada em passos: [segundos de duração, o que fazer no começo]
+function proximaParada(){ // unfolds the next stop into steps: [seconds it lasts, what to do at the start]
   if (!P.volta){
-    for (const p of NOS) if (p.t === 'pessoa' && p.lig.some(l => l.k === 'depende' && l.a === p.id)) EXTRAS.push({estado:null, pessoa:p.id, cartao:() => cartaoPessoa(p)});
-    if (NOS.some(n => n.e === 'travado')) EXTRAS.push({estado:'travado', pessoa:null, cartao:() => cartaoEstado('travado')});
+    for (const p of NOS) if (p.t === 'person' && p.lig.some(l => l.k === 'depends' && l.a === p.id)) EXTRAS.push({estado:null, pessoa:p.id, cartao:() => cartaoPessoa(p)});
+    if (NOS.some(n => n.e === 'blocked')) EXTRAS.push({estado:'blocked', pessoa:null, cartao:() => cartaoEstado('blocked')});
     if (DATAS.length) EXTRAS.push({estado:null, pessoa:null, cartao:cartaoDatas});
     for (let i = EXTRAS.length - 1; i > 0; i--){ const j = Math.random()*(i + 1) | 0; [EXTRAS[i], EXTRAS[j]] = [EXTRAS[j], EXTRAS[i]]; }
     P.iPlaneta = Math.random()*PLANETAS.length | 0;
@@ -1384,30 +1421,30 @@ function proximaParada(){ // desdobra a próxima parada em passos: [segundos de 
   const S = [], v = P.volta++;
   const mostra = (monta, linhas) => S.push([7 + Math.min(linhas, MAX_LISTA + 2)*1.1, () => abreCartao(monta())], [1.8, fechaCartao]);
   const ex = EXTRAS.length && v % 3 === 2 ? EXTRAS[P.iExtra++ % EXTRAS.length] : null;
-  P.lado ^= 1; cartao.classList.toggle('direita', !!P.lado); // o cartão alterna de lado a cada parada
+  P.lado ^= 1; cartao.classList.toggle('direita', !!P.lado); // the card changes sides at every stop
   if (ex){
     S.push([2.6, () => { P.reserva = true; vistaGeral(ex.estado, ex.pessoa); }]);
     mostra(ex.cartao, MAX_LISTA);
-  } else { // o próximo planeta, um ou dois adiante na roda: a cena gira sempre para o mesmo lado, e pouco
+  } else { // the next planet, one or two ahead on the ring: the scene always turns the same way, and only a little
     P.iPlaneta = (P.iPlaneta + 1 + (Math.random()*2 | 0)) % PLANETAS.length;
-    const p = PLANETAS[P.iPlaneta], alvos = p.luas.filter(n => n.u || n.e === 'travado'), it = alvos[Math.random()*alvos.length | 0];
+    const p = PLANETAS[P.iPlaneta], alvos = p.luas.filter(n => n.u || n.e === 'blocked'), it = alvos[Math.random()*alvos.length | 0];
     S.push([3.6, () => { P.reserva = true; visita(p); }]);
     mostra(() => cartaoSistema(p), p.luas.length || 2);
     if (it && Math.random() < .7){ S.push([3.2, () => visita(it)]); mostra(() => cartaoItem(it), 3 + (it.d ? it.d.length : 0) + it.lig.length); }
   }
-  if (Math.random() < .7) S.push([7 + Math.random()*4, () => { P.reserva = false; vistaGeral(); }]); // quase sempre respira na vista geral antes da próxima
+  if (Math.random() < .7) S.push([7 + Math.random()*4, () => { P.reserva = false; vistaGeral(); }]); // it nearly always takes a breath on the overview before the next one
   return S;
 }
-const selo = n => el('span', {class:'selo'}, ponto(n), NOME_TIPO[n.t] + (n.e && n.t !== 'pessoa' && n.t !== 'sistema' ? ' · ' + NOME_ESTADO[n.e] : ''));
-function lista(itens, titulo, aoLado){ // título, até MAX_LISTA linhas (ponto, nome e, à direita, um complemento) e a conta do que não coube
+const selo = n => el('span', {class:'selo'}, ponto(n), NOME_TIPO[n.t] + (n.e && n.t !== 'person' && n.t !== 'system' ? ' · ' + NOME_ESTADO[n.e] : ''));
+function lista(itens, titulo, aoLado){ // title, up to MAX_LISTA lines (dot, name and, on the right, an extra) and the count of what did not fit
   if (!itens.length) return [];
   return [titulo ? el('h3', {text:titulo}) : null,
     el('ul', null, ...itens.slice(0, MAX_LISTA).map(n => { const c = aoLado ? aoLado(n) : ''; return el('li', null, ponto(n), el('span', {text:n.n}), c ? el('small', {text:c}) : null); })),
-    itens.length > MAX_LISTA ? el('p', {class:'mais', text:`e mais ${itens.length - MAX_LISTA}`}) : null];
+    itens.length > MAX_LISTA ? el('p', {class:'mais', text:tr('and {0} more', itens.length - MAX_LISTA)}) : null];
 }
-const comQuem = n => n.lig.filter(l => l.k === 'depende' && l.b === n.id).map(l => l.A.n).join(', ');
+const comQuem = n => n.lig.filter(l => l.k === 'depends' && l.b === n.id).map(l => l.A.n).join(', ');
 const area = n => n.g && porId.has(n.g) ? porId.get(n.g).n : '';
-function cartaoSistema(p){ // o planeta e as luas, agrupadas pelo estado, com quem está com cada uma
+function cartaoSistema(p){ // the planet and the moons, grouped by state, with who has each one
   const c = [el('div', null, selo(p)), el('h2', {text:p.n}), p.r ? el('p', {text:p.r}) : null];
   let cabem = MAX_LISTA;
   for (const e of ORDEM){
@@ -1415,39 +1452,39 @@ function cartaoSistema(p){ // o planeta e as luas, agrupadas pelo estado, com qu
     if (!g.length || cabem <= 0) continue;
     c.push(...lista(g.slice(0, cabem), NOME_ESTADO[e], comQuem)); cabem -= g.length;
   }
-  if (cabem < 0) c.push(el('p', {class:'mais', text:`e mais ${-cabem}`}));
+  if (cabem < 0) c.push(el('p', {class:'mais', text:tr('and {0} more', -cabem)}));
   if (!p.luas.length && p.d) c.push(el('ul', null, ...p.d.slice(0, 4).map(t => el('li', {text:t}))));
   return c;
 }
-function cartaoItem(n){ // um item: o que é, com quem está, o que espera e o que segura
+function cartaoItem(n){ // an item: what it is, who has it, what it is waiting for and what it holds up
   const de = k => n.lig.filter(l => l.k === k && l.b === n.id), para = k => n.lig.filter(l => l.k === k && l.a === n.id);
-  const linhas = (ls, lado, titulo) => ls.length ? [el('h3', {text:titulo}), el('ul', null, ...ls.map(l => el('li', null, ponto(l[lado]), el('span', {text:l[lado].n}), l.nota ? el('small', {text:l.nota}) : null)))] : [];
-  return [el('div', null, selo(n), n.u ? el('span', {class:'selo urgente', text:'Urgente'}) : null), el('h2', {text:n.n}),
-    area(n) ? el('p', {class:'de', text:'em ' + area(n)}) : null, n.r ? el('p', {text:n.r}) : null,
+  const linhas = (ls, lado, titulo) => ls.length ? [el('h3', {text:titulo}), el('ul', null, ...ls.map(l => el('li', null, ponto(l[lado]), el('span', {text:l[lado].n}), l.note ? el('small', {text:l.note}) : null)))] : [];
+  return [el('div', null, selo(n), n.u ? el('span', {class:'selo urgente', text:tr('Urgent')}) : null), el('h2', {text:n.n}),
+    area(n) ? el('p', {class:'de', text:tr('in {0}', area(n))}) : null, n.r ? el('p', {text:n.r}) : null,
     ...(n.d || []).slice(0, 2).map(t => el('p', {class:'de', text:t})),
-    ...linhas(de('depende'), 'A', 'Está com'), ...linhas(de('trava'), 'A', 'Espera por'), ...linhas(para('trava'), 'B', 'Segura')];
+    ...linhas(de('depends'), 'A', tr('Who has it')), ...linhas(de('blocks'), 'A', tr('Waiting for')), ...linhas(para('blocks'), 'B', tr('Holding up'))];
 }
 function cartaoPessoa(p){
-  const itens = p.lig.filter(l => l.k === 'depende' && l.a === p.id).map(l => l.B).sort((a, b) => ORDEM.indexOf(a.e) - ORDEM.indexOf(b.e));
-  return [el('div', null, selo(p)), el('h2', {text:p.n}), p.r ? el('p', {text:p.r}) : null, ...lista(itens, 'Com esta pessoa', area)];
+  const itens = p.lig.filter(l => l.k === 'depends' && l.a === p.id).map(l => l.B).sort((a, b) => ORDEM.indexOf(a.e) - ORDEM.indexOf(b.e));
+  return [el('div', null, selo(p)), el('h2', {text:p.n}), p.r ? el('p', {text:p.r}) : null, ...lista(itens, tr('With this person'), area)];
 }
 function cartaoEstado(e){
   const itens = NOS.filter(n => n.e === e && n.t === 'item');
-  return [el('div', null, el('span', {class:'selo'}, el('span', {class:'ponto ' + e, style:`--c:${rgba(COR[e], 1)}`}), 'Estado')), el('h2', {text:NOME_ESTADO[e]}), ...lista(itens, '', area)];
+  return [el('div', null, el('span', {class:'selo'}, el('span', {class:'ponto ' + e, style:`--c:${rgba(COR[e], 1)}`}), tr('State'))), el('h2', {text:NOME_ESTADO[e]}), ...lista(itens, '', area)];
 }
 function cartaoDatas(){
-  return [el('h2', {text:'Próximas datas'}), el('ul', null, ...DATAS.slice(0, MAX_LISTA).map(d => el('li', null, el('b', {text:d.q}), el('span', {text:d.t}))))];
+  return [el('h2', {text:tr('Coming dates')}), el('ul', null, ...DATAS.slice(0, MAX_LISTA).map(d => el('li', null, el('b', {text:d.q}), el('span', {text:d.t}))))];
 }
 function abreCartao(filhos){
   cartao.replaceChildren(...filhos.filter(Boolean));
-  // em tela baixa a lista pode passar da altura do cartão: o que não cabe sai do fim e entra na conta do "e mais"
+  // on a short screen the list can go past the height of the card: what does not fit comes off the end and goes into the "and more" count
   let m = cartao.querySelector('.mais'), fora = m ? parseInt(m.textContent.replace(/\D+/g, ''), 10) || 0 : 0;
-  if (!m) cartao.append(m = el('p', {class:'mais', text:'e mais 0'}));
+  if (!m) cartao.append(m = el('p', {class:'mais', text:tr('and {0} more', 0)}));
   for (let li; cartao.scrollHeight > cartao.clientHeight + 1 && (li = [...cartao.querySelectorAll('li')].pop()); fora++){
     const ul = li.parentNode; li.remove();
     if (!ul.children.length){ if (ul.previousElementSibling && ul.previousElementSibling.tagName === 'H3') ul.previousElementSibling.remove(); ul.remove(); }
   }
-  if (fora) m.textContent = `e mais ${fora}`; else m.remove();
+  if (fora) m.textContent = tr('and {0} more', fora); else m.remove();
   cartao.classList.add('visivel');
 }
 function fechaCartao(){ cartao.classList.remove('visivel'); }
@@ -1473,10 +1510,10 @@ $('#btPasseio').addEventListener('click', () => iniciaPasseio(true));
 addEventListener('pointerdown', e => { if (P.ativo){ e.stopPropagation(); e.preventDefault(); paraPasseio(); } }, true);
 document.addEventListener('fullscreenchange', () => { if (P.tela && !document.fullscreenElement) paraPasseio(); });
 
-/* ---------- início ---------- */
+/* ---------- start ---------- */
 $('#estadoEm').textContent = ESTADO_EM;
 if (!ESTADO_EM) $('.titulo p').hidden = true;
-$('#assina').textContent = 'Panorama dos projetos' + (ESTADO_EM ? ' · estado em ' + ESTADO_EM : '') + (window.PANORAMA_AVISO ? ' · ' + window.PANORAMA_AVISO : '');
+$('#assina').textContent = tr('Project panorama') + (ESTADO_EM ? ' · ' + tr('as of') + ' ' + ESTADO_EM : '') + (window.PANORAMA_AVISO ? ' · ' + window.PANORAMA_AVISO : '');
 mede();
 alvo.dist = distBase; cam.dist = reduzMov ? distBase : distBase*1.9; cam.pitch = alvo.pitch = pitchBase;
 addEventListener('resize', mede);
@@ -1487,19 +1524,48 @@ requestAnimationFrame(quadro);
 </script>
 <script>
 /* ======================================================================
-   SEUS DADOS — só na versão pública: as boas-vindas, a chegada do arquivo
-   da pessoa (pelo botão ou arrastando) e a volta ao exemplo. O arquivo
-   fica guardado neste navegador; a página não envia nada a lugar nenhum.
-   Quem escolhe e confere os dados é o bloco DADOS, lá em cima: aqui o
-   arquivo novo é conferido, guardado e a página recarrega.
+   YOUR DATA — public version only: the welcome, the arrival of the person's
+   file (through the button or by dragging) and the way back to the example.
+   The file is kept in this browser; the page sends nothing anywhere.
+   The DATA block, up above, is what chooses and checks the data: here the
+   new file is checked, kept, and the page reloads.
    ====================================================================== */
 (() => {
 'use strict';
-if (window.PANORAMA_PROTETOR || new URLSearchParams(location.search).has('protetor')) return; // como protetor de tela, nada disto aparece
+if (window.PANORAMA_PROTETOR || new URLSearchParams(location.search).has('screensaver')) return; // as a screensaver, none of this shows
 const $ = s => document.querySelector(s);
+Object.assign(PT, { // the Portuguese of the text that exists only in the public version
+  'Example data: everything here is made up.': 'Dados de exemplo: tudo aqui é inventado.', 'Close': 'Fechar',
+  'This department is an example': 'Este departamento é de exemplo',
+  'Everything shown here is made up. To see your own work in its place, there are three steps.': 'Tudo o que aparece aqui é inventado. Para ver o seu trabalho no lugar, são três passos.',
+  'Tour the example.': 'Passeie pelo exemplo.', 'Drag to turn, click a planet, scroll to dive in. Yours will look like this.': 'Arraste para girar, clique num planeta, role para mergulhar. O seu vai ficar assim.',
+  'Build your file.': 'Monte o seu arquivo.',
+  'Hand the guide to your AI assistant, in the folder where your work files are. It reads your areas, tasks and processes and writes': 'Entregue o roteiro ao seu assistente de IA, na pasta onde estão os seus arquivos de trabalho. Ele lê as suas áreas, tarefas e processos e escreve o',
+  'Bring the file here.': 'Traga o arquivo para cá.', 'Drag the': 'Arraste o',
+  'onto this page or use the button below. It is kept only in this browser: the page sends nothing anywhere.': 'para esta página ou use o botão abaixo. Ele fica guardado só neste navegador: a página não envia nada a lugar nenhum.',
+  'Copy the guide': 'Copiar o roteiro', 'Load my file': 'Carregar o meu arquivo', 'See the example': 'Ver o exemplo',
+  'It also works as a Windows screensaver: the instructions are in the': 'Também vira protetor de tela do Windows: as instruções estão na pasta', 'folder of the repository.': 'do repositório.',
+  'The file needs fixing': 'O arquivo precisa de ajustes',
+  'The page keeps showing the data it had. Give this list back to your AI assistant: it will fix the file.': 'A página continua com os dados de antes. Devolva esta lista ao seu assistente de IA: ele corrige o arquivo.',
+  'Copy the list': 'Copiar a lista', 'Drop the': 'Solte o arquivo', 'file here': 'aqui',
+  'The file is over 3 MB: it does not look like the Panorama data file.': 'O arquivo passa de 3 MB: não parece ser o arquivo de dados do Panorama.',
+  'The file is not valid JSON: {0}': 'O arquivo não é um JSON válido: {0}',
+  'This browser would not let the page keep the file (private window or storage turned off).': 'Este navegador não deixou guardar o arquivo (janela anônima ou armazenamento desligado).',
+  'How to build mine': 'Como montar o meu', 'Back to the example': 'Voltar ao exemplo', 'Your data': 'Seus dados',
+  'Data from the file {0}, kept only in this browser.': 'Dados do arquivo {0}, guardados só neste navegador.', 'you brought': 'que você trouxe',
+  'Three-dimensional map of the projects of {0}. Use the search or the filters to move between the points.': 'Mapa em três dimensões dos projetos de {0}. Use a busca ou os filtros para navegar pelos pontos.',
+  'How to build and update your file': 'Como montar e atualizar o seu arquivo',
+  'You are looking at your own data. To update it, ask your AI assistant for a new file (step 2) and bring it here (step 3).': 'Você está vendo os seus dados. Para atualizar, peça ao seu assistente de IA um arquivo novo (passo 2) e traga-o para cá (passo 3).',
+  'Guide copied. Paste it into the conversation with your AI assistant, in the folder of your files.': 'Roteiro copiado. Cole na conversa com o seu assistente de IA, na pasta dos seus arquivos.',
+  'open the guide': 'abrir o roteiro', 'Could not copy from here. The guide is the file adapt/guide.txt in the repository: ': 'Não consegui copiar daqui. O roteiro é o arquivo adapt/guide.txt do repositório: ',
+  'List copied.': 'Lista copiada.', 'Could not copy: select the list and copy it by hand.': 'Não consegui copiar: selecione a lista e copie à mão.',
+  'Three-dimensional map of the projects of the Communications department of the Example NGO. Use the search or the filters to move between the points.': 'Mapa em três dimensões dos projetos do departamento de Comunicação da ONG Exemplo. Use a busca ou os filtros para navegar pelos pontos.',
+});
+for (const s of ['#boas', '#problemas', '#solte', '.rodape-gaveta']) traduzPagina($(s));
+$('#cena').setAttribute('aria-label', tr($('#cena').getAttribute('aria-label')));
 const CHAVE_VISTO = 'panorama.boas-vindas', CHAVE_NOME = 'panorama.meus-dados.nome';
-const ROTEIRO = '../adaptar/roteiro.txt', ROTEIRO_NA_REDE = 'https://github.com/Lamimwork/departamento-visual/blob/main/adaptar/roteiro.txt';
-const GUARDAS = ['localStorage', 'sessionStorage']; // se o navegador negar a primeira, vale a segunda, que dura até a aba fechar
+const ROTEIRO = '../adapt/guide.txt', ROTEIRO_NA_REDE = 'https://github.com/Lamimwork/visual-department/blob/main/adapt/guide.txt';
+const GUARDAS = ['localStorage', 'sessionStorage']; // if the browser refuses the first, the second will do; it lasts until the tab is closed
 const le = chave => { for (const g of GUARDAS){ try { const v = window[g].getItem(chave); if (v != null) return v; } catch (e){} } return null; };
 const grava = (chave, valor) => { for (const g of GUARDAS){ try { window[g].setItem(chave, valor); return true; } catch (e){} } return false; };
 const apaga = chave => { for (const g of GUARDAS){ try { window[g].removeItem(chave); } catch (e){} } };
@@ -1515,53 +1581,53 @@ const boas = $('#boas'), problemas = $('#problemas'), entrada = $('#arquivoDados
 function abre(painel){ boas.hidden = problemas.hidden = true; painel.hidden = false; painel.querySelector('.ficha').focus({preventScroll:true}); }
 function fecha(){ if (!boas.hidden) grava(CHAVE_VISTO, '1'); boas.hidden = problemas.hidden = true; }
 function mostraProblemas(lista){ $('#probNota').textContent = ''; $('#probLista').replaceChildren(...lista.map(t => cria('li', t))); abre(problemas); }
-async function recebe(arquivo){ // confere o arquivo; se serve, guarda e recarrega a página com ele
+async function recebe(arquivo){ // checks the file; if it is fine, keeps it and reloads the page with it
   if (!arquivo) return;
-  if (arquivo.size > 3e6){ mostraProblemas(['O arquivo passa de 3 MB: não parece ser o arquivo de dados do Panorama.']); return; }
+  if (arquivo.size > 3e6){ mostraProblemas([tr('The file is over 3 MB: it does not look like the Panorama data file.')]); return; }
   const texto = (await arquivo.text()).replace(/^\uFEFF/, '');
   let d;
-  try { d = JSON.parse(texto); } catch (e){ mostraProblemas(['O arquivo não é um JSON válido: ' + e.message]); return; }
+  try { d = JSON.parse(texto); } catch (e){ mostraProblemas([tr('The file is not valid JSON: {0}', e.message)]); return; }
   const p = confereDados(d);
   if (p.length){ mostraProblemas(p); return; }
-  if (!grava(CHAVE_DADOS, texto)){ mostraProblemas(['Este navegador não deixou guardar o arquivo (janela anônima ou armazenamento desligado).']); return; }
+  if (!grava(CHAVE_DADOS, texto)){ mostraProblemas([tr('This browser would not let the page keep the file (private window or storage turned off).')]); return; }
   grava(CHAVE_NOME, arquivo.name);
   location.reload();
 }
 
-// na gaveta: carregar, rever os passos e voltar ao exemplo
+// in the drawer: load, review the steps and go back to the example
 const rodape = $('.rodape-gaveta'), fichas = cria('div', '', 'fichas');
 const botao = (texto, aoClicar) => { const b = cria('button', texto, 'ficha'); b.addEventListener('click', aoClicar); return b; };
-fichas.append(botao('Carregar o meu arquivo', () => entrada.click()), botao('Como montar o meu', () => abre(boas)));
-if (MEUS.dados) fichas.append(botao('Voltar ao exemplo', () => { apaga(CHAVE_DADOS); apaga(CHAVE_NOME); location.reload(); }));
-rodape.before(cria('h2', 'Seus dados'), fichas);
-if (MEUS.dados){ // o exemplo saiu de cena: título, rótulo e rodapé passam a falar dos dados da pessoa
+fichas.append(botao(tr('Load my file'), () => entrada.click()), botao(tr('How to build mine'), () => abre(boas)));
+if (MEUS.dados) fichas.append(botao(tr('Back to the example'), () => { apaga(CHAVE_DADOS); apaga(CHAVE_NOME); location.reload(); }));
+rodape.before(cria('h2', tr('Your data')), fichas);
+if (MEUS.dados){ // the example has left the scene: title, label and footer now talk about the person's data
   const nome = le(CHAVE_NOME);
-  rodape.textContent = `Dados do arquivo ${nome || 'que você trouxe'}, guardados só neste navegador.`;
-  document.title = 'Panorama dos projetos · ' + NOS[0].n;
-  $('#cena').setAttribute('aria-label', `Mapa em três dimensões dos projetos de ${NOS[0].n}. Use a busca ou os filtros para navegar pelos pontos.`);
-  $('#boasT').textContent = 'Como montar e atualizar o seu arquivo';
-  $('#boasAbre').textContent = 'Você está vendo os seus dados. Para atualizar, peça ao seu assistente de IA um arquivo novo (passo 2) e traga-o para cá (passo 3).';
-  $('#boasExemplo').textContent = 'Fechar';
+  rodape.textContent = tr('Data from the file {0}, kept only in this browser.', nome || tr('you brought'));
+  document.title = tr('Project panorama') + ' · ' + NOS[0].n;
+  $('#cena').setAttribute('aria-label', tr('Three-dimensional map of the projects of {0}. Use the search or the filters to move between the points.', NOS[0].n));
+  $('#boasT').textContent = tr('How to build and update your file');
+  $('#boasAbre').textContent = tr('You are looking at your own data. To update it, ask your AI assistant for a new file (step 2) and bring it here (step 3).');
+  $('#boasExemplo').textContent = tr('Close');
 }
 
 $('#boasFecha').addEventListener('click', fecha); $('#probFecha').addEventListener('click', fecha); $('#boasExemplo').addEventListener('click', fecha);
 $('#boasCarrega').addEventListener('click', () => entrada.click());
-$('#boasRoteiro').addEventListener('click', async () => { // o roteiro mora num arquivo só; aberta direto do disco, a página não consegue lê-lo
+$('#boasRoteiro').addEventListener('click', async () => { // the guide lives in a single file; opened straight from disk, the page cannot read it
   const nota = $('#boasNota');
   let texto = null;
   try { const r = await fetch(ROTEIRO); if (r.ok) texto = await r.text(); } catch (e){}
-  if (texto && await copia(texto)){ nota.textContent = 'Roteiro copiado. Cole na conversa com o seu assistente de IA, na pasta dos seus arquivos.'; return; }
-  const elo = cria('a', 'abrir o roteiro'); elo.href = ROTEIRO_NA_REDE; elo.target = '_blank'; elo.rel = 'noopener';
-  nota.replaceChildren('Não consegui copiar daqui. O roteiro é o arquivo adaptar/roteiro.txt do repositório: ', elo, '.');
+  if (texto && await copia(texto)){ nota.textContent = tr('Guide copied. Paste it into the conversation with your AI assistant, in the folder of your files.'); return; }
+  const elo = cria('a', tr('open the guide')); elo.href = ROTEIRO_NA_REDE; elo.target = '_blank'; elo.rel = 'noopener';
+  nota.replaceChildren(tr('Could not copy from here. The guide is the file adapt/guide.txt in the repository: '), elo, '.');
 });
 $('#probCopia').addEventListener('click', async () => {
   const ok = await copia([...$('#probLista').children].map(li => '- ' + li.textContent).join('\n'));
-  $('#probNota').textContent = ok ? 'Lista copiada.' : 'Não consegui copiar: selecione a lista e copie à mão.';
+  $('#probNota').textContent = ok ? tr('List copied.') : tr('Could not copy: select the list and copy it by hand.');
 });
 entrada.addEventListener('change', () => { recebe(entrada.files[0]); entrada.value = ''; });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !(boas.hidden && problemas.hidden)) fecha(); });
 
-// arrastar o arquivo para qualquer ponto da página
+// dragging the file onto any point of the page
 let dentro = 0;
 const temArquivo = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
 addEventListener('dragenter', e => { if (!temArquivo(e)) return; e.preventDefault(); dentro++; solte.hidden = false; });
@@ -1569,7 +1635,7 @@ addEventListener('dragover', e => { if (temArquivo(e)) e.preventDefault(); });
 addEventListener('dragleave', e => { if (temArquivo(e) && --dentro <= 0){ dentro = 0; solte.hidden = true; } });
 addEventListener('drop', e => { if (!temArquivo(e)) return; e.preventDefault(); dentro = 0; solte.hidden = true; recebe(e.dataTransfer.files[0]); });
 
-// ao abrir: o que estava guardado deixou de servir, ou é a primeira visita
+// on opening: what was kept no longer works, or it is the first visit
 if (MEUS.problemas.length){ apaga(CHAVE_DADOS); apaga(CHAVE_NOME); mostraProblemas(MEUS.problemas); }
 else if (!MEUS.dados && !le(CHAVE_VISTO)) setTimeout(() => { if (!document.body.classList.contains('passeio')) abre(boas); }, 2200);
 })();

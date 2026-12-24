@@ -1,54 +1,59 @@
-# Departamento visual
+# Visual department
 
-Estudo pessoal: um departamento de comunicação visto de duas formas, a partir do mesmo modelo de dados.
+A personal study: one communications department seen in two ways, from the same data model.
 
-| Pasta | O que é |
+| Folder | What it is |
 | --- | --- |
-| `campus/` | Campus isométrico: uma ilha por área, com o quadro de tarefas e o do que já foi feito, as pessoas e o que uma área manda para a outra. |
-| `panorama/` | Panorama em 3D: o mesmo departamento como um sistema solar, com a equipe em volta de uma estrela, as áreas como planetas, os itens como luas e fios ligando as áreas. |
-| `dados/` | `exemplo.json`, os dados de exemplo que as duas páginas mostram. |
-| `adaptar/` | Para ver o seu trabalho no panorama: o roteiro que se entrega a um assistente de IA e o conferidor do arquivo de dados. |
-| `protetor/` | O panorama como protetor de tela do Windows. |
+| `campus/` | Isometric campus: one island per area, with its task board and its board of what is already done, the people, and what one area sends to another. |
+| `panorama/` | 3D panorama: the same department as a solar system, with the team around a star, the areas as planets, the items as moons and threads linking the areas. |
+| `data/` | `example.json`, the example data both pages show. |
+| `adapt/` | To see your own work in the panorama: the guide you hand to an AI assistant and the checker for the data file. |
+| `screensaver/` | The panorama as a Windows screensaver. |
 
-Cada página é um HTML único, desenhado em canvas, sem biblioteca. Para ver, abra o `index.html` da pasta no navegador.
+Each page is a single HTML file, drawn on canvas, with no library. To see one, open the `index.html` of its folder in a browser.
 
-No ar: [campus](https://lamimwork.github.io/departamento-visual/campus/) e [panorama](https://lamimwork.github.io/departamento-visual/panorama/).
+Live: [campus](https://lamimwork.github.io/visual-department/campus/) and [panorama](https://lamimwork.github.io/visual-department/panorama/).
 
-## Use o panorama com os seus dados
+## Use the panorama with your own data
 
-O panorama abre com um departamento de exemplo. Para ver o seu no lugar, são três passos:
+The panorama opens with an example department. To see yours in its place, there are three steps:
 
-1. **Passeie pelo exemplo.** Arraste para girar, clique num planeta, role para mergulhar. A tecla **P** começa o passeio: a cena anda sozinha de sistema em sistema e mostra as listas de cada um.
-2. **Monte o seu arquivo.** Entregue o [`adaptar/roteiro.txt`](adaptar/roteiro.txt) ao seu assistente de IA, na pasta onde estão os seus arquivos de trabalho (planilhas, listas de tarefas, anotações, o que houver). Ele pergunta o que precisa saber, lê as suas áreas, tarefas e processos e escreve o `meus-dados.json`.
-3. **Traga o arquivo para a página.** Arraste o `.json` para o panorama, ou use **Mais → Carregar o meu arquivo**. A página confere o arquivo e, se algo estiver errado, lista os problemas para você devolver ao assistente.
+1. **Tour the example.** Drag to turn, click a planet, scroll to dive in. The **P** key starts the tour: the scene moves on its own from system to system and shows the lists of each one.
+2. **Build your file.** Hand [`adapt/guide.txt`](adapt/guide.txt) to your AI assistant, in the folder where your work files are (spreadsheets, task lists, notes, whatever there is). It asks what it needs to know, reads your areas, tasks and processes and writes `my-data.json`.
+3. **Bring the file to the page.** Drag the `.json` onto the panorama, or use **More → Load my file**. The page checks the file and, if something is wrong, lists the problems for you to hand back to the assistant.
 
-O arquivo fica guardado só no seu navegador. A página não envia nada a lugar nenhum, e **Mais → Voltar ao exemplo** o apaga.
+The file is kept only in your browser. The page sends nothing anywhere, and **More → Back to the example** deletes it.
 
-Com o Node.js instalado, dá para conferir o arquivo antes, com as mesmas regras da página:
+With Node.js installed, you can check the file beforehand, with the same rules as the page:
 
 ```
-node adaptar/confere.mjs meus-dados.json
+node adapt/check.mjs my-data.json
 ```
 
-Se você copiar este repositório para guardar o seu trabalho, mantenha o `meus-dados.json` fora dele: o `.gitignore` já ignora arquivos com esse nome.
+If you copy this repository to keep your own work in it, keep `my-data.json` out of it: the `.gitignore` already ignores files with that name.
 
-## Protetor de tela
+## In Portuguese
 
-O passeio também vira protetor de tela do Windows, com o exemplo ou com os seus dados. As instruções estão em [`protetor/`](protetor/README.md).
+The pages are written in English and can also show in Portuguese: add `?lang=pt` to the address, or put `"lang": "pt"` in your data file. The names and texts in your data are shown as you wrote them either way.
 
-## Dados
+## Screensaver
 
-Tudo aqui é inventado: a organização é a "ONG Exemplo", e as pessoas, as tarefas e as datas não existem. Dados reais nunca entram neste repositório.
+The tour also works as a Windows screensaver, with the example or with your data. The instructions are in [`screensaver/`](screensaver/README.md).
 
-O modelo é um só:
+## Data
 
-- `nos`: áreas (projeto ou sistema), pessoas e itens. Cada item pertence a uma área (`g`) e tem um estado (`e`): `rodando`, `construcao`, `travado`, `concluido` ou `nota`.
-- `ligacoes`: `alimenta` (uma área manda algo para outra), `trava` (uma tarefa segura a outra) e `depende` (com quem está a tarefa).
-- `hoje`, `onde` e `feitos`: por onde começar, onde cada pessoa está e o que já foi feito em cada área. Só o campus usa.
-- `nucleo` e `datas`: o ponto central do mapa e as próximas datas. Só o panorama usa.
+Everything here is made up: the organization is the "Example NGO", and the people, the tasks and the dates do not exist. Real data never goes into this repository.
 
-Cada HTML leva embutida uma cópia de `dados/exemplo.json`, para abrir sozinho. O formato campo a campo está no [`adaptar/roteiro.txt`](adaptar/roteiro.txt).
+There is a single model:
 
-## Licença
+- `nodes`: areas (project or system), people and items. Each item belongs to an area (`g`) and has a state (`e`): `running`, `building`, `blocked`, `done` or `note`.
+- `links`: `feeds` (one area sends something to another), `blocks` (one task holds another up) and `depends` (who has the task).
+- `today`, `where` and `done`: where to start, where each person is and what has already been done in each area. Only the campus uses them.
+- `core` and `dates`: the central point of the map and the coming dates. Only the panorama uses them.
+- `lang`: `"pt"` shows the page in Portuguese; without it, English.
 
-MIT. O texto está em `LICENSE`.
+Each HTML file carries an embedded copy of `data/example.json`, so it opens on its own. The format, field by field, is in [`adapt/guide.txt`](adapt/guide.txt).
+
+## License
+
+MIT. The text is in `LICENSE`.

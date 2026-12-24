@@ -1,12 +1,12 @@
-// Panorama: protetor de tela que mostra uma página HTML local em tela cheia, usando WebView2.
-// Compilado pelo montar.ps1 com o csc.exe do .NET Framework 4, que só aceita C# 5.
+// Panorama: a screensaver that shows a local HTML page full screen, using WebView2.
+// Built by build.ps1 with the csc.exe of .NET Framework 4, which only accepts C# 5.
 //
-// Modos:
-//   /s                        protetor em tela cheia
-//   /p <hwnd>                 prévia na janelinha das configurações do Windows
-//   /c ou sem argumento       aviso de que não há opções
-//   /janela [segundos]        teste: janela comum, fecha sozinha se vier o número
-//   /foto <png> [segundos]    teste: fotografa a página e sai (0 = ok, 1 = erro)
+// Modes:
+//   /s                        full-screen screensaver
+//   /p <hwnd>                 preview in the small window of the Windows settings
+//   /c or no argument         notice that there are no options
+//   /window [seconds]         test: ordinary window, closes by itself if a number is given
+//   /shot <png> [seconds]     test: takes a picture of the page and exits (0 = ok, 1 = error)
 
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace PanoramaProtetor
+namespace PanoramaScreensaver
 {
     internal static class Nativo
     {
@@ -69,7 +69,7 @@ namespace PanoramaProtetor
         public static extern bool IsWindow(IntPtr janela);
     }
 
-    // Opções lidas do config.txt que fica ao lado do executável.
+    // Options read from the config.txt that sits next to the executable.
     internal class Configuracao
     {
         public string Pagina;
@@ -85,7 +85,7 @@ namespace PanoramaProtetor
         {
             string pagina = "panorama.html";
             string dados = null;
-            string telas = "principal";
+            string telas = "primary";
             try
             {
                 if (File.Exists(Caminho))
@@ -99,9 +99,9 @@ namespace PanoramaProtetor
                         string chave = linha.Substring(0, igual).Trim().ToLowerInvariant();
                         string valor = linha.Substring(igual + 1).Trim();
                         if (valor.Length == 0) continue;
-                        if (chave == "pagina") pagina = valor;
-                        else if (chave == "dados") dados = valor;
-                        else if (chave == "telas") telas = valor;
+                        if (chave == "page") pagina = valor;
+                        else if (chave == "data") dados = valor;
+                        else if (chave == "screens") telas = valor;
                     }
                 }
             }
@@ -111,11 +111,11 @@ namespace PanoramaProtetor
             Configuracao c = new Configuracao();
             c.Pagina = Resolver(pagina);
             c.Dados = dados == null ? null : Resolver(dados);
-            c.TodasAsTelas = string.Equals(telas, "todas", StringComparison.OrdinalIgnoreCase);
+            c.TodasAsTelas = string.Equals(telas, "all", StringComparison.OrdinalIgnoreCase);
             return c;
         }
 
-        // Caminho relativo vale a partir da pasta do executável.
+        // A relative path starts from the executable's folder.
         private static string Resolver(string caminho)
         {
             try
@@ -128,7 +128,7 @@ namespace PanoramaProtetor
         }
     }
 
-    // Janela com fundo preto que hospeda o WebView2 ou uma mensagem.
+    // Window with a black background that holds the WebView2 or a message.
     internal class JanelaPagina : Form
     {
         public bool SemAtivar;
@@ -177,8 +177,8 @@ namespace PanoramaProtetor
             return rotulo;
         }
 
-        // Cria o WebView2, aplica os ajustes, injeta o contrato com a página e navega.
-        // O aviso "aoTerminar" recebe null se deu certo ou a descrição do erro.
+        // Creates the WebView2, applies the settings, injects the contract with the page and navigates.
+        // The "aoTerminar" callback gets null if it worked, or the description of the error.
         public async Task Carregar(CoreWebView2Environment ambiente, Configuracao config, Action<string> aoTerminar)
         {
             navegador = new WebView2();
@@ -196,7 +196,7 @@ namespace PanoramaProtetor
             ajustes.IsStatusBarEnabled = false;
             ajustes.AreBrowserAcceleratorKeysEnabled = false;
             ajustes.IsZoomControlEnabled = false;
-            // Uma caixa de alert() travaria o protetor.
+            // An alert() box would freeze the screensaver.
             ajustes.AreDefaultScriptDialogsEnabled = false;
 
             web.NewWindowRequested += delegate(object s, CoreWebView2NewWindowRequestedEventArgs e)
@@ -211,11 +211,11 @@ namespace PanoramaProtetor
             {
                 web.NavigationCompleted += delegate(object s, CoreWebView2NavigationCompletedEventArgs e)
                 {
-                    aoTerminar(e.IsSuccess ? null : "A navegação falhou: " + e.WebErrorStatus);
+                    aoTerminar(e.IsSuccess ? null : "Navigation failed: " + e.WebErrorStatus);
                 };
                 web.ProcessFailed += delegate(object s, CoreWebView2ProcessFailedEventArgs e)
                 {
-                    aoTerminar("O processo do WebView2 falhou: " + e.ProcessFailedKind);
+                    aoTerminar("The WebView2 process failed: " + e.ProcessFailedKind);
                 };
             }
 
@@ -243,7 +243,7 @@ namespace PanoramaProtetor
             {
                 try
                 {
-                    // ReadAllText reconhece o BOM e o descarta; a página recebe UTF-8 puro.
+                    // ReadAllText recognizes the BOM and drops it; the page gets plain UTF-8.
                     byte[] bytes = new UTF8Encoding(false).GetBytes(File.ReadAllText(config.Dados, Encoding.UTF8));
                     script += "\nwindow.PANORAMA_DADOS_B64 = '" + Convert.ToBase64String(bytes) + "';";
                 }
@@ -256,7 +256,7 @@ namespace PanoramaProtetor
         }
     }
 
-    // Janela filha mostrada dentro da prévia das configurações do Windows.
+    // Child window shown inside the preview of the Windows settings.
     internal class JanelaPrevia : Form
     {
         private readonly IntPtr pai;
@@ -269,7 +269,7 @@ namespace PanoramaProtetor
             ShowInTaskbar = false;
             AutoScaleMode = AutoScaleMode.None;
             BackColor = Color.FromArgb(0x03, 0x07, 0x0a);
-            // Fora da tela até virar filha, para não piscar no canto.
+            // Off screen until it becomes a child, so it doesn't flash in the corner.
             Location = new Point(-32000, -32000);
         }
 
@@ -311,7 +311,7 @@ namespace PanoramaProtetor
             CienteDeDpi();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            // Sem a caixa de erro do .NET: um protetor não pode ficar parado numa caixa.
+            // No .NET error box: a screensaver can't sit stuck on a box.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e)
             {
@@ -322,7 +322,7 @@ namespace PanoramaProtetor
 
             string primeiro = args.Length > 0 ? args[0].ToLowerInvariant() : "";
             string opcao = primeiro;
-            string colado = null; // valor grudado na opção, como em /p:1234
+            string colado = null; // value stuck to the option, as in /p:1234
             int doisPontos = primeiro.IndexOf(':');
             if (doisPontos > 0)
             {
@@ -332,23 +332,23 @@ namespace PanoramaProtetor
 
             if (opcao == "/s") TelaCheia();
             else if (opcao == "/p") Previa(colado != null ? colado : (args.Length > 1 ? args[1] : null));
-            else if (opcao == "/janela") Janela(args.Length > 1 ? Segundos(args[1], 0) : 0);
-            else if (opcao == "/foto")
+            else if (opcao == "/window") Janela(args.Length > 1 ? Segundos(args[1], 0) : 0);
+            else if (opcao == "/shot")
             {
                 if (args.Length < 2) return 1;
                 Foto(args[1], args.Length > 2 ? Segundos(args[2], 6) : 6);
             }
             else
             {
-                MessageBox.Show("O Panorama não tem opções nesta tela.\n\nAs configurações ficam no arquivo:\n" + Configuracao.Caminho,
+                MessageBox.Show("Panorama has no options on this screen.\n\nThe settings are in the file:\n" + Configuracao.Caminho,
                     "Panorama", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             return Environment.ExitCode;
         }
 
-        // Ciente de DPI por monitor (Windows 10 1703 em diante): as medidas de cada tela vêm em pixels
-        // de verdade, e a janela cobre a tela inteira mesmo com escalas diferentes entre os monitores.
-        // Em Windows mais antigo, fica ciente só do DPI do sistema.
+        // Per-monitor DPI aware (Windows 10 1703 and later): the size of each screen comes in real
+        // pixels, and the window covers the whole screen even when monitors use different scales.
+        // On older Windows it is only aware of the system DPI.
         private static void CienteDeDpi()
         {
             try
@@ -367,19 +367,19 @@ namespace PanoramaProtetor
             return padrao;
         }
 
-        // Devolve null se dá para mostrar a página, ou a mensagem explicando por que não.
+        // Returns null if the page can be shown, or the message saying why not.
         private static string Impedimento(Configuracao config)
         {
             if (!File.Exists(config.Pagina))
-                return "Não achei a página em " + config.Pagina + ". Rode o montar.ps1 de novo.";
+                return "Page not found at " + config.Pagina + ". Run build.ps1 again.";
             try
             {
                 if (string.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString()))
-                    return "Falta o WebView2 Runtime da Microsoft neste computador.";
+                    return "Microsoft's WebView2 Runtime is missing on this computer.";
             }
             catch (Exception)
             {
-                return "Falta o WebView2 Runtime da Microsoft neste computador.";
+                return "Microsoft's WebView2 Runtime is missing on this computer.";
             }
             return null;
         }
@@ -387,7 +387,7 @@ namespace PanoramaProtetor
         private static Task<CoreWebView2Environment> CriarAmbiente()
         {
             string pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "PanoramaProtetor", "WebView2");
+                "PanoramaScreensaver", "WebView2");
             return CoreWebView2Environment.CreateAsync(null, pasta);
         }
 
@@ -396,7 +396,7 @@ namespace PanoramaProtetor
         private static void TelaCheia()
         {
             bool primeira;
-            using (Mutex unica = new Mutex(true, "PanoramaProtetor.TelaCheia", out primeira))
+            using (Mutex unica = new Mutex(true, "PanoramaScreensaver.FullScreen", out primeira))
             {
                 if (!primeira) return;
 
@@ -471,13 +471,13 @@ namespace PanoramaProtetor
             {
                 foreach (JanelaPagina janela in janelas)
                 {
-                    if (!janela.IsDisposed) MensagemQueSai(janela, "Não consegui abrir a página: " + erro.Message, sair);
+                    if (!janela.IsDisposed) MensagemQueSai(janela, "Could not open the page: " + erro.Message, sair);
                 }
             }
         }
 
-        // Sai com qualquer entrada. O GetLastInputInfo enxerga também o que vai para o
-        // processo do WebView2, que os eventos das janelas não recebem.
+        // Exits on any input. GetLastInputInfo also sees what goes to the WebView2
+        // process, which the window events never receive.
         private static System.Windows.Forms.Timer VigiarEntrada(Action sair)
         {
             int inicio = Environment.TickCount;
@@ -493,7 +493,7 @@ namespace PanoramaProtetor
                 Point posicao = Cursor.Position;
                 if (unchecked(Environment.TickCount - inicio) < CarenciaMs)
                 {
-                    // Na carência, só atualiza a referência.
+                    // During the grace period, only update the reference.
                     tiqueAnterior = tique;
                     posicaoInicial = posicao;
                     posicaoAnterior = posicao;
@@ -505,7 +505,7 @@ namespace PanoramaProtetor
                 double dx = posicao.X - posicaoInicial.X;
                 double dy = posicao.Y - posicaoInicial.Y;
                 bool andouLonge = Math.Sqrt(dx * dx + dy * dy) > DistanciaMinima;
-                bool parado = posicao == posicaoAnterior; // tecla, clique ou roda
+                bool parado = posicao == posicaoAnterior; // key, click or wheel
                 posicaoAnterior = posicao;
                 if (andouLonge || parado) sair();
             };
@@ -545,7 +545,7 @@ namespace PanoramaProtetor
             janela.Dispose();
         }
 
-        // ---------------------------------------------------------------- /janela
+        // ---------------------------------------------------------------- /window
 
         private static void Janela(int segundos)
         {
@@ -556,7 +556,7 @@ namespace PanoramaProtetor
             {
                 janela.ClientSize = new Size(960, 540);
                 janela.StartPosition = FormStartPosition.CenterScreen;
-                // Com tempo marcado é teste automático: abre sem roubar o foco.
+                // A time limit means an automated test: open without stealing focus.
                 janela.SemAtivar = segundos > 0;
                 if (impedimento != null) janela.MostrarMensagem(impedimento);
                 else janela.Shown += delegate
@@ -580,7 +580,7 @@ namespace PanoramaProtetor
             }
         }
 
-        // ---------------------------------------------------------------- /foto
+        // ---------------------------------------------------------------- /shot
 
         private static void Foto(string arquivo, int segundos)
         {
@@ -589,7 +589,7 @@ namespace PanoramaProtetor
             {
                 arquivoFoto = Path.GetFullPath(arquivo);
                 File.Delete(arquivoFoto);
-                File.Delete(arquivoFoto + ".erro.txt");
+                File.Delete(arquivoFoto + ".error.txt");
 
                 Configuracao config = Configuracao.Ler();
                 string impedimento = Impedimento(config);
@@ -609,12 +609,12 @@ namespace PanoramaProtetor
                     janela.StartPosition = FormStartPosition.Manual;
                     janela.Bounds = new Rectangle(area.Right - 960, area.Bottom - 540, 960, 540);
 
-                    // Se algo travar, não fica uma janela esquecida na tela.
+                    // If something hangs, no window is left forgotten on the screen.
                     limite.Interval = (segundos + 60) * 1000;
                     limite.Tick += delegate
                     {
                         limite.Stop();
-                        RegistrarErro("Tempo esgotado esperando a página.");
+                        RegistrarErro("Timed out waiting for the page.");
                         Application.ExitThread();
                     };
                     limite.Start();
@@ -666,7 +666,7 @@ namespace PanoramaProtetor
             if (arquivoFoto == null) return;
             try
             {
-                File.WriteAllText(arquivoFoto + ".erro.txt", mensagem, new UTF8Encoding(false));
+                File.WriteAllText(arquivoFoto + ".error.txt", mensagem, new UTF8Encoding(false));
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

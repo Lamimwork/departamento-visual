@@ -1,15 +1,16 @@
-# CLAUDE.md — departamento-visual
+# CLAUDE.md — visual-department
 
-Estudo pessoal de visualização. Não é ferramenta de trabalho.
+A personal visualization study. It is not a work tool.
 
-- **Um modelo de dados, duas formas de ver**: `campus/` e `panorama/` mostram o mesmo `dados/exemplo.json` (`nos` e `ligacoes` nas duas; `hoje`, `onde` e `feitos` só no campus; `nucleo` e `datas` só no panorama). Os ids e os nomes são os mesmos nas duas páginas.
-- **HTML único, sem biblioteca**: cada página é um `index.html` com o código e uma cópia embutida dos dados de exemplo. Mudou o `exemplo.json`, muda a cópia embutida, e vice-versa.
-- **Nunca dados reais aqui**: nenhum nome verdadeiro de instituição, pessoa, filial, sistema, campanha ou domínio, em dado, id, comentário, rótulo ou título. A organização é a "ONG Exemplo"; as pessoas são Ana, Bruno, Caio, Dora e Claude.
-- **Antes de subir**: conferir a sintaxe do script com `node --check` e abrir a página por `py -3 -m http.server` (aba em segundo plano não desenha), com o console sem erro.
-- **Dados de quem usa (só no panorama)**: a pessoa traz um `meus-dados.json` e a página o mostra no lugar do exemplo. Cada coisa mora num lugar só:
-  - as regras do arquivo, em `confereDados`, dentro de `panorama/index.html`, entre as marcas `confere:início` e `confere:fim`; o `adaptar/confere.mjs` lê esse trecho, não tem cópia;
-  - o roteiro para o assistente de IA, em `adaptar/roteiro.txt`; a página o busca na hora de copiar, não o embute. Mudou uma regra em `confereDados`, o roteiro muda junto;
-  - o que só existe na página pública (boas-vindas, chegada do arquivo) fica entre as marcas `só na versão pública` e no último `<script>`.
-- **Passeio e protetor de tela**: o passeio (tecla P) é do motor do panorama. O `protetor/` só hospeda a página num WebView2 e combina com ela por duas variáveis: `window.PANORAMA_PROTETOR` e `window.PANORAMA_DADOS_B64`. O `Protetor.cs` é C# 5 (o compilador que vem no Windows); o `montar.ps1` roda no PowerShell 5.1 e fica em UTF-8 com BOM. Nunca rodar o `.scr` em tela cheia para testar: usar `/foto` e `/janela`, como diz `protetor/README.md`.
-- `meus-dados*.json`, `protetor/pacotes/` e `*.scr` não entram no repositório (`.gitignore`).
-- Responder em português do Brasil.
+- **Language**: everything in this repository is written in English: the text on the pages, comments, docs, example data and commit messages. Names of functions, variables, CSS classes and element ids are in Portuguese and stay that way; do not rename them. Reply to the maintainer in Brazilian Portuguese.
+- **One data model, two ways of seeing it**: `campus/` and `panorama/` show the same `data/example.json` (`nodes` and `links` in both; `today`, `where` and `done` only in the campus; `core` and `dates` only in the panorama). The ids and the names are the same in both pages.
+- **Single HTML file, no library**: each page is an `index.html` with the code and an embedded copy of the example data. If `example.json` changes, the embedded copy changes, and the other way round.
+- **Two languages, one code**: the pages are written in English. A `PT` table at the top of the engine holds the Portuguese of every piece of text the page shows; `tr('English text')` and `traduzPagina()` look it up when the data says `"lang": "pt"` or the address has `?lang=pt`. New text on a page gets its `PT` entry in the same change. The page never translates the data itself.
+- **Never real data here**: no real name of an institution, person, branch, system, campaign or domain, in data, ids, comments, labels or titles. The organization is the "Example NGO"; the people are Ana, Bruno, Caio, Dora and Claude.
+- **Before pushing**: check the script syntax with `node --check` and open the page through `py -3 -m http.server` (a background tab does not draw), with no error in the console. Open it with `?lang=pt` too.
+- **Data of whoever uses it (panorama only)**: the person brings a `my-data.json` and the page shows it in place of the example. Each thing lives in one place only:
+  - the rules of the file, in `confereDados`, inside `panorama/index.html`, between the marks `check:start` and `check:end`; `adapt/check.mjs` reads that stretch and has no copy of it;
+  - the guide for the AI assistant, in `adapt/guide.txt`; the page fetches it when it is time to copy and does not embed it. If a rule changes in `confereDados`, the guide changes with it;
+  - what exists only on the public page (the welcome, the arrival of the file) sits between the marks `public version only` and in the last `<script>`.
+- **Tour and screensaver**: the tour (P key) belongs to the panorama engine. `screensaver/` only hosts the page in a WebView2 and agrees with it through two variables: `window.PANORAMA_PROTETOR` and `window.PANORAMA_DADOS_B64`. `Screensaver.cs` is C# 5 (the compiler that ships with Windows); `build.ps1` runs on PowerShell 5.1 and is kept in UTF-8 with BOM. Never run the `.scr` full screen to test it: use `/shot` and `/window`, as `screensaver/README.md` says.
+- `my-data*.json`, `screensaver/packages/` and `*.scr` do not go into the repository (`.gitignore`).

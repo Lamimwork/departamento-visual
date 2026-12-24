@@ -1,0 +1,168 @@
+GUIDE FOR THE AI ASSISTANT
+How to turn a person's work files into the Panorama data file
+
+You, the assistant, received this guide from someone who wants to see their own work in the
+Panorama: a three-dimensional map shaped like a solar system, with the team at the center,
+each area as a planet and each task as a moon. Your job is to read this person's files and
+write a single file, my-data.json, in the format described here.
+
+The page only reads that file. It sends nothing anywhere, and the file stays on the
+person's computer.
+
+
+1. BEFORE READING ANYTHING, ASK
+
+Ask these questions all at once and wait for the answers:
+
+  a) Which folders or files should I read? (Read only what the person points to.)
+  b) Who is on the team, and how should each person appear (name, nickname, role)?
+  c) What counts as an "area" in your work? (projects, fronts, clients, products,
+     departments, subjects...)
+  d) Which tools or systems deserve a place on the map?
+  e) Is there anything that must not appear?
+
+If the person already answered any of them when handing over the guide, do not ask again.
+
+
+2. WHAT BECOMES WHAT
+
+  In the person's work                            In the file
+  ----------------------------------------------  ------------------------------------
+  Area, project, front, client, product           node with t "project" (a planet)
+  Task, deliverable, process, open item, routine  node with t "item" and g = id of the
+                                                  area (a moon of the planet)
+  Person on the team                              node with t "person" (at the center)
+  Tool, system, platform                          node with t "system" (a satellite)
+  Deadline, reminder, notice                      node with t "item", e "note", and a
+                                                  line in "dates" if it has a set day
+  The team or the department as a whole           "core" (the star)
+
+A system that has tasks of its own becomes a planet: all it takes is items with g pointing
+to it.
+
+The state (field e) of each item and of each area:
+
+  running   it works or is routine; nobody needs to do anything now
+  building  someone is working on it
+  blocked   waiting for a person, a decision or another task
+  done      finished recently and still worth showing (three per area at most;
+            the map is not an archive)
+  note      a date, a reminder or a notice; not a task
+
+Set u: 1 only on what is truly urgent. If everything is urgent, nothing is.
+
+The links (the "links" list), always from a to b:
+
+  depends   a is a person, b is the item that person has.
+            The note says the role: "reviews", "artwork", "decides".
+  blocks    a holds b up: b only moves when a moves.
+  feeds     a delivers something to b (from area to area, or from item to item).
+            The note says what: "today's stories", "photos".
+
+Every blocked item should have at least one link that explains the wait: a "blocks"
+coming from what holds it up, or a "depends" coming from whoever has to act. There is no
+need to link the item to its area: that comes from the g field on its own.
+
+
+3. THE FORMAT
+
+{
+  "lang": "en",
+  "asOf": "Mar 14, 2030",
+  "core": {"n": "Communications", "r": "One sentence about the team.", "d": ["One detail.", "Another."]},
+  "nodes": [
+    {"id": "site", "n": "Website", "t": "project", "e": "running",
+     "r": "One sentence about the area.", "d": ["One detail.", "Another."]},
+    {"id": "site-menu", "g": "site", "n": "New menu", "t": "item", "e": "blocked", "u": 1,
+     "r": "One sentence about the task."},
+    {"id": "site-photos", "g": "site", "n": "Page photos", "t": "item", "e": "building"},
+    {"id": "ana", "n": "Ana", "t": "person", "r": "Writing and website."},
+    {"id": "cms", "n": "Content manager", "t": "system", "r": "Where the pages are published."}
+  ],
+  "links": [
+    {"a": "ana", "b": "site-photos", "k": "depends", "note": "choose"},
+    {"a": "site-photos", "b": "site-menu", "k": "blocks"},
+    {"a": "site", "b": "social", "k": "feeds", "note": "news"}
+  ],
+  "dates": [
+    {"q": "Mar 21", "t": "New menu live", "n": "site-menu"}
+  ]
+}
+
+(In the example above, the link to "social" only works if there is a node with that id.)
+
+Fields of a node:
+
+  id   required. Short, lowercase, no spaces or accents, with hyphens
+       ("site-menu"). Unique in the file. The id "core" is reserved.
+  n    required. The name shown on the map: up to about 28 characters.
+  t    required. "project", "item", "person" or "system".
+  g    required on an item: the id of the area (or system) it belongs to.
+  e    the state (list above). Use it on areas and items; people and systems have none.
+  u    1 if it is urgent. Otherwise, leave it out.
+  r    summary: one sentence, up to about 140 characters.
+  d    details: a list of up to four short sentences.
+
+The other fields:
+
+  lang   the language of the page around the data: "en" for English, "pt" for
+         Portuguese. Use "pt" if the person works in Portuguese; otherwise "en".
+  asOf   the day you gathered the data, written the way the person writes dates.
+  core   n (name of the team), r and d, as in a node.
+  links  a and b are ids that exist in "nodes"; k is "depends", "blocks" or "feeds";
+         note is optional and short (two or three words).
+  dates  q is when (free text: "Mar 21", "June", "Jan 6 to 12"), t is what happens,
+         n is the id of the node tied to the date. Up to ten, nearest first.
+
+A good size for the map to stay readable: up to 14 areas, 3 to 9 items in each, the actual
+team (up to about 8 people). If there is more than that, choose with the person what goes in.
+
+
+4. RULES
+
+  - Do not make things up. If you cannot tell the state of a task, ask. If you cannot tell
+    who has it, do not create the link.
+  - Use the person's words in the names, not yours.
+  - Write the names, summaries and notes in the language the person works in. The field
+    names and the values of t, e and k stay exactly as listed here.
+  - Keep out of the file: passwords, keys, tokens, emails, phone numbers, addresses, ID
+    numbers and any personal data of clients, patients, students or people the organization
+    serves. Colleagues appear by the name the person gave, and only the ones the person named.
+  - A task closed long ago does not go in.
+  - The file is plain JSON: double quotes, no comments and no trailing commas.
+
+
+5. CHECK BEFORE HANDING OVER
+
+If the person has the Panorama repository on the computer and Node.js is installed, run:
+
+  node adapt/check.mjs my-data.json
+
+It applies the same rules as the page and lists every problem. Fix them and run it again
+until none is left.
+
+Without Node, check by hand: every id is unique; every g, a, b and n (of the dates) points
+to an id that exists; every item has g; every "depends" starts from a person; only the
+values of t, e and k listed above appear; there is at least one area.
+
+The page checks everything again when it receives the file. If the person brings back a
+list of problems, fix each one and hand over the whole file again.
+
+
+6. HAND OVER AND EXPLAIN
+
+Save my-data.json where the person asks and tell them, in a few lines:
+
+  - how many areas, items and people went in, and what was left out and why;
+  - what you could not find out and left open;
+  - how to see it: open the Panorama page and drag the file onto it (or use
+    "Load my file", under the "More" button);
+  - if they want the Windows screensaver: the instructions are in the screensaver folder
+    of the repository.
+
+
+7. WHEN UPDATING
+
+The file ages fast. When the person asks for an update, read the sources again, keep the
+ids of what still exists (so the map does not move around), take out what is over, add
+what is new and change "asOf".
