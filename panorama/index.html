@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panorama dos projetos · ONG Exemplo</title>
+<meta name="claude:search" content="Mapa interativo em três dimensões dos projetos de um departamento de comunicação, no formato de um sistema solar sobre um céu escuro com galáxias ao longe: a equipe em volta de uma estrela, os projetos como planetas em órbitas inclinadas e os itens como luas coloridas pelo estado. Fios luminosos com pulsos ligam os sistemas distantes, numa cúpula sobre o conjunto. A pessoa gira a cena, aproxima, clica num ponto para trazê-lo à frente e acender as ligações dele, e filtra por estado ou por quem está com cada item. Também chamado de grafo de projetos ou mapa de constelação.">
+
+<style>
+:root{
+  --fundo:#03070a; --vidro:rgba(10,19,26,.78); --borda:rgba(222,234,244,.12);
+  --txt:#f3efe4; --txt2:#9daeb8; --acento:#5cc4cf;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--fundo);color:var(--txt);
+  font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{background:radial-gradient(circle 80vmax at 50% 50%,#080d14,#04070b 50%,#010204)}
+#ceu{position:fixed;left:0;top:0;display:block;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+#cena{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cena.pegando{cursor:grabbing} #cena.sobre{cursor:pointer}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.vidro{background:var(--vidro);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  border:1px solid var(--borda);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+
+/* topo */
+.topo{position:fixed;top:14px;left:14px;z-index:4;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;max-width:calc(100vw - 28px)}
+.titulo{padding:9px 14px}
+.titulo h1{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em}
+.titulo p{margin:0;font-size:12px;color:var(--txt2)}
+.busca{position:relative;width:170px;max-width:calc(100vw - 28px)}
+.busca input{width:100%;height:42px;padding:0 12px;background:transparent;border:0;border-radius:14px}
+.busca input::placeholder{color:var(--txt2)}
+#resultados{position:absolute;top:48px;left:0;right:0;padding:6px;display:none;max-height:50vh;overflow:auto}
+#resultados.aberto{display:block}
+#resultados button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:9px;padding:8px 9px}
+#resultados button:hover,#resultados button:focus-visible{background:rgba(255,255,255,.08)}
+#resultados small{color:var(--txt2);margin-left:auto;white-space:nowrap}
+
+/* gaveta */
+.abre-gaveta{position:fixed;top:14px;right:14px;z-index:5;height:42px;padding:0 14px;border-radius:999px}
+.gaveta{position:fixed;top:66px;right:14px;max-height:calc(100vh - 140px);width:300px;z-index:4;padding:14px;overflow:auto;
+  transition:transform .25s ease,opacity .25s ease}
+.gaveta.fechada{transform:translateX(calc(100% + 20px));opacity:0;pointer-events:none}
+.gaveta h2{margin:16px 0 7px;font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--txt2)}
+.gaveta h2:first-child{margin-top:0}
+.fichas{display:flex;flex-wrap:wrap;gap:6px}
+.ficha{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 11px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--borda);font-size:13px}
+.ficha:hover{background:rgba(255,255,255,.10)}
+.ficha[aria-pressed="true"]{background:rgba(92,196,207,.20);border-color:rgba(92,196,207,.65)}
+.ponto{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}
+.ponto.construcao{background:linear-gradient(90deg,var(--c) 50%,transparent 50%);border:1.5px solid var(--c)}
+.ponto.travado{background:linear-gradient(var(--c) 38%,#fff 38% 62%,var(--c) 62%)}
+.ponto.concluido{display:grid;place-items:center;font-size:9px;line-height:1;color:#fff} .ponto.concluido::after{content:"✓"}
+.ponto.sistema{border-radius:3px}
+.ponto.nota{transform:scale(.6)}
+.datas{list-style:none;margin:0;padding:0}
+.datas button{display:grid;grid-template-columns:86px 1fr;gap:8px;width:100%;text-align:left;background:transparent;border:0;
+  border-radius:9px;padding:6px 7px;font-size:13px}
+.datas button:hover{background:rgba(255,255,255,.07)}
+.datas b{font-weight:600;color:var(--acento);font-variant-numeric:tabular-nums}
+.formas{margin:0;padding:0;list-style:none;font-size:13px;color:var(--txt2)}
+.formas li{margin:3px 0} .formas b{color:var(--c);font-weight:650}
+.rodape-gaveta{margin:14px 0 0;font-size:12px;color:var(--txt2)}
+
+/* inspetor */
+.inspetor{position:fixed;left:14px;bottom:72px;width:320px;max-width:calc(100vw - 28px);max-height:min(62vh,560px);
+  z-index:4;padding:14px 14px 12px;overflow:auto;display:none}
+.inspetor.aberto{display:block}
+.inspetor header{display:flex;gap:8px;align-items:flex-start}
+.inspetor h2{margin:6px 0 4px;font-size:18px;line-height:1.25;font-weight:650}
+.selo{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;
+  background:rgba(255,255,255,.06);border:1px solid var(--borda);margin-right:5px}
+.selo.urgente{border-color:rgba(255,84,72,.7);color:#ffc9c4}
+.fecha{margin-left:auto;width:36px;height:36px;flex:none;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--borda)}
+.inspetor summary{cursor:pointer;margin-top:10px;padding:4px 0;color:var(--acento)}
+.inspetor p{margin:6px 0}
+.inspetor ul.detalhes{margin:6px 0 4px;padding-left:18px;color:#d5dedb}
+.inspetor ul.detalhes li{margin:3px 0}
+.inspetor h3{margin:12px 0 5px;font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--txt2)}
+.vizinhos{display:flex;flex-direction:column;gap:4px}
+.vizinho{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:rgba(255,255,255,.04);
+  border:1px solid var(--borda);border-radius:10px;padding:6px 10px;min-height:34px}
+.vizinho:hover{background:rgba(255,255,255,.10)}
+.vizinho .ponto{transform:translateY(-1px)}
+.vizinho small{color:var(--txt2);margin-left:auto;text-align:right;font-size:12px}
+
+/* faixa de baixo e dica */
+.faixa{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;padding:6px;border-radius:999px;max-width:calc(100vw - 28px)}
+.faixa .fichas{justify-content:center}
+.faixa .ficha{border-color:transparent;background:transparent}
+.faixa .ficha[aria-pressed="true"]{background:rgba(92,196,207,.20);border-color:rgba(92,196,207,.65)}
+#dica{position:fixed;z-index:6;pointer-events:none;max-width:280px;padding:7px 10px;border-radius:10px;font-size:13px;display:none}
+#dica b{display:block;font-weight:600}
+#dica span{color:var(--txt2);font-size:12px}
+
+@media (max-width:820px){
+  .titulo p{display:none}
+  .busca{width:100%}
+  .topo{right:14px}
+  .titulo{max-width:calc(100vw - 130px)}
+  .gaveta{top:66px;left:14px;width:auto}
+  .inspetor{left:14px;right:14px;width:auto;max-height:46vh;bottom:12px}
+  .faixa{border-radius:18px;width:max-content}
+  .ficha{min-height:40px}
+}
+@media (prefers-reduced-motion:reduce){ .gaveta,#ceu{transition:none} }
+</style>
+</head>
+<body>
+<canvas id="ceu" aria-hidden="true"></canvas>
+<canvas id="cena" role="img" aria-label="Mapa em três dimensões dos projetos do departamento de Comunicação da ONG Exemplo. Use a busca ou os filtros para navegar pelos pontos."></canvas>
+
+<div class="topo">
+  <div class="titulo vidro">
+    <h1>Panorama dos projetos</h1>
+    <p>estado em <span id="estadoEm"></span></p>
+  </div>
+  <div class="busca vidro">
+    <input id="busca" type="search" autocomplete="off" placeholder="Buscar ( / )" aria-label="Buscar ponto no mapa" aria-controls="resultados">
+    <div id="resultados" class="vidro"></div>
+  </div>
+</div>
+
+<button id="abreGaveta" class="abre-gaveta vidro" aria-expanded="false" aria-controls="gaveta">Mais</button>
+
+<aside id="gaveta" class="gaveta vidro fechada" aria-label="Filtros e legenda">
+  <h2>Está com</h2>
+  <div class="fichas" id="fichasPessoa"></div>
+  <h2>Próximas datas</h2>
+  <ul class="datas" id="datas"></ul>
+  <h2>Mostrar sempre</h2>
+  <div class="fichas" id="fichasCamada"></div>
+  <h2>Como ler</h2>
+  <ul class="formas">
+    <li>Planeta é projeto; as luas são os itens dele. Mais luas, planeta maior. Os projetos se repartem em três órbitas.</li>
+    <li>No centro, a equipe em volta da estrela. Os satélites são os sistemas; as pedras pequenas, datas e notas.</li>
+    <li><b style="--c:#5cc4cf">Fio azul</b>: um alimenta o outro; o pulso corre no sentido.</li>
+    <li><b style="--c:#ff5448">Tracejado vermelho</b>: um segura o outro.</li>
+    <li><b style="--c:#ecb860">Fio dourado</b>: está com a pessoa.</li>
+    <li><b style="--c:#ff5448">Anel vermelho pulsando</b>: urgente.</li>
+    <li>Clicar traz o ponto para a frente e acende os fios dele; rolar mergulha no sistema. Arrastar gira, R reenquadra, Espaço liga e desliga o giro, Esc limpa.</li>
+  </ul>
+  <p class="rodape-gaveta">Dados de exemplo: tudo aqui é inventado.</p>
+</aside>
+
+<section id="inspetor" class="inspetor vidro" aria-live="polite" aria-label="Detalhes do ponto selecionado"></section>
+
+<footer class="faixa vidro" aria-label="Filtrar por estado"><div class="fichas" id="fichasEstado"></div></footer>
+<div id="dica" class="vidro"></div>
+
+<script>
+/* ======================================================================
+   DADOS — exemplo inventado (ONG Exemplo, departamento de Comunicação).
+   Cópia embutida de dados/exemplo.json, com o mesmo conteúdo: a página
+   abre sozinha, sem ler o arquivo. Mudou um, muda o outro.
+   O mapa usa:
+     nos e ligacoes — o modelo comum às duas páginas do repositório;
+     nucleo e datas — o ponto central e as próximas datas, só do panorama;
+     estadoEm       — a data mostrada junto do título.
+   posicoesEm, hoje, onde e feitos são do campus e não aparecem aqui.
+   Nó:      id, n (nome), t (projeto | item | pessoa | sistema),
+            g (id da área a que pertence), e (rodando | construcao |
+            travado | concluido | nota), u (urgente), r (resumo), d (detalhes)
+   Ligação: a → b, k (alimenta | trava | depende), nota
+            "trava":   a segura b (b espera por a)
+            "depende": a é a pessoa, b é o que está com ela
+   As ligações de estrutura (área → item) saem sozinhas do campo g.
+   ====================================================================== */
+const EXEMPLO = {
+  "versao": "exemplo-2",
+  "estadoEm": "14/03/2030",
+  "posicoesEm": "14/03, 17h30",
+  "hoje": ["news-pontos","fil-folhetos","sis-impressao"],
+  "onde": {
+    "ana": {"sala":"site","motivo":"Último commit do dia: a página de voluntariado, às 16h40."},
+    "claude": {"sala":"site","motivo":"Montou a primeira versão das páginas de como ajudar."},
+    "bruno": {"sala":"site","motivo":"Último commit do dia: o menu novo, às 17h10."},
+    "caio": {"sala":"filial","motivo":"Sem commits. Fica na sala da última entrega: as fotos do mutirão (07/03)."},
+    "direcao": {"sala":"acervo","motivo":"Sem commits. Fica na recepção."}
+  },
+  "feitos": {
+    "seo": [["14/03","Lote de dez artigos revisado"],["13/03","Artigo sobre economia de água agendado"],["12/03","Mapa de temas com vinte buscas novas"],["11/03","Fontes dos artigos de fevereiro conferidas"]],
+    "redes": [["14/03","Calendário de abril fechado"],["12/03","Roteiro da série de bastidores aprovado"]],
+    "radar": [["14/03","Duas rodadas, quatro pautas aproveitadas"],["13/03","Fonte de avisos do tempo incluída"],["11/03","Itens repetidos mapeados"]],
+    "dados": [["11/03","Relatório semanal entregue"],["08/03","Painel de fevereiro apresentado"],["07/03","Metas do trimestre anotadas no painel"]],
+    "ads": [["14/03","Campanhas conferidas, sem alerta"],["12/03","Anúncio da campanha de inverno criado, pausado"],["08/03","Palavras sem clique retiradas"]],
+    "news": [["05/03","Edição de março enviada"],["04/03","Mensagem de boas-vindas reescrita"]],
+    "imprensa": [["13/03","Política de imprensa publicada"],["12/03","Roteiro de crise, primeira versão"],["11/03","Três pedidos de jornalistas respondidos"],["07/03","Modelo de registro de pedidos pronto"]],
+    "campanha": [["14/03","Oitavo ponto de coleta confirmado"],["12/03","Texto do cartaz aprovado"],["10/03","Lista de comércios para visitar fechada"]],
+    "site": [["14/03","Menu novo desenhado"],["13/03","Página de voluntariado reescrita"],["11/03","Teste do menu com duas pessoas"]],
+    "filial": [["13/03","Dois posts publicados"],["12/03","Página com os horários novos"],["07/03","Fotos do mutirão recebidas"]],
+    "hist": [],
+    "en": [],
+    "sistema": [["14/03","Calendário abre direto na semana atual"],["12/03","Filtro por responsável no calendário"],["11/03","Manual do sistema revisado"]],
+    "acervo": [["14/03","Pendências da semana revisadas"],["13/03","Histórico de fevereiro arquivado"],["11/03","Regras de imprensa incluídas"]]
+  },
+  "nos": [
+    {"id":"seo","n":"Artigos SEO","t":"projeto","e":"rodando","r":"Artigos para quem busca ajuda e informação no site; dois por dia útil.","d":["Cada artigo responde a uma busca só.","Toda orientação leva fonte oficial."]},
+    {"id":"redes","n":"Redes Sociais","t":"projeto","e":"rodando","r":"Posts, vídeos curtos e respostas nas redes da organização.","d":["Três posts por semana.","Toda arte passa por revisão antes de sair."]},
+    {"id":"radar","n":"Radar de pautas","t":"projeto","g":"redes","e":"rodando","r":"Leitura diária de notícias e avisos que podem virar pauta.","d":["Duas rodadas por dia.","Só entra o que tem fonte."]},
+    {"id":"dados","n":"Tráfego e Dados","t":"projeto","e":"rodando","r":"Números de visita, busca e alcance, lidos toda semana."},
+    {"id":"ads","n":"Anúncios de busca","t":"projeto","e":"rodando","r":"Anúncios nos buscadores, com verba mensal pequena e teto por dia.","d":["Campanha nova nasce pausada; uma pessoa ativa."]},
+    {"id":"news","n":"Newsletter","t":"projeto","e":"construcao","r":"Boletim mensal por e-mail: inscrição, boas-vindas e as edições de cada mês."},
+    {"id":"imprensa","n":"Imprensa","t":"projeto","e":"construcao","r":"Relação com jornalistas: sala de imprensa, lista de contatos e resposta a pedidos.","d":["Todo pedido tem resposta no mesmo dia.","Ninguém dá entrevista sem treino antes."]},
+    {"id":"campanha","n":"Campanha de inverno","t":"projeto","e":"construcao","r":"Arrecadação de agasalhos, com cafés e padarias do bairro como pontos de coleta."},
+    {"id":"site","n":"Site institucional","t":"projeto","e":"construcao","r":"Reforma do site: menu mais simples e páginas novas.","d":["Nada vai ao ar sem teste com gente de fora."]},
+    {"id":"filial","n":"Filial da Serra","t":"projeto","e":"construcao","r":"Apoio à comunicação da filial: redes, página e material de divulgação."},
+    {"id":"hist","n":"História da ONG","t":"projeto","e":"concluido","r":"Página com a linha do tempo da organização."},
+    {"id":"en","n":"Tradução EN","t":"projeto","e":"concluido","r":"Páginas principais e notícias do site em inglês."},
+    {"id":"sistema","n":"Sistema interno","t":"sistema","r":"Onde pautas, calendário e aprovações ficam registrados.","d":["Tudo o que é publicado passa por ele.","O que está no ar vale mais que qualquer anotação."]},
+    {"id":"acervo","n":"Acervo","t":"sistema","r":"Pasta de trabalho do departamento: regras, histórico e as pendências de todas as frentes."},
+    {"id":"ana","n":"Ana","t":"pessoa","r":"Redatora: textos, pautas e o dia a dia das redes."},
+    {"id":"bruno","n":"Bruno","t":"pessoa","r":"Coordenador de Comunicação: aprova, publica e cuida do código."},
+    {"id":"caio","n":"Caio","t":"pessoa","r":"Designer: artes e vídeos."},
+    {"id":"direcao","n":"Dora","t":"pessoa","r":"Presidente: assina e fala pela organização."},
+    {"id":"claude","n":"Claude","t":"pessoa","r":"Assistente de IA: pesquisa, redige, confere e programa."},
+    {"id":"seo-lote","n":"Lote da semana","t":"item","g":"seo","e":"rodando","r":"Dez artigos da semana escritos e revisados; saem dois por dia."},
+    {"id":"seo-mapa","n":"Mapa de temas","t":"item","g":"seo","e":"rodando","r":"Uma busca por página, para um artigo não disputar com outro."},
+    {"id":"seo-fontes","n":"Conferência de fontes","t":"item","g":"seo","e":"rodando","r":"Orientação de saúde ou segurança só sai com fonte oficial conferida."},
+    {"id":"seo-antigos","n":"Revisão dos artigos antigos","t":"item","g":"seo","e":"construcao","r":"Reler os artigos do ano passado e atualizar datas, links e números."},
+    {"id":"seo-agua","n":"Dia da água, 22/03","t":"item","g":"seo","e":"nota","r":"O artigo sobre economia de água precisa sair até a véspera."},
+    {"id":"seo-julho","n":"Pausa de julho","t":"item","g":"seo","e":"nota","r":"Em julho o ritmo cai para um artigo por dia."},
+    {"id":"seo-medida","n":"Medida do trimestre","t":"item","g":"seo","e":"nota","r":"No fim de março, comparar as visitas dos artigos novos com as dos antigos."},
+    {"id":"redes-calendario","n":"Calendário do mês","t":"item","g":"redes","e":"rodando","r":"Posts do mês planejados, com data, formato e responsável."},
+    {"id":"redes-respostas","n":"Respostas a comentários","t":"item","g":"redes","e":"rodando","r":"Comentários e mensagens respondidos em até um dia útil."},
+    {"id":"redes-bastidores","n":"Série de bastidores","t":"item","g":"redes","e":"construcao","r":"Cinco posts sobre um dia de trabalho da equipe; faltam as fotos de duas áreas."},
+    {"id":"redes-video","n":"Vídeo curto do voluntariado","t":"item","g":"redes","e":"construcao","r":"Roteiro aprovado; a gravação está marcada para a semana que vem."},
+    {"id":"redes-bio","n":"Bio e destaques","t":"item","g":"redes","e":"construcao","r":"Reescrever a bio e reorganizar os destaques por assunto."},
+    {"id":"redes-tom","n":"Guia de tom de voz","t":"item","g":"redes","e":"construcao","r":"Uma página com exemplos de como a organização fala e do que evita."},
+    {"id":"redes-enquete","n":"Enquete com seguidores","t":"item","g":"redes","e":"construcao","r":"Perguntar que assuntos o público quer ver no próximo trimestre."},
+    {"id":"radar-rodadas","n":"Rodadas diárias","t":"item","g":"radar","e":"rodando","r":"Leitura das fontes de manhã e à tarde, com o que vale virar pauta."},
+    {"id":"radar-fontes","n":"Lista de fontes","t":"item","g":"radar","e":"construcao","r":"Tirar as fontes que não rendem e incluir os avisos do tempo."},
+    {"id":"radar-clima","n":"Avisos de clima agrupados","t":"item","g":"radar","e":"construcao","r":"Um item por evento de chuva ou calor, em vez de um por aviso."},
+    {"id":"radar-repetidos","n":"Filtro de repetidos","t":"item","g":"radar","e":"construcao","r":"A mesma notícia chega por três fontes; mostrar uma vez só."},
+    {"id":"dados-semanal","n":"Relatório semanal","t":"item","g":"dados","e":"rodando","r":"Visitas, buscas e páginas mais lidas, toda segunda-feira."},
+    {"id":"dados-painel","n":"Painel do mês","t":"item","g":"dados","e":"rodando","r":"Resumo do alcance das redes e do site para a reunião mensal."},
+    {"id":"ads-campanhas","n":"Campanhas no ar","t":"item","g":"ads","e":"rodando","r":"Duas campanhas ativas, conferidas todo dia útil."},
+    {"id":"ads-horarios","n":"Horário dos anúncios","t":"item","g":"ads","e":"construcao","r":"Mostrar os anúncios só de dia, quando há quem atenda o telefone."},
+    {"id":"news-edicao","n":"Edição do mês","t":"item","g":"news","e":"rodando","r":"A edição de março foi enviada; a de abril começa na última semana."},
+    {"id":"news-boasvindas","n":"Mensagem de boas-vindas","t":"item","g":"news","e":"rodando","r":"Quem se inscreve recebe a apresentação da organização no mesmo dia."},
+    {"id":"news-pontos","n":"Pontos de inscrição","t":"item","g":"news","e":"construcao","u":true,"r":"Pôr o formulário no rodapé do site, nos artigos e na bio das redes."},
+    {"id":"news-sequencia","n":"Sequência de três e-mails","t":"item","g":"news","e":"construcao","r":"Depois das boas-vindas: como ajudar, histórias e agenda."},
+    {"id":"news-modelo","n":"Modelo novo","t":"item","g":"news","e":"construcao","r":"Um modelo mais leve, que abre bem no celular."},
+    {"id":"news-lista","n":"Limpeza da lista","t":"item","g":"news","e":"travado","r":"Tirar os endereços que não abrem há um ano; espera a regra de privacidade."},
+    {"id":"news-meta","n":"Meta do semestre","t":"item","g":"news","e":"nota","r":"Dobrar o número de inscritos até junho."},
+    {"id":"news-dia","n":"Dia de envio","t":"item","g":"news","e":"nota","r":"Sai na primeira terça do mês, de manhã."},
+    {"id":"imp-sala","n":"Sala de imprensa no site","t":"item","g":"imprensa","e":"construcao","r":"Página com contatos, fotos em alta e textos de apoio."},
+    {"id":"imp-lista","n":"Lista de jornalistas","t":"item","g":"imprensa","e":"construcao","r":"Reunir, por assunto, os contatos de quem já cobriu a organização."},
+    {"id":"imp-equipamento","n":"Equipamento de gravação","t":"item","g":"imprensa","e":"travado","r":"Microfone e tripé comprados; a loja entrega em 17/03."},
+    {"id":"imp-treino","n":"Treino de entrevista","t":"item","g":"imprensa","e":"travado","r":"Simular entrevistas e rever a gravação; espera o equipamento."},
+    {"id":"imp-crise","n":"Roteiro de crise","t":"item","g":"imprensa","e":"construcao","r":"Quem avisa quem, e o que se diz na primeira hora."},
+    {"id":"imp-kit","n":"Kit de imprensa","t":"item","g":"imprensa","e":"construcao","r":"Uma página com números, história e fotos da organização."},
+    {"id":"imp-pedidos","n":"Fila de pedidos","t":"item","g":"imprensa","e":"construcao","r":"Registrar cada pedido de jornalista, com prazo e quem respondeu."},
+    {"id":"imp-clipping","n":"Clipping","t":"item","g":"imprensa","e":"construcao","r":"Guardar, mês a mês, o que sai na imprensa sobre a organização."},
+    {"id":"imp-politica","n":"Política de imprensa","t":"item","g":"imprensa","e":"concluido","r":"Regras de atendimento aprovadas e publicadas."},
+    {"id":"imp-cafe","n":"Café com jornalistas","t":"item","g":"imprensa","e":"nota","r":"Marcado para 20/03, com quem cobre o bairro."},
+    {"id":"camp-pontos","n":"Pontos de coleta","t":"item","g":"campanha","e":"rodando","r":"Oito cafés e padarias já recebem doações."},
+    {"id":"camp-cartaz","n":"Cartaz e adesivo","t":"item","g":"campanha","e":"construcao","r":"A arte do cartaz para a porta e do adesivo para o caixa."},
+    {"id":"camp-pagina","n":"Página da campanha","t":"item","g":"campanha","e":"construcao","r":"Explica o que doar, onde entregar e até quando."},
+    {"id":"camp-parceiros","n":"Novos parceiros","t":"item","g":"campanha","e":"construcao","r":"Visitar os comércios da lista e combinar a coleta."},
+    {"id":"camp-balanco","n":"Balanço semanal","t":"item","g":"campanha","e":"construcao","r":"Somar as doações de cada ponto e divulgar o total."},
+    {"id":"camp-prazo","n":"Prazo","t":"item","g":"campanha","e":"nota","r":"A coleta vai até o fim de junho."},
+    {"id":"site-menu","n":"Menu novo","t":"item","g":"site","e":"construcao","r":"Reduzir o menu a cinco entradas e testar com três pessoas de fora antes de trocar."},
+    {"id":"site-paginas","n":"Páginas de como ajudar","t":"item","g":"site","e":"construcao","r":"Reescrever doação, voluntariado e parcerias, cada uma com um pedido só e um botão."},
+    {"id":"fil-posts","n":"Posts da filial","t":"item","g":"filial","e":"rodando","r":"Dois posts por semana, com fotos enviadas pela equipe local."},
+    {"id":"fil-pagina","n":"Página da filial","t":"item","g":"filial","e":"rodando","r":"Endereço, horários e serviços atualizados."},
+    {"id":"fil-folhetos","n":"Folhetos na gráfica","t":"item","g":"filial","e":"travado","u":true,"r":"A gráfica atrasou a impressão; os folhetos chegam na semana que vem."},
+    {"id":"fil-distribuicao","n":"Distribuição no bairro","t":"item","g":"filial","e":"travado","r":"Só começa quando os folhetos chegarem."},
+    {"id":"fil-banca","n":"Banca na feira","t":"item","g":"filial","e":"travado","r":"A banca de sábado precisa dos folhetos para entregar."},
+    {"id":"fil-guia","n":"Guia para a equipe local","t":"item","g":"filial","e":"construcao","r":"Como pedir post, enviar foto e avisar de evento."},
+    {"id":"hist-pagina","n":"Página no ar","t":"item","g":"hist","e":"concluido","r":"Linha do tempo publicada."},
+    {"id":"en-paginas","n":"Tradução no ar","t":"item","g":"en","e":"concluido","r":"Páginas principais e notícias traduzidas e revisadas."},
+    {"id":"sis-impressao","n":"Calendário para imprimir","t":"item","g":"sistema","e":"travado","u":true,"r":"A versão de impressão corta a última semana do mês; espera a correção."},
+    {"id":"sis-cores","n":"Cores por área","t":"item","g":"sistema","e":"construcao","r":"Cada área com uma cor no calendário, para ler de relance."},
+    {"id":"sis-arquivo","n":"Arquivo de pautas","t":"item","g":"sistema","e":"construcao","r":"Tirar da tela principal as pautas com mais de um ano."}
+  ],
+  "ligacoes": [
+    {"a":"radar","b":"redes","k":"alimenta","nota":"pautas do dia"},
+    {"a":"redes","b":"site","k":"alimenta","nota":"chamadas para as notícias"},
+    {"a":"seo","b":"ads","k":"alimenta","nota":"páginas de destino dos anúncios"},
+    {"a":"seo","b":"news","k":"alimenta","nota":"artigos da edição"},
+    {"a":"campanha","b":"news","k":"alimenta","nota":"chamada da campanha"},
+    {"a":"campanha","b":"imprensa","k":"alimenta","nota":"texto para os jornais do bairro"},
+    {"a":"imprensa","b":"seo","k":"alimenta","nota":"o que os jornalistas perguntam"},
+    {"a":"redes","b":"en","k":"alimenta","nota":"posts com versão em inglês"},
+    {"a":"hist","b":"en","k":"alimenta","nota":"linha do tempo traduzida"},
+    {"a":"site","b":"dados","k":"alimenta","nota":"visitas e buscas"},
+    {"a":"dados","b":"seo","k":"alimenta","nota":"o que as pessoas procuram"},
+    {"a":"redes","b":"filial","k":"alimenta","nota":"modelos de post"},
+    {"a":"acervo","b":"sistema","k":"alimenta","nota":"regras e pautas"},
+    {"a":"acervo","b":"site","k":"alimenta","nota":"textos de base"},
+    {"a":"seo","b":"sistema","k":"alimenta","nota":"artigos para aprovar"},
+    {"a":"radar","b":"sistema","k":"alimenta","nota":"itens do dia"},
+    {"a":"sistema","b":"site","k":"alimenta","nota":"publicação"},
+    {"a":"sistema","b":"redes","k":"alimenta","nota":"calendário"},
+    {"a":"sistema","b":"news","k":"alimenta","nota":"edição aprovada"},
+    {"a":"sistema","b":"ads","k":"alimenta","nota":"campanhas pausadas"},
+    {"a":"fil-folhetos","b":"fil-distribuicao","k":"trava"},
+    {"a":"fil-folhetos","b":"fil-banca","k":"trava"},
+    {"a":"imp-equipamento","b":"imp-treino","k":"trava"},
+    {"a":"imp-lista","b":"imp-pedidos","k":"trava"},
+    {"a":"imp-lista","b":"imp-clipping","k":"trava"},
+    {"a":"imp-sala","b":"imp-kit","k":"trava"},
+    {"a":"camp-cartaz","b":"camp-parceiros","k":"trava"},
+    {"a":"claude","b":"ads-horarios","k":"depende","nota":"levantar os horários de clique"},
+    {"a":"bruno","b":"imp-equipamento","k":"depende","nota":"receber a entrega"},
+    {"a":"bruno","b":"imp-sala","k":"depende","nota":"publicar"},
+    {"a":"bruno","b":"fil-folhetos","k":"depende","nota":"ligar para a gráfica"},
+    {"a":"bruno","b":"sis-impressao","k":"depende","nota":"corrigir"},
+    {"a":"bruno","b":"sis-cores","k":"depende"},
+    {"a":"bruno","b":"sis-arquivo","k":"depende"},
+    {"a":"bruno","b":"site-menu","k":"depende","nota":"publicar"},
+    {"a":"bruno","b":"camp-pagina","k":"depende","nota":"publicar"},
+    {"a":"bruno","b":"camp-parceiros","k":"depende","nota":"visitas"},
+    {"a":"caio","b":"redes-bastidores","k":"depende","nota":"fotos"},
+    {"a":"direcao","b":"imp-treino","k":"depende","nota":"participar"},
+    {"a":"ana","b":"redes-bastidores","k":"depende","nota":"legendas"},
+    {"a":"ana","b":"redes-video","k":"depende","nota":"roteiro"},
+    {"a":"ana","b":"redes-bio","k":"depende"},
+    {"a":"ana","b":"redes-tom","k":"depende","nota":"redigir"},
+    {"a":"ana","b":"news-pontos","k":"depende","nota":"textos do formulário"},
+    {"a":"ana","b":"ads-horarios","k":"depende","nota":"combinar com o atendimento"},
+    {"a":"ana","b":"fil-guia","k":"depende","nota":"redigir"},
+    {"a":"ana","b":"imp-lista","k":"depende"},
+    {"a":"ana","b":"imp-crise","k":"depende","nota":"redigir"},
+    {"a":"ana","b":"imp-kit","k":"depende","nota":"textos"},
+    {"a":"ana","b":"imp-pedidos","k":"depende"},
+    {"a":"ana","b":"imp-clipping","k":"depende"},
+    {"a":"ana","b":"site-menu","k":"depende","nota":"teste com gente de fora"},
+    {"a":"ana","b":"site-paginas","k":"depende","nota":"reescrever"},
+    {"a":"ana","b":"camp-cartaz","k":"depende","nota":"texto"},
+    {"a":"claude","b":"site-paginas","k":"depende","nota":"primeira versão"},
+    {"a":"claude","b":"camp-pagina","k":"depende","nota":"montar"},
+    {"a":"claude","b":"camp-balanco","k":"depende","nota":"somar os pontos"},
+    {"a":"claude","b":"camp-cartaz","k":"depende","nota":"variações do texto"},
+    {"a":"claude","b":"radar-clima","k":"depende","nota":"programar"},
+    {"a":"claude","b":"radar-repetidos","k":"depende","nota":"programar"}
+  ],
+  "nucleo": {"n":"Comunicação","r":"Departamento de Comunicação da ONG Exemplo.","d":["Quatro pessoas e o Claude.","Dados de exemplo: nada aqui é real."]},
+  "datas": [
+    {"q":"18/03","t":"Relatório semanal","n":"dados-semanal"},
+    {"q":"19/03","t":"Gravação do vídeo","n":"redes-video"},
+    {"q":"20/03","t":"Café com jornalistas","n":"imp-cafe"},
+    {"q":"21/03","t":"Artigo do Dia da Água no ar","n":"seo-agua"},
+    {"q":"25/03","t":"Começa a edição de abril","n":"news-edicao"},
+    {"q":"29/03","t":"Medida do trimestre","n":"seo-medida"},
+    {"q":"02/04","t":"Envio da newsletter","n":"news-dia"},
+    {"q":"junho","t":"Meta de inscritos","n":"news-meta"},
+    {"q":"30/06","t":"Fim da coleta","n":"camp-prazo"},
+    {"q":"julho","t":"Ritmo menor nos artigos","n":"seo-julho"}
+  ]
+};
+const ESTADO_EM = EXEMPLO.estadoEm, LIGACOES = EXEMPLO.ligacoes, DATAS = EXEMPLO.datas;
+const NOS = [{id:'nucleo', t:'nucleo', ...EXEMPLO.nucleo}, ...EXEMPLO.nos]; // o núcleo é o primeiro ponto: a estrela no centro
+
+/* ======================================================================
+   MOTOR — desenho em canvas, sem biblioteca externa.
+   ====================================================================== */
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const limita = (v, a, b) => Math.max(a, Math.min(b, v));
+const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function el(tag, attrs, ...filhos){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'text') e.textContent = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else if (k === 'style') e.style.cssText = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const f of filhos) if (f != null) e.append(f);
+  return e;
+}
+
+const COR = {
+  rodando:[247,238,214], construcao:[92,196,207], travado:[255,84,72], concluido:[104,134,137],
+  nota:[132,158,160], pessoa:[236,184,96], sistema:[176,200,204], nucleo:[236,184,96],
+  fluxo:[92,196,207]
+};
+const NOME_ESTADO = {rodando:'Rodando', construcao:'Em construção', travado:'Esperando alguém', concluido:'Concluído', nota:'Data ou nota'};
+const NOME_TIPO = {nucleo:'Núcleo', projeto:'Projeto', item:'Item', pessoa:'Pessoa', sistema:'Sistema'};
+const RAIO = {nucleo:22, projeto:11.5, sistema:10, pessoa:10, item:5.6};
+const corDe = n => n.t === 'pessoa' ? COR.pessoa : n.t === 'sistema' ? COR.sistema : n.t === 'nucleo' ? COR.nucleo : (COR[n.e] || COR.nota);
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+/* ---------- grafo ---------- */
+const porId = new Map(NOS.map(n => [n.id, n]));
+const L = [];
+for (const n of NOS){
+  n.lig = [];
+  n.raio = n.e === 'nota' ? 4 : RAIO[n.t];
+  n.cor = corDe(n);
+  n.al = 0; n.alAlvo = 1;
+  if (n.g) L.push({a:n.g, b:n.id, k:'parte'});
+  else if (n.t !== 'nucleo') L.push({a:'nucleo', b:n.id, k:'parte'});
+}
+for (const l of LIGACOES){
+  if (!porId.has(l.a) || !porId.has(l.b)){ console.warn('Ligação com id desconhecido:', l); continue; }
+  L.push({...l});
+}
+for (const l of L){
+  l.A = porId.get(l.a); l.B = porId.get(l.b);
+  l.A.lig.push(l); l.B.lig.push(l);
+  l.fase = Math.random();
+}
+for (const n of NOS) n.grau = n.lig.length;
+/* ---------- disposição: equipe no centro, projetos em volta, itens em órbita do projeto ---------- */
+let semente = 20261221;
+const sorteio = () => { semente |= 0; semente = semente + 0x6D2B79F5 | 0;
+  let t = Math.imul(semente ^ semente >>> 15, 1 | semente); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+const R_PROJETOS = 330, R_EQUIPE = 120;
+const ORDEM = ['travado', 'construcao', 'rodando', 'concluido', 'nota'];
+const PLANETAS = NOS.filter(n => n.t === 'projeto' || NOS.some(m => m.g === n.id));
+const CENTRO = {x:0, y:0, z:0}, EX = [1, 0, 0], EZ = [0, 0, 1];
+const CUP_A = .22, CUP_B = .25, GOLD_H0 = 45, GOLD_HD = .24;
+const emRoda = (lista, raio, c, e1 = EX, e2 = EZ) => lista.forEach((n, i) => { // pontos em roda em volta de c, no plano (e1, e2)
+  const a = i*2*Math.PI/lista.length - Math.PI/2, p = raio*Math.cos(a), q = raio*Math.sin(a);
+  n.x = c.x + p*e1[0] + q*e2[0]; n.y = c.y + p*e1[1] + q*e2[1]; n.z = c.z + p*e1[2] + q*e2[2];
+});
+emRoda(NOS.filter(n => n.t === 'nucleo'), 0, CENTRO);
+emRoda(NOS.filter(n => n.t !== 'nucleo' && !n.g && !PLANETAS.includes(n)), R_EQUIPE, CENTRO);
+/* Três órbitas em volta da estrela, quase no mesmo plano mas não iguais: cada uma é uma elipse (com a estrela num dos
+   focos, então a volta fica deslocada para um lado) e tem uma inclinação bem leve. Os projetos se alternam entre as três,
+   de modo que vizinhos nunca caem na mesma. e1 é a direção em que o plano da órbita corta o plano de base, e2 a direção
+   inclinada. As luas giram no plano da órbita do seu planeta. */
+const ORBITAS = [{a:252, e:.09, w:.5, inc:.045, no:.3}, {a:306, e:.07, w:1.1, inc:-.03, no:2.2}, {a:362, e:.08, w:.2, inc:.055, no:4}];
+for (const o of ORBITAS){ const c = Math.cos(o.no), s = Math.sin(o.no); o.e1 = [c, 0, s]; o.e2 = [-s*Math.cos(o.inc), -Math.sin(o.inc), c*Math.cos(o.inc)]; }
+const raioEm = (o, az) => o.a*(1 - o.e*o.e)/(1 + o.e*Math.cos(az - o.w)); // distância da órbita à estrela na direção az
+PLANETAS.forEach((p, i) => {
+  const o = p.orb = ORBITAS[i === PLANETAS.length - 1 ? 1 : i % 3], az = i*2*Math.PI/PLANETAS.length - Math.PI/2;
+  const r = raioEm(o, az), a = r*Math.cos(az - o.no), b = r*Math.sin(az - o.no);
+  p.x = a*o.e1[0] + b*o.e2[0]; p.y = b*o.e2[1]; p.z = a*o.e1[2] + b*o.e2[2];
+  p.luas = NOS.filter(n => n.g === p.id && !PLANETAS.includes(n)).sort((a, b) => ORDEM.indexOf(a.e) - ORDEM.indexOf(b.e));
+  p.raio = 10 + Math.sqrt(p.luas.length)*3.3;
+  p.orbita = p.luas.length ? p.raio + 18 + p.luas.length*1.4 : 0;
+  emRoda(p.luas, p.orbita, p, o.e1, o.e2);
+});
+for (const n of NOS) n.sis = n.g && !PLANETAS.includes(n) ? porId.get(n.g) : n; // o sistema do ponto: o planeta que ele orbita, ou ele mesmo
+
+/* ---------- fios: o caminho de cada ligação no espaço ----------
+   Dentro de um sistema, linha reta. Entre sistemas, uma curva que sobe do plano:
+   os fluxos sobem quase a prumo e fecham uma cúpula sobre o centro (quanto mais longe
+   os dois pontos, mais alto o arco: os que atravessam o mapa sobem mais que o raio do anel),
+   e os fios de cada pessoa sobem em chafariz e se abrem na chegada, como um dendrito. */
+for (const l of L){
+  if (l.k === 'parte') continue;
+  const A = l.A, B = l.B, d = Math.hypot(B.x - A.x, B.y - A.y, B.z - A.z);
+  let p1, p2;
+  l.longa = A.sis !== B.sis;
+  if (!l.longa){ p1 = [A.x + (B.x - A.x)/3, A.y, A.z + (B.z - A.z)/3]; p2 = [B.x + (A.x - B.x)/3, B.y, B.z + (A.z - B.z)/3]; }
+  else if (l.k === 'depende'){
+    const S = B.sis, h = GOLD_H0 + d*GOLD_HD;
+    p1 = [A.x + (S.x - A.x)*.25, A.y - h, A.z + (S.z - A.z)*.25];
+    p2 = [S.x + (A.x - S.x)*.3, S.y - h*.85, S.z + (A.z - S.z)*.3];
+  } else {
+    const v = Math.min(1, d/(2*R_PROJETOS)), h = d*(CUP_A + CUP_B*v), g = .05 + .1*v; // h: quanto sobe; g: quanto se inclina para o centro
+    p1 = [A.x*(1 - g), A.y - h, A.z*(1 - g)];
+    p2 = [B.x*(1 - g), B.y - h, B.z*(1 - g)];
+  }
+  l.c = [A.x, A.y, A.z, ...p1, ...p2, B.x, B.y, B.z];
+  l.seg = l.longa ? 20 : 2;
+  l.xy = new Float32Array(2*(l.seg + 1));
+  l.vel = limita(95/d, .1, .5);
+  l.al = 0;
+}
+const RAIO_MUNDO = Math.max(...NOS.map(n => Math.hypot(n.x, n.y, n.z)));
+
+/* ---------- cena e câmera ---------- */
+const canvas = $('#cena'), ctx = canvas.getContext('2d');
+const reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, dpr = 1, foco = 800, cx = -1, cxAlvo = 0, cy = 0, cyAlvo = 0;
+const cam = {yaw:0, pitch:.62, dist:2400, tx:0, ty:0, tz:0};
+const alvo = {yaw:0, pitch:.62, dist:1000, tx:0, ty:0, tz:0};
+let distBase = 1000;
+let pitchBase = .62;
+const camada = {alimenta:true, trava:true, depende:true, pulsos:!reduzMov, rotulos:false, giro:!reduzMov};
+let sel = null, sobre = null, fEstado = null, fPessoa = null, modoFoco = null;
+let ultimaInteracao = -1e9, tempo = 0, ultimo = 0, inicio = 0;
+
+function pinta(lado, desenha){ // um canvas pequeno, desenhado uma vez só e depois carimbado na cena a cada quadro
+  const c = document.createElement('canvas'); c.width = c.height = Math.ceil(lado);
+  const g = c.getContext('2d'); g.translate(lado/2, lado/2); desenha(g);
+  return c;
+}
+const ATLAS = document.createElement('canvas'), actx = ATLAS.getContext('2d'), vaga = {x:2, y:2, alt:0};
+ATLAS.width = ATLAS.height = 1024;
+function noAtlas(lado, desenha){ // desenha num pedaço do atlas: os corpos saem todos de uma imagem só, o que deixa o carimbo bem mais barato
+  lado = Math.ceil(lado);
+  if (vaga.x + lado + 2 > ATLAS.width){ vaga.x = 2; vaga.y += vaga.alt + 2; vaga.alt = 0; }
+  const x = vaga.x, y = vaga.y; vaga.x += lado + 2; vaga.alt = Math.max(vaga.alt, lado);
+  if (y + lado > ATLAS.height) console.warn('Atlas dos corpos cheio');
+  actx.save(); actx.beginPath(); actx.rect(x, y, lado, lado); actx.clip(); actx.translate(x + lado/2, y + lado/2); desenha(actx); actx.restore();
+  return {x, y, lado};
+}
+const tom = (c, k) => `rgb(${Math.min(255, c[0]*k) | 0},${Math.min(255, c[1]*k) | 0},${Math.min(255, c[2]*k) | 0})`;
+const disco = (g, R, x = 0, y = 0) => { g.beginPath(); g.arc(x, y, R, 0, 6.2832); };
+
+/* ---------- corpos ----------
+   Estrela no centro; planetas com faixas e atmosfera; luas com crateras; datas e notas como asteroides; sistemas como
+   satélites, com painéis solares; pessoas como figuras com brilho de estrela. Os estados continuam os da legenda:
+   aceso inteiro (rodando), metade acesa (em construção), barra (esperando alguém) e visto (concluído).
+   Todos ficam num canvas só (o atlas), e cada desenho já leva o brilho em volta. Os planetas sem sinal por cima são desenhados com a luz vindo da esquerda
+   e girados, na cena, para a estrela. */
+function globo(g, R, c, lx, ly){ // preenche o caminho atual como esfera iluminada de (lx, ly)
+  const gr = g.createRadialGradient(R*lx*.6, R*ly*.6, R*.08, R*lx*.15, R*ly*.15, R*1.3);
+  gr.addColorStop(0, tom(c, 1.15)); gr.addColorStop(.45, tom(c, 1)); gr.addColorStop(1, tom(c, .4));
+  g.fillStyle = gr; g.fill();
+}
+function crateras(g, R, q){
+  for (let i = 0; i < q; i++){
+    const a = sorteio()*6.2832, d = sorteio()*.6*R, r = (.11 + sorteio()*.13)*R, x = d*Math.cos(a), y = d*Math.sin(a);
+    disco(g, r, x, y); g.fillStyle = 'rgba(0,0,0,.17)'; g.fill();
+    g.beginPath(); g.arc(x, y, r, -.9, .9); g.lineWidth = R*.04; g.strokeStyle = 'rgba(255,255,255,.2)'; g.stroke();
+  }
+}
+function corpoDe(n){
+  const R = n.t === 'item' || n.t === 'pessoa' ? 20 : 40, c = n.cor, sinal = n.e === 'travado' || n.e === 'concluido';
+  const brilho = R*(n.t === 'item' ? 1.7 : 2.1), gira = n.t === 'projeto' && !sinal; // só os planetas giram para a estrela: nas luas, pequenas, não se nota
+  let margem = brilho/R + .05, desenha;
+  if (n.t === 'nucleo'){ desenha = g => { // estrela: coroa, disco quente no miolo, granulação
+    const co = g.createRadialGradient(0, 0, R*.85, 0, 0, R*1.75);
+    co.addColorStop(0, rgba(c, .5)); co.addColorStop(.35, rgba(c, .16)); co.addColorStop(1, rgba(c, 0));
+    disco(g, R*1.75); g.fillStyle = co; g.fill();
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, R);
+    gr.addColorStop(0, '#fff8de'); gr.addColorStop(.55, tom(c, 1.08)); gr.addColorStop(1, tom([c[0], c[1]*.8, c[2]*.55], 1));
+    disco(g, R); g.fillStyle = gr; g.fill();
+    for (let i = 0; i < 26; i++){ const a = sorteio()*6.2832, d = Math.sqrt(sorteio())*R*.85; disco(g, (.04 + .07*sorteio())*R, d*Math.cos(a), d*Math.sin(a)); g.fillStyle = 'rgba(255,250,225,.15)'; g.fill(); }
+  }; }
+  else if (n.t === 'pessoa'){ margem = 2.5; desenha = g => { // figura com brilho de estrela em cruz
+    const fl = g.createRadialGradient(0, 0, 0, 0, 0, R*2.4); fl.addColorStop(0, rgba(c, .5)); fl.addColorStop(1, rgba(c, 0));
+    g.fillStyle = fl;
+    for (let k = 0; k < 2; k++){ g.rotate(k*Math.PI/2); g.beginPath(); g.moveTo(-R*2.4, 0); g.lineTo(0, -R*.12); g.lineTo(R*2.4, 0); g.lineTo(0, R*.12); g.closePath(); g.fill(); }
+    g.rotate(-Math.PI/2);
+    g.fillStyle = rgba(c, 1);
+    disco(g, R*.5, 0, -R*.55); g.fill();
+    g.beginPath(); g.arc(0, R*.95, R*.9, Math.PI, 0); g.closePath(); g.fill();
+  }; }
+  else if (n.t === 'sistema'){ desenha = g => { // satélite: corpo, dois painéis solares e antena
+    const pa = [96, 150, 196];
+    g.fillStyle = tom(c, .62); g.fillRect(-R*1.95, -R*.06, R*3.9, R*.12);
+    for (const s of [-1, 1]){
+      const x = s > 0 ? R*1.02 : -R*1.95, w = R*.93, l = g.createLinearGradient(x, -R*.5, x + w, R*.5);
+      l.addColorStop(0, tom(pa, 1.1)); l.addColorStop(1, tom(pa, .55));
+      g.fillStyle = l; g.fillRect(x, -R*.52, w, R*1.04);
+      g.strokeStyle = 'rgba(8,20,30,.55)'; g.lineWidth = R*.045; g.beginPath();
+      for (let k = 1; k < 3; k++){ g.moveTo(x + w*k/3, -R*.52); g.lineTo(x + w*k/3, R*.52); }
+      g.moveTo(x, 0); g.lineTo(x + w, 0); g.stroke();
+    }
+    const b = g.createLinearGradient(-R*.7, -R*.7, R*.7, R*.7); b.addColorStop(0, tom(c, 1.12)); b.addColorStop(1, tom(c, .6));
+    g.beginPath(); g.roundRect(-R*.74, -R*.74, R*1.48, R*1.48, R*.3); g.fillStyle = b; g.fill();
+    disco(g, R*.3); g.fillStyle = 'rgba(8,20,30,.35)'; g.fill();
+    g.beginPath(); g.moveTo(0, -R*.74); g.lineTo(R*.3, -R*1.2); g.lineWidth = R*.07; g.strokeStyle = tom(c, .9); g.stroke();
+    disco(g, R*.11, R*.3, -R*1.2); g.fillStyle = tom(c, 1.1); g.fill();
+  }; }
+  else if (n.e === 'nota'){ desenha = g => { // asteroide: pedra irregular
+    g.beginPath();
+    for (let i = 0; i < 9; i++){ const a = i*6.2832/9, r = R*(.7 + sorteio()*.36); g[i ? 'lineTo' : 'moveTo'](r*Math.cos(a), r*Math.sin(a)); }
+    g.closePath(); globo(g, R, c, -.6, -.6);
+  }; }
+  else { desenha = g => { // planeta (projeto) ou lua (item)
+    const meia = n.e === 'construcao', lx = gira ? -1 : -.6, ly = gira ? 0 : -.6;
+    if (meia){ disco(g, R); g.fillStyle = '#0a1a22'; g.fill(); g.lineWidth = R*.1; g.strokeStyle = rgba(c, .85); g.stroke(); } // o lado da noite
+    g.save(); g.beginPath(); g.arc(0, 0, R, meia ? Math.PI/2 : 0, meia ? Math.PI*1.5 : 6.2832); g.closePath(); g.clip();
+    disco(g, R*1.2); globo(g, R, c, lx, ly);
+    if (n.t === 'projeto') for (let i = 0, q = 3 + (sorteio()*3 | 0); i < q; i++){ // faixas, como num gigante gasoso
+      g.fillStyle = sorteio() < .7 ? 'rgba(0,0,0,.11)' : 'rgba(255,255,255,.10)';
+      g.fillRect(-R, (sorteio()*1.6 - .8)*R, 2*R, (.07 + sorteio()*.16)*R);
+    } else if (!meia && n.e !== 'travado') crateras(g, R, 3);
+    g.restore();
+    if (n.t === 'projeto' && !meia){ disco(g, R*1.05); g.lineWidth = R*.06; g.strokeStyle = rgba(c, .3); g.stroke(); } // atmosfera
+    if (n.e === 'travado'){ g.fillStyle = '#fff'; g.fillRect(-R*.6, -R*.18, R*1.2, R*.36); }
+    if (n.e === 'concluido'){ g.beginPath(); g.moveTo(-R*.45, 0); g.lineTo(-R*.1, R*.35); g.lineTo(R*.45, -R*.35); g.lineWidth = R*.2; g.strokeStyle = '#fff'; g.stroke(); }
+  }; }
+  return {...noAtlas(R*2*margem, g => { // primeiro o brilho em volta, depois o corpo
+    const h = g.createRadialGradient(0, 0, 0, 0, 0, brilho), a = n.e === 'nota' ? .2 : .45;
+    h.addColorStop(0, rgba(c, a)); h.addColorStop(.16, rgba(c, a*.47)); h.addColorStop(.45, rgba(c, a*.12)); h.addColorStop(1, rgba(c, 0));
+    disco(g, brilho); g.fillStyle = h; g.fill();
+    desenha(g);
+  }), r:R, gira};
+}
+const CORPOS = new Map(), SOL = NOS.find(n => n.t === 'nucleo');
+NOS.forEach((n, i) => {
+  const chave = n.t === 'projeto' || n.t === 'nucleo' ? n.id : n.t === 'item' ? n.e + i % 3 : n.t;
+  if (!CORPOS.has(chave)) CORPOS.set(chave, corpoDe(n));
+  n.corpo = CORPOS.get(chave);
+});
+const RAIOS = noAtlas(232, g => { // os raios da estrela: carimbados girando devagar atrás dela
+  const gr = g.createRadialGradient(0, 0, 40, 0, 0, 114); gr.addColorStop(0, rgba(COR.nucleo, .26)); gr.addColorStop(1, rgba(COR.nucleo, 0));
+  g.fillStyle = gr;
+  for (let i = 0; i < 12; i++){
+    const a = i*6.2832/12 + sorteio()*.3, l = 74 + sorteio()*40, w = .05 + sorteio()*.04;
+    g.beginPath(); g.moveTo(38*Math.cos(a - w), 38*Math.sin(a - w)); g.lineTo(l*Math.cos(a), l*Math.sin(a)); g.lineTo(38*Math.cos(a + w), 38*Math.sin(a + w)); g.closePath(); g.fill();
+  }
+});
+
+/* ---------- céu de fundo ----------
+   Um céu maior que a tela, medido em ângulo, pintado uma vez só num canvas próprio (#ceu) que fica atrás da cena e apenas
+   desliza, bem pouco, quando a câmera gira (CEU_F): é isso que dá a impressão de distância, e não custa nada por quadro.
+   Tem estrelas de três cores, parte delas numa faixa ondulada (como a Via Láctea), e os astros decorativos: galáxias,
+   aglomerados, nebulosas pequenas, estrelas com brilho em cruz e um cometa. Tudo fraco, para não disputar com o mapa. */
+const CEU_L = 2.1, CEU_A = 1.3, CEU_F = .04, CEU_S = .35, CEU_SY = .1, CORES_CEU = ['#dfe6ee', '#f1dcba', '#b9cdf5']; // largura e altura do céu, quanto ele acompanha o giro e até onde desliza
+const noCeu = faixa => { // um ponto qualquer do céu, ou um perto da faixa
+  const x = (sorteio() - .5)*CEU_L;
+  return [x, faixa ? .3*Math.sin(x*6.2832/CEU_L + 1) + (sorteio() + sorteio() + sorteio() - 1.5)*.13 : (sorteio() - .5)*CEU_A];
+};
+const ESTRELAS = Array.from({length:1000}, (_, i) => {
+  const fx = i >= 600, [x, y] = noCeu(fx), r = sorteio();
+  return {x, y, c:r < .7 ? 0 : r < .88 ? 1 : 2, b:(fx ? .15 : .22) + sorteio()*(fx ? .45 : .75), f:sorteio()*6.28, t:.5 + sorteio()*1.3};
+});
+const cruz = cor => pinta(64, g => { // estrela brilhante, com as quatro pontas de difração
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, 10); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, rgba(cor, .8)); gr.addColorStop(1, rgba(cor, 0));
+  g.fillStyle = gr; g.fillRect(-10, -10, 20, 20);
+  const l = g.createLinearGradient(-30, 0, 30, 0); l.addColorStop(0, rgba(cor, 0)); l.addColorStop(.5, rgba(cor, .9)); l.addColorStop(1, rgba(cor, 0));
+  g.fillStyle = l;
+  for (let k = 0; k < 2; k++){ g.rotate(k*Math.PI/2); g.beginPath(); g.moveTo(-30, 0); g.lineTo(0, -1.1); g.lineTo(30, 0); g.lineTo(0, 1.1); g.closePath(); g.fill(); }
+});
+const galaxia = (tipo, cor, giro) => pinta(128, g => {
+  g.rotate(giro);
+  const mancha = (r, a) => { const m = g.createRadialGradient(0, 0, 0, 0, 0, r); m.addColorStop(0, rgba(cor, a)); m.addColorStop(.25, rgba(cor, a*.4)); m.addColorStop(1, rgba(cor, 0)); disco(g, r); g.fillStyle = m; g.fill(); };
+  if (tipo === 0){ // espiral, um pouco deitada: miolo e dois braços de pontinhos
+    g.scale(1, .55); mancha(56, .5);
+    g.fillStyle = rgba(cor, 1);
+    for (let b = 0; b < 2; b++) for (let i = 0; i < 64; i++){
+      const u = i/64, a = b*Math.PI + u*4.4, r = 6 + u*46;
+      g.globalAlpha = (1 - u)*.55; disco(g, 1.7 - u, r*Math.cos(a) + (sorteio() - .5)*5, r*Math.sin(a) + (sorteio() - .5)*5); g.fill();
+    }
+  } else if (tipo === 1){ g.scale(1, .2); mancha(60, .7); } // de perfil: um fuso
+  else { g.scale(1, .72); mancha(42, .6); }                 // elíptica: uma mancha
+});
+const aglomerado = cor => pinta(96, g => { // aglomerado de estrelas: um punhado de pontinhos, mais juntos no meio
+  for (let i = 0; i < 80; i++){
+    const a = sorteio()*6.2832, d = Math.abs(sorteio() + sorteio() + sorteio() - 1.5)*30;
+    g.globalAlpha = .35 + sorteio()*.6; disco(g, .5 + sorteio()*1.1, d*Math.cos(a), d*Math.sin(a)); g.fillStyle = sorteio() < .75 ? '#e8eefc' : rgba(cor, 1); g.fill();
+  }
+});
+const nebulosa = (c1, c2) => pinta(160, g => { // nebulosa pequena e distante: algumas manchas de duas cores, sobrepostas
+  for (let i = 0; i < 6; i++){
+    const x = (sorteio() - .5)*56, y = (sorteio() - .5)*40, r = 22 + sorteio()*22, c = i % 2 ? c1 : c2, m = g.createRadialGradient(x, y, 0, x, y, r);
+    m.addColorStop(0, rgba(c, .13)); m.addColorStop(1, rgba(c, 0)); disco(g, r, x, y); g.fillStyle = m; g.fill();
+  }
+});
+const COMETA = pinta(128, g => { // cometa: a cabeça e a cauda aberta para trás
+  g.rotate(-.5);
+  const l = g.createLinearGradient(-50, 0, 40, 0); l.addColorStop(0, 'rgba(190,220,255,0)'); l.addColorStop(1, 'rgba(190,220,255,.5)');
+  g.fillStyle = l; g.beginPath(); g.moveTo(40, 0); g.lineTo(-50, -13); g.lineTo(-50, 9); g.closePath(); g.fill();
+  const h = g.createRadialGradient(40, 0, 0, 40, 0, 7); h.addColorStop(0, '#fff'); h.addColorStop(1, 'rgba(190,220,255,0)'); disco(g, 7, 40, 0); g.fillStyle = h; g.fill();
+});
+const TONS = [[236, 212, 180], [176, 196, 240], [224, 188, 214]], NEB = [[[150, 110, 200], [90, 150, 210]], [[200, 110, 120], [230, 170, 120]], [[80, 170, 170], [120, 140, 220]]];
+const CRUZES = [cruz([190, 208, 250]), cruz([250, 226, 190])], GALAXIAS = Array.from({length:9}, (_, i) => galaxia(i % 3, TONS[(i/3 | 0) % 3], sorteio()*3.14));
+const LONGE = [], poe = (q, faz) => { for (let i = 0; i < q; i++){ const [x, y] = noCeu(false); LONGE.push({x, y, ...faz(i)}); } };
+poe(7, i => ({img:nebulosa(NEB[i % 3][0], NEB[i % 3][1]), tam:110 + sorteio()*120, a:.6 + sorteio()*.3}));
+poe(30, i => ({img:GALAXIAS[i % 9], tam:16 + sorteio()*sorteio()*70, a:.45 + sorteio()*.3})); // a maioria pequena, poucas maiores
+poe(8, i => ({img:aglomerado(TONS[i % 3]), tam:30 + sorteio()*34, a:.5 + sorteio()*.3}));
+poe(34, i => ({img:CRUZES[i % 2], tam:12 + sorteio()*18, a:.5 + sorteio()*.4}));
+poe(1, () => ({img:COMETA, tam:70, a:.55}));
+const PISCAM = ESTRELAS.filter((s, i) => s.b > .7 && i % 4 === 0); // as poucas que cintilam, por cima do céu parado
+const ceu = $('#ceu'), cctx = ceu.getContext('2d');
+let ceuFe = 0, ceuX = 0, ceuY = 0;
+function pintaCeu(){ // chamada no começo e quando a janela muda de tamanho
+  const fe = Math.max(W, H)*.75, larg = Math.ceil(W + 2*CEU_S*fe), alt = Math.ceil(H + 2*CEU_SY*fe);
+  if (fe === ceuFe && ceu.width === Math.round(larg*dpr) && ceu.height === Math.round(alt*dpr)) return;
+  ceuFe = fe; ceu.width = Math.round(larg*dpr); ceu.height = Math.round(alt*dpr); ceu.style.width = larg + 'px'; ceu.style.height = alt + 'px';
+  cctx.setTransform(dpr, 0, 0, dpr, larg/2*dpr, alt/2*dpr);
+  for (const s of ESTRELAS){ cctx.globalAlpha = s.b*.8; cctx.fillStyle = CORES_CEU[s.c]; cctx.fillRect(s.x*fe, s.y*fe, s.b > .8 ? 1.9 : 1.3, s.b > .8 ? 1.9 : 1.3); }
+  for (const o of LONGE){ cctx.globalAlpha = o.a; cctx.drawImage(o.img, o.x*fe - o.tam/2, o.y*fe - o.tam/2, o.tam, o.tam); }
+  ceu.style.opacity = 1;
+}
+
+function gavetaAberta(){ return !$('#gaveta').classList.contains('fechada'); }
+function mede(){
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+  const largo = W > 820;
+  const livre = largo && gavetaAberta() ? W - 320 : W;
+  foco = largo ? Math.min(livre*1.15, H*1.95) : W*1.5;
+  pitchBase = largo ? .62 : 1.05;
+  distBase = RAIO_MUNDO * 3.35;
+  centraliza();
+  if (cx < 0){ cx = cxAlvo; cy = cyAlvo; }
+  pintaCeu();
+}
+const livre = {x0:0, x1:0, y0:0, y1:0}; // o pedaço da tela que os painéis deixam livre
+function centraliza(){ // o centro da cena é o meio desse pedaço
+  const largo = W > 820;
+  livre.x0 = W > 1180 && sel ? 350 : 0; livre.x1 = largo && gavetaAberta() ? W - 320 : W;
+  livre.y0 = largo ? 30 : 124; livre.y1 = largo ? H - 96 : sel ? H*.52 : H - 120;
+  cxAlvo = (livre.x0 + livre.x1)/2;
+  cyAlvo = largo ? H/2 - 38 : sel ? H*.34 : H/2 + 24;
+}
+const pr = {sx:0, sy:0, f:0, zc:0};
+function projeta(x, y, z, esc, c = cam, ox = cx, oy = cy){ // devolve sempre o mesmo objeto: usar na hora
+  x = x*esc - c.tx; y = y*esc - c.ty; z = z*esc - c.tz;
+  const cyw = Math.cos(c.yaw), syw = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+  const x1 = x*cyw - z*syw, z1 = x*syw + z*cyw;
+  const y1 = y*cp - z1*sp, zc = y*sp + z1*cp + c.dist;
+  if (zc < 40) return null;
+  pr.f = foco/zc; pr.sx = ox + x1*pr.f; pr.sy = oy + y1*pr.f; pr.zc = zc;
+  return pr;
+}
+
+const halos = new Map();
+function halo(c){
+  const k = c.join();
+  let s = halos.get(k);
+  if (!s){
+    s = document.createElement('canvas'); s.width = s.height = 128;
+    const g = s.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
+    gr.addColorStop(0, `rgba(${k},.85)`); gr.addColorStop(.16, `rgba(${k},.40)`);
+    gr.addColorStop(.45, `rgba(${k},.10)`); gr.addColorStop(1, `rgba(${k},0)`);
+    g.fillStyle = gr; g.fillRect(0,0,128,128); halos.set(k, s);
+  }
+  return s;
+}
+
+/* ---------- foco: o que fica aceso ---------- */
+function recalculaFoco(){
+  let conj = null; modoFoco = null;
+  const doSel = l => l.A === sel || l.B === sel || (sel.orbita && l.k !== 'parte' && (l.A.sis === sel || l.B.sis === sel)); // planeta escolhido: vale o sistema inteiro
+  if (sel){
+    conj = new Set([sel.id]); modoFoco = 'sel';
+    for (const l of L) if (doSel(l)){ conj.add(l.a); conj.add(l.b); }
+  } else if (fPessoa){
+    conj = new Set([fPessoa]); modoFoco = 'pessoa';
+    for (const l of L) if (l.k === 'depende' && l.a === fPessoa){ conj.add(l.b); if (l.B.g) conj.add(l.B.g); }
+  } else if (fEstado){
+    conj = new Set(NOS.filter(n => n.e === fEstado).map(n => n.id)); modoFoco = 'estado';
+  }
+  const contexto = new Set(modoFoco === 'estado' ? NOS.filter(n => conj.has(n.id)).map(n => n.g) : []);
+  for (const n of NOS) n.alAlvo = !conj || conj.has(n.id) ? 1 : contexto.has(n.id) ? .6 : .14;
+  for (const l of L){
+    if (!conj) l.aceso = null;
+    else if (modoFoco === 'sel') l.aceso = doSel(l);
+    else if (modoFoco === 'pessoa') l.aceso = conj.has(l.a) && conj.has(l.b) && (l.k === 'depende' ? l.a === fPessoa : l.k !== 'alimenta');
+    else l.aceso = conj.has(l.a) && conj.has(l.b);
+  }
+}
+
+/* ---------- desenho ---------- */
+function forma(n, x, y, r, a, t){
+  const s = n.corpo, w = s.lado*r/s.r;
+  const girado = (c, lado, g) => { const co = Math.cos(g)*dpr, si = Math.sin(g)*dpr; ctx.setTransform(co, si, -si, co, x*dpr, y*dpr); ctx.drawImage(ATLAS, c.x, c.y, c.lado, c.lado, -lado/2, -lado/2, lado, lado); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  ctx.globalAlpha = a;
+  if (n === SOL) girado(RAIOS, RAIOS.lado*r/40, reduzMov ? 0 : t*.05);
+  if (s.gira && SOL.vis) girado(s, w, Math.atan2(SOL.sy - y, SOL.sx - x) - Math.PI); // o lado claro fica virado para a estrela
+  else ctx.drawImage(ATLAS, s.x, s.y, s.lado, s.lado, x - w/2, y - w/2, w, w);
+  if (n.u){ // farol de urgente
+    const p = (t*.7 + n.grau*.13) % 1;
+    ctx.beginPath(); ctx.arc(x, y, r*(1.4 + p*2.8), 0, 6.2832);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(COR.travado, (1 - p)*.85); ctx.stroke();
+  }
+  if (n === sel && !n.orbita){
+    ctx.beginPath(); ctx.arc(x, y, r*2.2 + 3, 0, 6.2832); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function ponto2(l, t, out){ // posição ao longo do fio, t de 0 a 1
+  const x = limita(t, 0, 1)*l.seg, i = Math.min(l.seg - 1, x | 0), f = x - i, p = l.xy;
+  out.x = p[2*i] + (p[2*i + 2] - p[2*i])*f; out.y = p[2*i + 1] + (p[2*i + 3] - p[2*i + 1])*f;
+  return out;
+}
+function recua(l, d, out){ // ponto do fio a d pixels do destino, medido ao longo dele
+  const p = l.xy;
+  for (let i = l.seg; i > 0; i--){
+    const dx = p[2*i - 2] - p[2*i], dy = p[2*i - 1] - p[2*i + 1], c = Math.hypot(dx, dy) || 1;
+    if (c >= d || i === 1){ const f = Math.min(1, d/c); out.x = p[2*i] + dx*f; out.y = p[2*i + 1] + dy*f; return out; }
+    d -= c;
+  }
+}
+const tmp = {x:0, y:0}, tmp2 = {x:0, y:0};
+const BASE = {alimenta:.38, trava:.55, depende:.26}, ACESO = {alimenta:.95, trava:.95, depende:.8};
+const LOTES = new Map();
+const COR_FIO = {alimenta:COR.fluxo, trava:COR.travado, depende:COR.pessoa};
+
+function quadro(agora){
+  requestAnimationFrame(quadro);
+  if (!inicio) inicio = ultimo = agora;
+  const dt = Math.min(60, agora - ultimo); ultimo = agora; tempo += dt/1000;
+  const entrada = reduzMov ? 1 : 1 - Math.pow(1 - limita((agora - inicio)/1500, 0, 1), 3);
+  const esc = .04 + .96*entrada;
+
+  if (camada.giro && !sel && !pts.size && agora - ultimaInteracao > 2600) alvo.yaw += dt*.00003;
+  const k = reduzMov ? 1 : 1 - Math.exp(-dt/150);
+  for (const p in cam) cam[p] += (alvo[p] - cam[p]) * k;
+  cx += (cxAlvo - cx) * k; cy += (cyAlvo - cy) * k;
+
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  // céu de fundo: a camada pronta só desliza, bem pouco, com o giro da câmera; por cima, cintilam umas poucas estrelas
+  { const ox = CEU_S*Math.sin(cam.yaw*CEU_F/CEU_S), oy = limita((cam.pitch - pitchBase)*CEU_F*2, -CEU_SY, CEU_SY);
+    const x = -(CEU_S + ox)*ceuFe, y = -(CEU_SY + oy)*ceuFe;
+    if (Math.abs(x - ceuX) + Math.abs(y - ceuY) > .2){ ceuX = x; ceuY = y; ceu.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+    if (!reduzMov){
+      ctx.fillStyle = '#fff';
+      for (const s of PISCAM){
+        const sx = W/2 + (s.x - ox)*ceuFe, sy = H/2 + (s.y - oy)*ceuFe;
+        if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
+        ctx.globalAlpha = .5*(.5 + .5*Math.sin(tempo*s.t + s.f)) * entrada;
+        ctx.fillRect(sx, sy, 1.9, 1.9);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // projeção dos nós
+  const perto = cam.dist - RAIO_MUNDO;
+  for (const n of NOS){
+    n.al += (n.alAlvo - n.al) * (reduzMov ? 1 : 1 - Math.exp(-dt/110));
+    const p = projeta(n.x, n.y, n.z, esc);
+    n.vis = !!p;
+    if (!p) continue;
+    n.sx = p.sx; n.sy = p.sy; n.zc = p.zc; n.f = p.f;
+    n.sr = Math.max(1.6, n.raio * Math.min(p.f, 2.1) * (n === sobre ? 1.18 : 1));
+    n.nev = limita(1 - (p.zc - perto)/(RAIO_MUNDO*2.9), .6, 1);
+  }
+  if (rato) olha();
+
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'miter';
+  // órbitas: a roda da equipe, as três voltas dos projetos (mais forte a do planeta sob o mouse ou do sistema escolhido)
+  // e, em volta de cada planeta, a das luas
+  const volta = (c, raio, e1, e2, passos) => { // raio: um número, ou uma das ORBITAS
+    let pena = false;
+    for (let i = 0; i <= passos; i++){
+      const u = 6.2832*i/passos, r = raio.a ? raioEm(raio, u + raio.no) : raio, a = r*Math.cos(u), b = r*Math.sin(u);
+      const p = projeta(c.x + a*e1[0] + b*e2[0], c.y + a*e1[1] + b*e2[1], c.z + a*e1[2] + b*e2[2], esc);
+      if (!p){ pena = false; continue; }
+      pena ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy); pena = true;
+    }
+  };
+  const traca = a => { ctx.strokeStyle = rgba(COR.sistema, a*entrada); ctx.stroke(); };
+  const viva = sobre && sobre.orb || sel && sel.sis.orb;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); volta(CENTRO, R_EQUIPE, EX, EZ, 48);
+  for (const o of ORBITAS) if (o !== viva) volta(CENTRO, o, o.e1, o.e2, 80);
+  traca(.13);
+  if (viva){ ctx.beginPath(); volta(CENTRO, viva, viva.e1, viva.e2, 80); traca(.36); }
+  for (const p of PLANETAS) if (p.orbita && p.al > .02){ ctx.beginPath(); volta(p, p.orbita, p.orb.e1, p.orb.e2, 48); traca((sel && sel.sis === p ? .7 : .30)*p.al); }
+
+  // fios. Entre sistemas distantes ficam sempre à vista, fracos; os de dentro de um sistema, só de perto.
+  // Passar o mouse ou escolher um ponto acende os fios dele (os do sistema inteiro, se for planeta) e apaga um pouco os outros.
+  const deDentro = cam.dist < distBase*.6, fraco = W > 820 ? 1 : .7; // na tela pequena a teia fica mais discreta
+  const doSobre = l => l.A === sobre || l.B === sobre || (sobre.orbita && (l.A.sis === sobre || l.B.sis === sobre));
+  const temSobre = !!sobre && L.some(l => l.k !== 'parte' && doSobre(l));
+  const kf = reduzMov ? 1 : 1 - Math.exp(-dt/140);
+  for (const b of LOTES.values()) b.fios.length = 0;
+  for (const l of L){
+    if (l.k === 'parte') continue;
+    l.viva = l.aceso === true || (temSobre && doSobre(l));
+    const quer = l.viva ? ACESO[l.k] : !camada[l.k] || !(l.longa || deDentro) ? 0 : BASE[l.k] * fraco * (l.aceso === false ? .12 : temSobre ? .45 : 1);
+    l.al += (quer - l.al)*kf;
+    l.vis = false;
+    if (l.al < .008 || !l.A.vis || !l.B.vis) continue;
+    const c = l.c, p = l.xy, n = l.seg, bal = l.longa && !reduzMov ? 6*Math.sin(tempo*.5 + l.fase*6.28) : 0; // o fio balança de leve
+    let i = 0;
+    for (; i <= n; i++){
+      const t = i/n, u = 1 - t, b0 = u*u*u, b1 = 3*u*u*t, b2 = 3*u*t*t, b3 = t*t*t;
+      const q = projeta(b0*c[0] + b1*c[3] + b2*c[6] + b3*c[9], b0*c[1] + b1*(c[4] + bal) + b2*(c[7] - bal) + b3*c[10], b0*c[2] + b1*c[5] + b2*c[8] + b3*c[11], esc);
+      if (!q) break;
+      p[2*i] = q.sx; p[2*i + 1] = q.sy;
+    }
+    if (i <= n) continue; // um trecho ficou atrás da câmera
+    l.alfa = l.al * entrada;
+    const nivel = Math.round(Math.sqrt(l.alfa)*10); // força do traço em dez degraus, para os fios saírem em poucos lotes
+    if (!nivel) continue;
+    l.vis = true;
+    const chave = l.k + (l.viva ? 1 : 0) + nivel;
+    let b = LOTES.get(chave);
+    if (!b) LOTES.set(chave, b = {k:l.k, viva:l.viva, a:nivel*nivel/100, fios:[]});
+    b.fios.push(l);
+  }
+  // um traço por lote (tipo, aceso ou não, força): cada traço custa caro no Firefox, e em repouso são só três
+  for (const b of LOTES.values()){
+    if (!b.fios.length) continue;
+    const cor = COR_FIO[b.k];
+    ctx.beginPath();
+    for (const l of b.fios){ const p = l.xy; ctx.moveTo(p[0], p[1]); for (let i = 1; i <= l.seg; i++) ctx.lineTo(p[2*i], p[2*i + 1]); }
+    if (b.k === 'trava') ctx.setLineDash([5, 4]);
+    else if (b.viva){ ctx.lineWidth = 5; ctx.strokeStyle = rgba(cor, b.a*.13); ctx.stroke(); } // brilho em volta dos fios acesos
+    ctx.lineWidth = b.k === 'depende' ? 1 : 1.4; ctx.strokeStyle = rgba(cor, b.a); ctx.stroke(); // cor lisa: traço com degradê derruba o desempenho do canvas no Firefox
+    ctx.setLineDash([]);
+    if (b.viva && b.k !== 'depende') for (const l of b.fios){ // seta perto do destino
+      const d = l.B.sr*1.6 + 4; recua(l, d, tmp); recua(l, d + 6, tmp2);
+      const ang = Math.atan2(tmp.y - tmp2.y, tmp.x - tmp2.x), s = 5.5;
+      ctx.fillStyle = rgba(cor, Math.min(1, b.a*1.5));
+      ctx.beginPath(); ctx.moveTo(tmp.x + Math.cos(ang)*s, tmp.y + Math.sin(ang)*s);
+      ctx.lineTo(tmp.x + Math.cos(ang + 2.5)*s, tmp.y + Math.sin(ang + 2.5)*s);
+      ctx.lineTo(tmp.x + Math.cos(ang - 2.5)*s, tmp.y + Math.sin(ang - 2.5)*s);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  // pulsos: o sinal correndo pelo fio, da origem ao destino
+  if (camada.pulsos) for (const l of L){
+    if (!l.vis || (l.k === 'depende' && !l.viva)) continue;
+    const qtd = l.viva && l.k === 'alimenta' ? 2 : 1, img = halo(COR_FIO[l.k]);
+    for (let i = 0; i < qtd; i++){
+      const t = (tempo*l.vel + l.fase + i/qtd) % 1;
+      ponto2(l, t, tmp);
+      const s = (l.k === 'alimenta' ? 12 : 9) * limita((l.A.f + l.B.f)/2, .6, 1.8);
+      ctx.globalAlpha = Math.min(1, l.alfa*2.2) * Math.sin(t*Math.PI);
+      ctx.drawImage(img, tmp.x - s/2, tmp.y - s/2, s, s);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // nós, do fundo para a frente. O brilho de cada um já vem no desenho; só a estrela e o ponto escolhido ganham um a mais, pulsando
+  const ordem = NOS.filter(n => n.vis).sort((a, b) => b.zc - a.zc);
+  for (const n of ordem) if (n === SOL || n === sel){
+    const s = n.sr * (n.t === 'item' ? 3.4 : 4.2) * (1 + .12*Math.sin(tempo*2.2));
+    ctx.globalAlpha = n.al * n.nev * entrada * .5;
+    ctx.drawImage(halo(n.cor), n.sx - s/2, n.sy - s/2, s, s);
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  for (const n of ordem) forma(n, n.sx, n.sy, n.sr, n.al * (.35 + .65*n.nev) * entrada, tempo);
+
+  // rótulos, com guarda contra sobreposição
+  const ocupados = [];
+  for (const n of ordem) if (n.al > .5 && (n.t !== 'item' || n === sel)){ const m = n.sr*(n.t === 'sistema' ? 1.95 : 1); ocupados.push([n.sx - m, n.sy - n.sr, n.sx + m, n.sy + n.sr]); }
+  const prio =n => (n === sel ? 100 : n === sobre ? 90 : 0) + (n.t === 'nucleo' ? 20 : n.t === 'projeto' ? 40 : n.t === 'item' ? 10 : 30) + (modoFoco && n.al > .9 ? 35 : 0) - n.zc/100000;
+  const cand = ordem.filter(n => {
+    if (n.al < .35 && n !== sobre) return false;
+    if (n.t !== 'item' || n === sel || n === sobre || camada.rotulos) return true;
+    if (modoFoco) return true;
+    return cam.dist < distBase*.6;
+  }).sort((a, b) => prio(b) - prio(a));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
+  for (const n of cand){
+    const tam = (n.t === 'nucleo' ? 15.5 : n.t === 'projeto' ? 14 : n.t === 'item' ? 12 : 12.5) * limita(n.f, W > 820 ? .9 : .8, 1.15);
+    ctx.font = `${n.t === 'item' ? 500 : 650} ${tam.toFixed(1)}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+    const w = ctx.measureText(n.n).width, x = n.sx;
+    let folga = n.sr*(n === SOL ? 1.9 : n.t === 'pessoa' ? 1.5 : 1.35) + 4;
+    if (n.luas) for (const m of n.luas) if (m.vis) folga = Math.max(folga, Math.abs(m.sy - n.sy) + m.sr + 8*n.f); // o nome do planeta fica fora da roda das luas
+    const fixo = (n.t === 'projeto' && n.al > .9) || n === sel || n === sobre;
+    // tenta embaixo, em cima, à direita e à esquerda do ponto antes de desistir
+    const lado = folga + w/2 + 2, xb = Math.max(w/2 + 8, Math.min(W - w/2 - 8, x)), tent = [[xb, n.sy + folga], [xb, n.sy - folga - tam], [x + lado, n.sy - tam/2], [x - lado, n.sy - tam/2]];
+    if (n.t === 'item' && n.g){ const i = n.sx < porId.get(n.g).sx ? 3 : 2; tent.unshift(tent.splice(i, 1)[0]); } // nome da lua para fora do planeta
+    let lx = tent[0][0], ly = tent[0][1], bate = true;
+    for (const [tx, ty] of tent){
+      const a0 = tx - w/2 - 3, a1 = tx + w/2 + 3, b0 = ty - 1, b1 = ty + tam + 2;
+      let col = a0 < 4 || a1 > W - 4;
+      if (!col) for (const o of ocupados) if (a0 < o[2] && a1 > o[0] && b0 < o[3] && b1 > o[1]){ col = true; break; }
+      if (!col){ lx = tx; ly = ty; bate = false; break; }
+    }
+    if (bate && !fixo) continue;
+    ocupados.push([lx - w/2 - 3, ly - 1, lx + w/2 + 3, ly + tam + 2]);
+    const a = limita((n.al - .3)/.7, n === sobre ? 1 : 0, 1) * (.45 + .55*n.nev) * entrada;
+    ctx.globalAlpha = a;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(3,8,12,.92)'; ctx.strokeText(n.n, lx, ly);
+    ctx.fillStyle = n.t === 'item' ? '#e3e6dd' : '#ffffff'; ctx.fillText(n.n, lx, ly);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- interação ---------- */
+const pts = new Map();
+let arrasto = null, pinca = null, rato = null;
+function olha(){ // a cena gira sozinha e voa até o ponto escolhido: o que está sob o mouse parado muda sem ele se mexer
+  const s = rato && !pts.size ? pega(rato.x, rato.y) : null;
+  if (s === sobre) return;
+  sobre = s; canvas.classList.toggle('sobre', !!s); mostraDica(s, rato ? rato.x : 0, rato ? rato.y : 0);
+}
+const tocou = () => { ultimaInteracao = performance.now(); };
+const distPts = () => { const [p, q] = [...pts.values()]; return Math.hypot(p.x - q.x, p.y - q.y) || 1; };
+function pega(x, y){
+  let melhor = null, md = 1e9;
+  for (const n of NOS){
+    if (!n.vis || n.al < .1) continue; // ponto apagado pelo foco continua clicável: dá para pular de um sistema a outro
+    const d = Math.hypot(n.sx - x, n.sy - y), lim = Math.max(n.sr*1.5 + 5, 13);
+    if (d < lim && d - n.sr < md){ md = d - n.sr; melhor = n; }
+  }
+  return melhor;
+}
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 1){ arrasto = {x:e.clientX, y:e.clientY, mov:0}; canvas.classList.add('pegando'); }
+  else if (pts.size === 2){ pinca = {d:distPts(), dist:alvo.dist}; arrasto = null; }
+  escondeDica(); tocou();
+});
+canvas.addEventListener('pointermove', e => {
+  if (pts.has(e.pointerId)){
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pts.size === 2 && pinca) aproxima(pinca.dist * pinca.d / distPts());
+    else if (arrasto){
+      const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+      arrasto.x = e.clientX; arrasto.y = e.clientY; arrasto.mov += Math.abs(dx) + Math.abs(dy);
+      alvo.yaw += dx*.005; alvo.pitch = limita(alvo.pitch + dy*.005, -1.35, 1.35);
+      cam.yaw = alvo.yaw; cam.pitch = alvo.pitch;
+    }
+    tocou();
+  } else if (e.pointerType === 'mouse'){
+    rato = {x:e.clientX, y:e.clientY};
+    sobre = pega(rato.x, rato.y);
+    canvas.classList.toggle('sobre', !!sobre);
+    mostraDica(sobre, rato.x, rato.y);
+  }
+});
+function solta(e, cancelado){
+  const clique = !cancelado && arrasto && arrasto.mov < 7 && pts.size === 1;
+  pts.delete(e.pointerId);
+  canvas.classList.remove('pegando');
+  if (clique) seleciona(pega(e.clientX, e.clientY), true);
+  arrasto = null; if (pts.size < 2) pinca = null;
+  tocou();
+}
+canvas.addEventListener('pointerup', e => solta(e, false));
+canvas.addEventListener('pointercancel', e => solta(e, true));
+canvas.addEventListener('pointerleave', () => { rato = sobre = null; canvas.classList.remove('sobre'); escondeDica(); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); aproxima(alvo.dist * Math.exp(e.deltaY*.0011)); tocou(); }, {passive:false});
+canvas.addEventListener('dblclick', e => { if (!pega(e.clientX, e.clientY)) reenquadra(); });
+
+function reenquadra(){ alvo.tx = alvo.ty = alvo.tz = 0; alvo.dist = distBase; alvo.pitch = pitchBase; tocou(); }
+function aproxima(d){ // rolar ou pinçar: com um ponto escolhido, a câmera mergulha no sistema dele
+  alvo.dist = limita(d, 170, 3200);
+  if (!sel) return;
+  const s = sel.sis, m = limita((1 - alvo.dist/distBase)/.54, 0, 1);
+  alvo.tx = s.x*m; alvo.ty = s.y*m; alvo.tz = s.z*m;
+}
+function enquadra(){ // o sistema escolhido vem para a frente, e a câmera chega perto só até onde as ligações dele ainda cabem na tela
+  const s = sel.sis, c = {...alvo};
+  if (PLANETAS.includes(s)){ const d = Math.atan2(-s.x, -s.z) - alvo.yaw; c.yaw = alvo.yaw += Math.atan2(Math.sin(d), Math.cos(d)); }
+  const cabe = (lista, k) => {
+    const m = (1 - k)/.54; c.dist = distBase*k; c.tx = s.x*m; c.ty = s.y*m; c.tz = s.z*m;
+    return lista.every(n => { const q = projeta(n.x, n.y, n.z, 1, c, cxAlvo, cyAlvo); return q && q.sx > livre.x0 + 40 && q.sx < livre.x1 - 40 && q.sy > livre.y0 && q.sy < livre.y1; });
+  };
+  const noFio = (l, t) => { const u = 1 - t, b = [u*u*u, 3*u*u*t, 3*u*t*t, t*t*t], em = i => b[0]*l.c[i] + b[1]*l.c[i + 3] + b[2]*l.c[i + 6] + b[3]*l.c[i + 9]; return {x:em(0), y:em(1), z:em(2)}; };
+  const acesos = NOS.filter(n => n.alAlvo === 1); // os pontos acesos e, logo abaixo, três pontos do arco de cada fio longo entre eles
+  for (const l of L) if (l.aceso === true && l.longa) acesos.push(noFio(l, .3), noFio(l, .5), noFio(l, .7));
+  aproxima(distBase*([.46, .55, .64, .73, .82, .91, 1].find(k => cabe(acesos, k)) || (W > 820 ? 1 : .46))); // se nem de longe couber: tela larga fica com o conjunto, celular com o sistema
+}
+function seleciona(n, voar){
+  const antes = sel;
+  sel = n || null;
+  recalculaFoco(); pintaInspetor(); pintaFichas(); centraliza();
+  if (sel && voar) enquadra(); else if (!sel && antes){ alvo.tx = alvo.ty = alvo.tz = 0; alvo.dist = distBase; } // soltou o ponto: volta à vista geral
+  tocou();
+}
+
+const dica = $('#dica');
+function mostraDica(n, x, y){
+  if (!n){ escondeDica(); return; }
+  dica.replaceChildren(el('b', {text:n.n}), el('span', {text:n.r || ''}));
+  dica.style.display = 'block';
+  const r = dica.getBoundingClientRect();
+  dica.style.left = limita(x + 16, 8, W - r.width - 8) + 'px';
+  dica.style.top = limita(y + 18, 8, H - r.height - 8) + 'px';
+}
+function escondeDica(){ dica.style.display = 'none'; }
+
+/* ---------- inspetor ---------- */
+const inspetor = $('#inspetor');
+const GRUPOS = [
+  ['parteDe', 'Faz parte de'], ['pessoas', 'Está com'], ['espera', 'Espera por'], ['segura', 'Segura'],
+  ['alimenta', 'Alimenta'], ['recebe', 'Recebe de'], ['cuida', 'Com esta pessoa'], ['contem', 'Contém']
+];
+const ponto = n => el('span', {class:`ponto ${n.t === 'sistema' ? 'sistema' : n.e || ''}`, style:`--c:${rgba(n.cor, 1)}`});
+function pintaInspetor(){
+  if (!sel){ inspetor.classList.remove('aberto'); inspetor.replaceChildren(); return; }
+  const n = sel, g = {};
+  for (const [k] of GRUPOS) g[k] = [];
+  for (const l of n.lig){
+    const sai = l.a === n.id, o = sai ? l.B : l.A;
+    const k = l.k === 'parte' ? (sai ? 'contem' : 'parteDe') : l.k === 'alimenta' ? (sai ? 'alimenta' : 'recebe')
+            : l.k === 'trava' ? (sai ? 'segura' : 'espera') : (sai ? 'cuida' : 'pessoas');
+    g[k].push({o, l});
+  }
+  const cab = el('header', null,
+    el('div', null,
+      el('span', {class:'selo'}, ponto(n), NOME_TIPO[n.t] + (n.e && n.t !== 'pessoa' && n.t !== 'sistema' ? ' · ' + NOME_ESTADO[n.e] : '')),
+      n.u ? el('span', {class:'selo urgente', text:'Urgente'}) : null,
+      el('h2', {text:n.n})),
+    el('button', {class:'fecha', 'aria-label':'Fechar detalhes', text:'✕', onclick:() => seleciona(null)}));
+  const corpo = [cab];
+  if (n.r) corpo.push(el('p', {text:n.r}));
+  const resto = [];
+  if (n.d && n.d.length) resto.push(el('ul', {class:'detalhes'}, ...n.d.map(t => el('li', {text:t}))));
+  for (const [k, titulo] of GRUPOS){
+    if (!g[k].length) continue;
+    (['pessoas', 'espera', 'segura'].includes(k) ? corpo : resto).push(el('h3', {text:titulo}),
+      el('div', {class:'vizinhos'}, ...g[k].map(({o, l}) =>
+        el('button', {class:'vizinho', onclick:() => seleciona(o, true)}, ponto(o), el('span', {text:o.n}),
+          l.nota ? el('small', {text:l.nota}) : null))));
+  }
+  if (resto.length) corpo.push(el('details', null, el('summary', {text:'Ver mais'}), ...resto));
+  inspetor.replaceChildren(...corpo);
+  inspetor.classList.add('aberto'); inspetor.scrollTop = 0;
+}
+
+/* ---------- gaveta: fichas, camadas, datas ---------- */
+function ficha(rotulo, cor, ativo, aoClicar, estado){
+  return el('button', {class:'ficha', 'aria-pressed':String(!!ativo), onclick:aoClicar},
+    cor ? el('span', {class:`ponto ${estado || ''}`, style:`--c:${cor}`}) : null, rotulo);
+}
+function pintaFichas(){
+  $('#fichasEstado').replaceChildren(...['rodando', 'construcao', 'travado', 'concluido'].map(e =>
+    ficha(`${NOME_ESTADO[e]} ${NOS.filter(n => n.e === e).length}`, rgba(COR[e], 1), fEstado === e, () => {
+      fEstado = fEstado === e ? null : e; fPessoa = null; sel = null; recalculaFoco(); pintaInspetor(); pintaFichas(); centraliza(); reenquadra(); }, e)));
+  $('#fichasPessoa').replaceChildren(...NOS.filter(n => n.t === 'pessoa').map(p =>
+    ficha(`${p.n} (${p.lig.filter(l => l.k === 'depende').length})`, rgba(COR.pessoa, 1), fPessoa === p.id, () => {
+      fPessoa = fPessoa === p.id ? null : p.id; fEstado = null; sel = null; recalculaFoco(); pintaInspetor(); pintaFichas(); centraliza(); reenquadra(); })));
+  const CAM = [['alimenta', 'Quem alimenta quem'], ['depende', 'Com quem está'], ['trava', 'O que trava'], ['rotulos', 'Todos os nomes'], ['giro', 'Girar']];
+  $('#fichasCamada').replaceChildren(...CAM.map(([k, r]) => ficha(r, null, camada[k], () => { camada[k] = !camada[k]; pintaFichas(); })));
+}
+$('#datas').replaceChildren(...DATAS.map(d => el('li', null,
+  el('button', {onclick:() => { fEstado = fPessoa = null; seleciona(porId.get(d.n), true); if (W <= 820) alternaGaveta(false); }},
+    el('b', {text:d.q}), el('span', {text:d.t})))));
+
+const abreGaveta = $('#abreGaveta'), gaveta = $('#gaveta');
+function alternaGaveta(abrir){
+  const abre = abrir === undefined ? !gavetaAberta() : abrir;
+  gaveta.classList.toggle('fechada', !abre);
+  abreGaveta.setAttribute('aria-expanded', String(abre));
+  mede();
+}
+abreGaveta.addEventListener('click', () => alternaGaveta());
+
+/* ---------- busca ---------- */
+const busca = $('#busca'), resultados = $('#resultados');
+function procura(){
+  const q = semAcento(busca.value.trim());
+  if (!q){ resultados.classList.remove('aberto'); resultados.replaceChildren(); return []; }
+  const achados = NOS.filter(n => semAcento(n.n + ' ' + (n.r || '')).includes(q))
+    .sort((a, b) => (semAcento(b.n).includes(q) - semAcento(a.n).includes(q)) || (b.grau - a.grau)).slice(0, 8);
+  resultados.replaceChildren(...(achados.length ? achados.map(n =>
+    el('button', {onclick:() => escolhe(n)}, ponto(n),
+      el('span', {text:n.n}), el('small', {text:n.g ? porId.get(n.g).n : NOME_TIPO[n.t]}))) : [el('p', {text:'Nada encontrado.', style:'margin:6px 9px;color:var(--txt2)'})]));
+  resultados.classList.add('aberto');
+  return achados;
+}
+function escolhe(n){ fEstado = fPessoa = null; busca.value = ''; procura(); busca.blur(); seleciona(n, true); }
+busca.addEventListener('input', procura);
+busca.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ const a = procura(); if (a.length) escolhe(a[0]); }
+  if (e.key === 'Escape'){ busca.value = ''; procura(); busca.blur(); e.stopPropagation(); }
+});
+busca.addEventListener('blur', () => setTimeout(() => { if (!resultados.contains(document.activeElement)) resultados.classList.remove('aberto'); }, 150));
+
+addEventListener('keydown', e => {
+  if (e.target === busca || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '/'){ e.preventDefault(); busca.focus(); }
+  else if (e.key === 'Escape'){
+    if (sel) seleciona(null);
+    else if (fEstado || fPessoa){ fEstado = fPessoa = null; recalculaFoco(); pintaFichas(); }
+  }
+  else if (e.key === 'r' || e.key === 'R') reenquadra();
+  else if (e.key === ' ' && e.target === document.body){ e.preventDefault(); camada.giro = !camada.giro; pintaFichas(); }
+});
+
+/* ---------- início ---------- */
+$('#estadoEm').textContent = ESTADO_EM;
+mede();
+alvo.dist = distBase; cam.dist = reduzMov ? distBase : distBase*1.9; cam.pitch = alvo.pitch = pitchBase;
+addEventListener('resize', mede);
+recalculaFoco(); pintaFichas();
+requestAnimationFrame(quadro);
+})();
+</script>
+</body>
+</html>

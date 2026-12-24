@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Campus · Comunicação · ONG Exemplo</title>
+<meta name="claude:search" content="Campus em ilustração isométrica com uma ilha flutuante para cada projeto de um departamento de comunicação, ligadas por escadas soltas em volta de uma praça. Cada ilha tem um tema próprio, um quadro de tarefas e um quadro do que já foi feito; bonecos ficam na ilha em que trabalham e passeiam quando clicados, com a câmera acompanhando, e aviões de papel mostram o que um projeto manda para o outro. A pessoa arrasta, aproxima e clica numa ilha, num quadro ou num boneco para ver os detalhes. Também pode ser chamado de mapa de projetos, escritório isométrico ou cidade de tarefas.">
+<style>
+:root{ --tinta:#1f2a4d; --ceu:#dcf3ff; --acento:#ff6f59; --ambar:#ffb84d; --verde:#2fa97a; --vermelho:#ef4d5a; --cinza:#5d6887; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--ceu);overflow:hidden;color:var(--tinta);
+  font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+#palco{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#palco.pegando{cursor:grabbing} #palco.sobre{cursor:pointer}
+#cena{position:absolute;inset:0;width:100%;height:100%;display:block}
+#rotulos{position:absolute;inset:0;pointer-events:none}
+#rotulos > *{position:absolute;pointer-events:auto;white-space:nowrap}
+
+.placa{transform:translate(-50%,-50%);background:#fff;border:2px solid var(--tinta);border-radius:999px;
+  box-shadow:0 3px 0 rgba(31,42,77,.25);padding:1px 11px;font-weight:700;font-size:12.5px}
+.placa:hover{background:#fff7e6}
+.placa[aria-pressed="true"]{background:var(--tinta);color:#fff}
+.placa .ponto{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);border:1.5px solid var(--tinta);margin-right:6px}
+.placa.decor{pointer-events:none !important;background:rgba(255,255,255,.75);border-style:dashed;box-shadow:none;font-weight:600}
+.etq{transform:translate(-50%,-100%);background:var(--tinta);color:#fff;border:0;border-radius:6px;padding:0 7px;font-size:11.5px;font-weight:700}
+.etq[aria-pressed="true"]{background:var(--acento)}
+
+.janela{background:#fff;border:2px solid var(--tinta);border-radius:14px;box-shadow:0 6px 0 rgba(31,42,77,.18)}
+.botao{background:#fff;border:2px solid var(--tinta);border-radius:10px;box-shadow:0 3px 0 rgba(31,42,77,.25);padding:5px 12px;font-weight:700;min-height:38px}
+.botao:hover{background:#fff7e6}
+.botao:active{transform:translateY(2px);box-shadow:none}
+.botao.forte{background:var(--acento);color:#fff}
+
+.topo{position:fixed;top:10px;left:10px;z-index:3;padding:7px 14px;max-width:calc(100vw - 230px)}
+.topo h1{margin:0;font-size:16px}
+.topo p{margin:0;font-size:12px;color:var(--cinza)}
+.controles{position:fixed;top:10px;right:10px;z-index:3;display:flex;gap:6px}
+.quem{position:fixed;left:10px;right:10px;bottom:10px;z-index:3;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 8px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--tinta);border-radius:999px;padding:3px 12px 3px 4px;
+  font-size:12.5px;font-weight:700;white-space:nowrap;min-height:36px}
+.chip:hover{background:#fff7e6}
+.chip .cara{width:26px;height:26px;border-radius:50%;border:2px solid var(--tinta);background:var(--c);flex:none}
+.chip small{font-weight:500;color:var(--cinza)}
+
+.painel{position:fixed;top:62px;right:10px;bottom:70px;width:376px;z-index:4;display:none;flex-direction:column;overflow:hidden}
+.painel.aberto{display:flex}
+.painel header{display:flex;gap:8px;align-items:flex-start;padding:10px 10px 9px 14px;background:var(--pc,#ffd89a);border-bottom:2px solid var(--tinta)}
+.painel header h2{margin:3px 0 0;font-size:18px;line-height:1.2}
+.painel header .fecha{margin-left:auto;flex:none;width:38px;padding:0}
+.painel .corpo{padding:10px 14px 16px;overflow:auto}
+.painel p{margin:6px 0}
+.painel h3{margin:16px 0 7px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--cinza)}
+.selo{display:inline-block;padding:0 9px;border:2px solid var(--tinta);border-radius:999px;font-size:11.5px;font-weight:700;background:#fff;margin-right:4px}
+.selo.urgente{background:var(--vermelho);color:#fff}
+.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.lista li{display:grid;grid-template-columns:16px 1fr;gap:9px;background:#f6f8fd;border:1.5px solid #c9d2e6;border-radius:12px;padding:7px 10px}
+.lista .marca{width:14px;height:14px;margin-top:4px;border:2px solid var(--tinta);border-radius:4px;font-size:10px;line-height:10px;text-align:center;font-weight:700}
+.lista .afazer .marca{background:var(--ambar)} .lista .travado .marca{background:var(--vermelho)}
+.lista .feito .marca{background:#8fe3b4} .lista .nota .marca{background:#dfe5f1}
+.lista p{margin:2px 0 0;font-size:13px}
+.lista .meta{font-size:12px;color:var(--cinza)}
+.lista .data{font-weight:700;margin-right:5px}
+.lista .ir{margin-top:7px;min-height:32px;padding:2px 10px;font-size:12px}
+.vazio{font-size:13px;color:var(--cinza);margin:4px 2px}
+.gente{display:flex;flex-direction:column;gap:6px}
+.gente .chip{white-space:normal;text-align:left;border-radius:14px}
+.gente .chip span{display:block}
+#dica{position:fixed;z-index:6;pointer-events:none;display:none;max-width:260px;padding:4px 10px;font-size:12px;background:var(--tinta);color:#fff;border-radius:8px}
+
+@media (max-width:860px){
+  .topo p{display:none}
+  .topo{max-width:calc(100vw - 20px)}
+  .controles{top:auto;bottom:76px}
+  .painel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:56vh}
+}
+</style>
+</head>
+<body>
+<div id="palco">
+  <canvas id="cena" role="img" aria-label="Campus isométrico com uma ilha por projeto, ligadas por escadas soltas. Use as placas das ilhas e os nomes das pessoas para navegar."></canvas>
+  <div id="rotulos"></div>
+</div>
+
+<div class="topo janela">
+  <h1>Campus da Comunicação</h1>
+  <p>ONG Exemplo · tarefas de <span id="estadoEm"></span><span id="aoVivo" hidden> · ligado à base</span> · cada pessoa fica na ilha do último commit (lido em <span id="posicoesEm"></span>); clique nela para passear</p>
+</div>
+<div class="controles">
+  <button class="botao forte" id="btHoje">Hoje</button>
+  <button class="botao" id="btMenos" aria-label="Afastar">−</button>
+  <button class="botao" id="btMais" aria-label="Aproximar">+</button>
+  <button class="botao" id="btAjusta">Ajustar</button>
+</div>
+
+<aside id="painel" class="painel janela" aria-live="polite" aria-label="Detalhes"></aside>
+<nav class="quem janela" aria-label="Quem está onde"><span id="quem" style="display:contents"></span></nav>
+<div id="dica"></div>
+
+<script>
+/* ======================================================================
+   DADOS — exemplo inventado (ONG Exemplo, departamento de Comunicação).
+   Mesmo conteúdo de dados/exemplo.json, embutido para a página abrir sozinha.
+   Com uma base ligada, a página troca estes dados pelos do documento
+   campus/estado, para quem tem permissão de ler; ver o bloco BASE, no fim.
+   ====================================================================== */
+let ESTADO_EM = '14/03/2030';
+let POSICOES_EM = '14/03, 17h30';
+
+let NOS = [
+  // áreas: projetos e sistemas (cada uma é uma ilha)
+  {id:'seo', n:'Artigos SEO', t:'projeto', e:'rodando', r:'Artigos para quem busca ajuda e informação no site; dois por dia útil.', d:['Cada artigo responde a uma busca só.', 'Toda orientação leva fonte oficial.']},
+  {id:'redes', n:'Redes Sociais', t:'projeto', e:'rodando', r:'Posts, vídeos curtos e respostas nas redes da organização.', d:['Três posts por semana.', 'Toda arte passa por revisão antes de sair.']},
+  {id:'radar', n:'Radar de pautas', t:'projeto', g:'redes', e:'rodando', r:'Leitura diária de notícias e avisos que podem virar pauta.', d:['Duas rodadas por dia.', 'Só entra o que tem fonte.']},
+  {id:'dados', n:'Tráfego e Dados', t:'projeto', e:'rodando', r:'Números de visita, busca e alcance, lidos toda semana.'},
+  {id:'ads', n:'Anúncios de busca', t:'projeto', e:'rodando', r:'Anúncios nos buscadores, com verba mensal pequena e teto por dia.', d:['Campanha nova nasce pausada; uma pessoa ativa.']},
+  {id:'news', n:'Newsletter', t:'projeto', e:'construcao', r:'Boletim mensal por e-mail: inscrição, boas-vindas e as edições de cada mês.'},
+  {id:'imprensa', n:'Imprensa', t:'projeto', e:'construcao', r:'Relação com jornalistas: sala de imprensa, lista de contatos e resposta a pedidos.', d:['Todo pedido tem resposta no mesmo dia.', 'Ninguém dá entrevista sem treino antes.']},
+  {id:'campanha', n:'Campanha de inverno', t:'projeto', e:'construcao', r:'Arrecadação de agasalhos, com cafés e padarias do bairro como pontos de coleta.'},
+  {id:'site', n:'Site institucional', t:'projeto', e:'construcao', r:'Reforma do site: menu mais simples e páginas novas.', d:['Nada vai ao ar sem teste com gente de fora.']},
+  {id:'filial', n:'Filial da Serra', t:'projeto', e:'construcao', r:'Apoio à comunicação da filial: redes, página e material de divulgação.'},
+  {id:'hist', n:'História da ONG', t:'projeto', e:'concluido', r:'Página com a linha do tempo da organização.'},
+  {id:'en', n:'Tradução EN', t:'projeto', e:'concluido', r:'Páginas principais e notícias do site em inglês.'},
+  {id:'sistema', n:'Sistema interno', t:'sistema', r:'Onde pautas, calendário e aprovações ficam registrados.', d:['Tudo o que é publicado passa por ele.', 'O que está no ar vale mais que qualquer anotação.']},
+  {id:'acervo', n:'Acervo', t:'sistema', r:'Pasta de trabalho do departamento: regras, histórico e as pendências de todas as frentes.'},
+  // pessoas
+  {id:'ana', n:'Ana', t:'pessoa', r:'Redatora: textos, pautas e o dia a dia das redes.'},
+  {id:'bruno', n:'Bruno', t:'pessoa', r:'Coordenador de Comunicação: aprova, publica e cuida do código.'},
+  {id:'caio', n:'Caio', t:'pessoa', r:'Designer: artes e vídeos.'},
+  {id:'direcao', n:'Dora', t:'pessoa', r:'Presidente: assina e fala pela organização.'},
+  {id:'claude', n:'Claude', t:'pessoa', r:'Assistente de IA: pesquisa, redige, confere e programa.'},
+  // Artigos SEO
+  {id:'seo-lote', n:'Lote da semana', t:'item', g:'seo', e:'rodando', r:'Dez artigos da semana escritos e revisados; saem dois por dia.'},
+  {id:'seo-mapa', n:'Mapa de temas', t:'item', g:'seo', e:'rodando', r:'Uma busca por página, para um artigo não disputar com outro.'},
+  {id:'seo-fontes', n:'Conferência de fontes', t:'item', g:'seo', e:'rodando', r:'Orientação de saúde ou segurança só sai com fonte oficial conferida.'},
+  {id:'seo-antigos', n:'Revisão dos artigos antigos', t:'item', g:'seo', e:'construcao', r:'Reler os artigos do ano passado e atualizar datas, links e números.'},
+  {id:'seo-agua', n:'Dia da água, 22/03', t:'item', g:'seo', e:'nota', r:'O artigo sobre economia de água precisa sair até a véspera.'},
+  {id:'seo-julho', n:'Pausa de julho', t:'item', g:'seo', e:'nota', r:'Em julho o ritmo cai para um artigo por dia.'},
+  {id:'seo-medida', n:'Medida do trimestre', t:'item', g:'seo', e:'nota', r:'No fim de março, comparar as visitas dos artigos novos com as dos antigos.'},
+  // Redes Sociais
+  {id:'redes-calendario', n:'Calendário do mês', t:'item', g:'redes', e:'rodando', r:'Posts do mês planejados, com data, formato e responsável.'},
+  {id:'redes-respostas', n:'Respostas a comentários', t:'item', g:'redes', e:'rodando', r:'Comentários e mensagens respondidos em até um dia útil.'},
+  {id:'redes-bastidores', n:'Série de bastidores', t:'item', g:'redes', e:'construcao', r:'Cinco posts sobre um dia de trabalho da equipe; faltam as fotos de duas áreas.'},
+  {id:'redes-video', n:'Vídeo curto do voluntariado', t:'item', g:'redes', e:'construcao', r:'Roteiro aprovado; a gravação está marcada para a semana que vem.'},
+  {id:'redes-bio', n:'Bio e destaques', t:'item', g:'redes', e:'construcao', r:'Reescrever a bio e reorganizar os destaques por assunto.'},
+  {id:'redes-tom', n:'Guia de tom de voz', t:'item', g:'redes', e:'construcao', r:'Uma página com exemplos de como a organização fala e do que evita.'},
+  {id:'redes-enquete', n:'Enquete com seguidores', t:'item', g:'redes', e:'construcao', r:'Perguntar que assuntos o público quer ver no próximo trimestre.'},
+  // Radar de pautas
+  {id:'radar-rodadas', n:'Rodadas diárias', t:'item', g:'radar', e:'rodando', r:'Leitura das fontes de manhã e à tarde, com o que vale virar pauta.'},
+  {id:'radar-fontes', n:'Lista de fontes', t:'item', g:'radar', e:'construcao', r:'Tirar as fontes que não rendem e incluir os avisos do tempo.'},
+  {id:'radar-clima', n:'Avisos de clima agrupados', t:'item', g:'radar', e:'construcao', r:'Um item por evento de chuva ou calor, em vez de um por aviso.'},
+  {id:'radar-repetidos', n:'Filtro de repetidos', t:'item', g:'radar', e:'construcao', r:'A mesma notícia chega por três fontes; mostrar uma vez só.'},
+  // Tráfego e Dados
+  {id:'dados-semanal', n:'Relatório semanal', t:'item', g:'dados', e:'rodando', r:'Visitas, buscas e páginas mais lidas, toda segunda-feira.'},
+  {id:'dados-painel', n:'Painel do mês', t:'item', g:'dados', e:'rodando', r:'Resumo do alcance das redes e do site para a reunião mensal.'},
+  // Anúncios de busca
+  {id:'ads-campanhas', n:'Campanhas no ar', t:'item', g:'ads', e:'rodando', r:'Duas campanhas ativas, conferidas todo dia útil.'},
+  {id:'ads-horarios', n:'Horário dos anúncios', t:'item', g:'ads', e:'construcao', r:'Mostrar os anúncios só de dia, quando há quem atenda o telefone.'},
+  // Newsletter
+  {id:'news-edicao', n:'Edição do mês', t:'item', g:'news', e:'rodando', r:'A edição de março foi enviada; a de abril começa na última semana.'},
+  {id:'news-boasvindas', n:'Mensagem de boas-vindas', t:'item', g:'news', e:'rodando', r:'Quem se inscreve recebe a apresentação da organização no mesmo dia.'},
+  {id:'news-pontos', n:'Pontos de inscrição', t:'item', g:'news', e:'construcao', u:true, r:'Pôr o formulário no rodapé do site, nos artigos e na bio das redes.'},
+  {id:'news-sequencia', n:'Sequência de três e-mails', t:'item', g:'news', e:'construcao', r:'Depois das boas-vindas: como ajudar, histórias e agenda.'},
+  {id:'news-modelo', n:'Modelo novo', t:'item', g:'news', e:'construcao', r:'Um modelo mais leve, que abre bem no celular.'},
+  {id:'news-lista', n:'Limpeza da lista', t:'item', g:'news', e:'travado', r:'Tirar os endereços que não abrem há um ano; espera a regra de privacidade.'},
+  {id:'news-meta', n:'Meta do semestre', t:'item', g:'news', e:'nota', r:'Dobrar o número de inscritos até junho.'},
+  {id:'news-dia', n:'Dia de envio', t:'item', g:'news', e:'nota', r:'Sai na primeira terça do mês, de manhã.'},
+  // Imprensa
+  {id:'imp-sala', n:'Sala de imprensa no site', t:'item', g:'imprensa', e:'construcao', r:'Página com contatos, fotos em alta e textos de apoio.'},
+  {id:'imp-lista', n:'Lista de jornalistas', t:'item', g:'imprensa', e:'construcao', r:'Reunir, por assunto, os contatos de quem já cobriu a organização.'},
+  {id:'imp-equipamento', n:'Equipamento de gravação', t:'item', g:'imprensa', e:'travado', r:'Microfone e tripé comprados; a loja entrega em 17/03.'},
+  {id:'imp-treino', n:'Treino de entrevista', t:'item', g:'imprensa', e:'travado', r:'Simular entrevistas e rever a gravação; espera o equipamento.'},
+  {id:'imp-crise', n:'Roteiro de crise', t:'item', g:'imprensa', e:'construcao', r:'Quem avisa quem, e o que se diz na primeira hora.'},
+  {id:'imp-kit', n:'Kit de imprensa', t:'item', g:'imprensa', e:'construcao', r:'Uma página com números, história e fotos da organização.'},
+  {id:'imp-pedidos', n:'Fila de pedidos', t:'item', g:'imprensa', e:'construcao', r:'Registrar cada pedido de jornalista, com prazo e quem respondeu.'},
+  {id:'imp-clipping', n:'Clipping', t:'item', g:'imprensa', e:'construcao', r:'Guardar, mês a mês, o que sai na imprensa sobre a organização.'},
+  {id:'imp-politica', n:'Política de imprensa', t:'item', g:'imprensa', e:'concluido', r:'Regras de atendimento aprovadas e publicadas.'},
+  {id:'imp-cafe', n:'Café com jornalistas', t:'item', g:'imprensa', e:'nota', r:'Marcado para 20/03, com quem cobre o bairro.'},
+  // Campanha de inverno
+  {id:'camp-pontos', n:'Pontos de coleta', t:'item', g:'campanha', e:'rodando', r:'Oito cafés e padarias já recebem doações.'},
+  {id:'camp-cartaz', n:'Cartaz e adesivo', t:'item', g:'campanha', e:'construcao', r:'A arte do cartaz para a porta e do adesivo para o caixa.'},
+  {id:'camp-pagina', n:'Página da campanha', t:'item', g:'campanha', e:'construcao', r:'Explica o que doar, onde entregar e até quando.'},
+  {id:'camp-parceiros', n:'Novos parceiros', t:'item', g:'campanha', e:'construcao', r:'Visitar os comércios da lista e combinar a coleta.'},
+  {id:'camp-balanco', n:'Balanço semanal', t:'item', g:'campanha', e:'construcao', r:'Somar as doações de cada ponto e divulgar o total.'},
+  {id:'camp-prazo', n:'Prazo', t:'item', g:'campanha', e:'nota', r:'A coleta vai até o fim de junho.'},
+  // Site institucional
+  {id:'site-menu', n:'Menu novo', t:'item', g:'site', e:'construcao', r:'Reduzir o menu a cinco entradas e testar com três pessoas de fora antes de trocar.'},
+  {id:'site-paginas', n:'Páginas de como ajudar', t:'item', g:'site', e:'construcao', r:'Reescrever doação, voluntariado e parcerias, cada uma com um pedido só e um botão.'},
+  // Filial da Serra
+  {id:'fil-posts', n:'Posts da filial', t:'item', g:'filial', e:'rodando', r:'Dois posts por semana, com fotos enviadas pela equipe local.'},
+  {id:'fil-pagina', n:'Página da filial', t:'item', g:'filial', e:'rodando', r:'Endereço, horários e serviços atualizados.'},
+  {id:'fil-folhetos', n:'Folhetos na gráfica', t:'item', g:'filial', e:'travado', u:true, r:'A gráfica atrasou a impressão; os folhetos chegam na semana que vem.'},
+  {id:'fil-distribuicao', n:'Distribuição no bairro', t:'item', g:'filial', e:'travado', r:'Só começa quando os folhetos chegarem.'},
+  {id:'fil-banca', n:'Banca na feira', t:'item', g:'filial', e:'travado', r:'A banca de sábado precisa dos folhetos para entregar.'},
+  {id:'fil-guia', n:'Guia para a equipe local', t:'item', g:'filial', e:'construcao', r:'Como pedir post, enviar foto e avisar de evento.'},
+  // História da ONG
+  {id:'hist-pagina', n:'Página no ar', t:'item', g:'hist', e:'concluido', r:'Linha do tempo publicada.'},
+  // Tradução EN
+  {id:'en-paginas', n:'Tradução no ar', t:'item', g:'en', e:'concluido', r:'Páginas principais e notícias traduzidas e revisadas.'},
+  // Sistema interno
+  {id:'sis-impressao', n:'Calendário para imprimir', t:'item', g:'sistema', e:'travado', u:true, r:'A versão de impressão corta a última semana do mês; espera a correção.'},
+  {id:'sis-cores', n:'Cores por área', t:'item', g:'sistema', e:'construcao', r:'Cada área com uma cor no calendário, para ler de relance.'},
+  {id:'sis-arquivo', n:'Arquivo de pautas', t:'item', g:'sistema', e:'construcao', r:'Tirar da tela principal as pautas com mais de um ano.'},
+];
+
+let LIGACOES = [
+  // alimenta: o que uma área manda para a outra (os aviões de papel)
+  {a:'radar', b:'redes', k:'alimenta', nota:'pautas do dia'},
+  {a:'redes', b:'site', k:'alimenta', nota:'chamadas para as notícias'},
+  {a:'seo', b:'ads', k:'alimenta', nota:'páginas de destino dos anúncios'},
+  {a:'seo', b:'news', k:'alimenta', nota:'artigos da edição'},
+  {a:'campanha', b:'news', k:'alimenta', nota:'chamada da campanha'},
+  {a:'campanha', b:'imprensa', k:'alimenta', nota:'texto para os jornais do bairro'},
+  {a:'imprensa', b:'seo', k:'alimenta', nota:'o que os jornalistas perguntam'},
+  {a:'redes', b:'en', k:'alimenta', nota:'posts com versão em inglês'},
+  {a:'hist', b:'en', k:'alimenta', nota:'linha do tempo traduzida'},
+  {a:'site', b:'dados', k:'alimenta', nota:'visitas e buscas'},
+  {a:'dados', b:'seo', k:'alimenta', nota:'o que as pessoas procuram'},
+  {a:'redes', b:'filial', k:'alimenta', nota:'modelos de post'},
+  {a:'acervo', b:'sistema', k:'alimenta', nota:'regras e pautas'},
+  {a:'acervo', b:'site', k:'alimenta', nota:'textos de base'},
+  {a:'seo', b:'sistema', k:'alimenta', nota:'artigos para aprovar'},
+  {a:'radar', b:'sistema', k:'alimenta', nota:'itens do dia'},
+  {a:'sistema', b:'site', k:'alimenta', nota:'publicação'},
+  {a:'sistema', b:'redes', k:'alimenta', nota:'calendário'},
+  {a:'sistema', b:'news', k:'alimenta', nota:'edição aprovada'},
+  {a:'sistema', b:'ads', k:'alimenta', nota:'campanhas pausadas'},
+  // trava: uma tarefa segura a outra
+  {a:'fil-folhetos', b:'fil-distribuicao', k:'trava'},
+  {a:'fil-folhetos', b:'fil-banca', k:'trava'},
+  {a:'imp-equipamento', b:'imp-treino', k:'trava'},
+  {a:'imp-lista', b:'imp-pedidos', k:'trava'},
+  {a:'imp-lista', b:'imp-clipping', k:'trava'},
+  {a:'imp-sala', b:'imp-kit', k:'trava'},
+  {a:'camp-cartaz', b:'camp-parceiros', k:'trava'},
+  // depende: com quem está cada tarefa
+  {a:'claude', b:'ads-horarios', k:'depende', nota:'levantar os horários de clique'},
+  {a:'bruno', b:'imp-equipamento', k:'depende', nota:'receber a entrega'},
+  {a:'bruno', b:'imp-sala', k:'depende', nota:'publicar'},
+  {a:'bruno', b:'fil-folhetos', k:'depende', nota:'ligar para a gráfica'},
+  {a:'bruno', b:'sis-impressao', k:'depende', nota:'corrigir'},
+  {a:'bruno', b:'sis-cores', k:'depende'},
+  {a:'bruno', b:'sis-arquivo', k:'depende'},
+  {a:'bruno', b:'site-menu', k:'depende', nota:'publicar'},
+  {a:'bruno', b:'camp-pagina', k:'depende', nota:'publicar'},
+  {a:'bruno', b:'camp-parceiros', k:'depende', nota:'visitas'},
+  {a:'caio', b:'redes-bastidores', k:'depende', nota:'fotos'},
+  {a:'direcao', b:'imp-treino', k:'depende', nota:'participar'},
+  {a:'ana', b:'redes-bastidores', k:'depende', nota:'legendas'},
+  {a:'ana', b:'redes-video', k:'depende', nota:'roteiro'},
+  {a:'ana', b:'redes-bio', k:'depende'},
+  {a:'ana', b:'redes-tom', k:'depende', nota:'redigir'},
+  {a:'ana', b:'news-pontos', k:'depende', nota:'textos do formulário'},
+  {a:'ana', b:'ads-horarios', k:'depende', nota:'combinar com o atendimento'},
+  {a:'ana', b:'fil-guia', k:'depende', nota:'redigir'},
+  {a:'ana', b:'imp-lista', k:'depende'},
+  {a:'ana', b:'imp-crise', k:'depende', nota:'redigir'},
+  {a:'ana', b:'imp-kit', k:'depende', nota:'textos'},
+  {a:'ana', b:'imp-pedidos', k:'depende'},
+  {a:'ana', b:'imp-clipping', k:'depende'},
+  {a:'ana', b:'site-menu', k:'depende', nota:'teste com gente de fora'},
+  {a:'ana', b:'site-paginas', k:'depende', nota:'reescrever'},
+  {a:'ana', b:'camp-cartaz', k:'depende', nota:'texto'},
+  {a:'claude', b:'site-paginas', k:'depende', nota:'primeira versão'},
+  {a:'claude', b:'camp-pagina', k:'depende', nota:'montar'},
+  {a:'claude', b:'camp-balanco', k:'depende', nota:'somar os pontos'},
+  {a:'claude', b:'camp-cartaz', k:'depende', nota:'variações do texto'},
+  {a:'claude', b:'radar-clima', k:'depende', nota:'programar'},
+  {a:'claude', b:'radar-repetidos', k:'depende', nota:'programar'},
+];
+
+/* O que já foi feito em cada área: [data, o que foi]. */
+let FEITOS = {
+  seo: [['14/03', 'Lote de dez artigos revisado'], ['13/03', 'Artigo sobre economia de água agendado'], ['12/03', 'Mapa de temas com vinte buscas novas'], ['11/03', 'Fontes dos artigos de fevereiro conferidas']],
+  redes: [['14/03', 'Calendário de abril fechado'], ['12/03', 'Roteiro da série de bastidores aprovado']],
+  radar: [['14/03', 'Duas rodadas, quatro pautas aproveitadas'], ['13/03', 'Fonte de avisos do tempo incluída'], ['11/03', 'Itens repetidos mapeados']],
+  dados: [['11/03', 'Relatório semanal entregue'], ['08/03', 'Painel de fevereiro apresentado'], ['07/03', 'Metas do trimestre anotadas no painel']],
+  ads: [['14/03', 'Campanhas conferidas, sem alerta'], ['12/03', 'Anúncio da campanha de inverno criado, pausado'], ['08/03', 'Palavras sem clique retiradas']],
+  news: [['05/03', 'Edição de março enviada'], ['04/03', 'Mensagem de boas-vindas reescrita']],
+  imprensa: [['13/03', 'Política de imprensa publicada'], ['12/03', 'Roteiro de crise, primeira versão'], ['11/03', 'Três pedidos de jornalistas respondidos'], ['07/03', 'Modelo de registro de pedidos pronto']],
+  campanha: [['14/03', 'Oitavo ponto de coleta confirmado'], ['12/03', 'Texto do cartaz aprovado'], ['10/03', 'Lista de comércios para visitar fechada']],
+  site: [['14/03', 'Menu novo desenhado'], ['13/03', 'Página de voluntariado reescrita'], ['11/03', 'Teste do menu com duas pessoas']],
+  filial: [['13/03', 'Dois posts publicados'], ['12/03', 'Página com os horários novos'], ['07/03', 'Fotos do mutirão recebidas']],
+  hist: [],
+  en: [],
+  sistema: [['14/03', 'Calendário abre direto na semana atual'], ['12/03', 'Filtro por responsável no calendário'], ['11/03', 'Manual do sistema revisado']],
+  acervo: [['14/03', 'Pendências da semana revisadas'], ['13/03', 'Histórico de fevereiro arquivado'], ['11/03', 'Regras de imprensa incluídas']],
+};
+
+/* O "Hoje": as tarefas por onde começar. */
+let HOJE = ['news-pontos', 'fil-folhetos', 'sis-impressao'];
+
+/* Onde cada pessoa está trabalhando, e por quê. */
+let ONDE = {
+  ana: {sala:'site', motivo:'Último commit do dia: a página de voluntariado, às 16h40.'},
+  claude: {sala:'site', motivo:'Montou a primeira versão das páginas de como ajudar.'},
+  bruno: {sala:'site', motivo:'Último commit do dia: o menu novo, às 17h10.'},
+  caio: {sala:'filial', motivo:'Sem commits. Fica na sala da última entrega: as fotos do mutirão (07/03).'},
+  direcao: {sala:'acervo', motivo:'Sem commits. Fica na recepção.'},
+};
+
+/* ======================================================================
+   MOTOR — ilustração isométrica em vetor, desenhada em canvas, sem biblioteca.
+   Mundo: x cresce para a direita-baixo, y para a esquerda-baixo, z para cima.
+   ====================================================================== */
+let CTL = null;       // encerra o motor em execução (ouvintes e animação)
+const GUARDA = {};    // câmera e seleção, guardadas entre um motor e o seguinte
+function inicia(){
+'use strict';
+const ctl = CTL = new AbortController();
+const ouve = (onde, tipo, f, o) => onde.addEventListener(tipo, f, Object.assign({signal: ctl.signal}, o));
+const $ = s => document.querySelector(s);
+const limita = (v, a, b) => Math.max(a, Math.min(b, v));
+function el(tag, attrs, ...filhos){
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    if (k === 'class') e.className = attrs[k];
+    else if (k === 'text') e.textContent = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const f of filhos) if (f != null) e.append(f);
+  return e;
+}
+const reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TINTA = '#1f2a4d';
+const rgb = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+const mistura = (a, b, f) => { const B = rgb(b); return '#' + rgb(a).map((v, k) => Math.round(v + (B[k] - v)*f).toString(16).padStart(2, '0')).join(''); };
+const claro = (c, f) => mistura(c, '#ffffff', f), escuro = (c, f) => mistura(c, TINTA, f);
+const tres = c => [claro(c, .34), c, escuro(c, .24)]; // as três faces de uma caixa, a partir de uma cor
+const alfa = (c, a) => `rgba(${rgb(c).join()},${a})`;
+
+/* ---------- dados derivados ---------- */
+const porId = new Map(NOS.map(n => [n.id, n]));
+const com = new Map(), espera = new Map();
+const junta = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+for (const l of LIGACOES){
+  if (!porId.has(l.a) || !porId.has(l.b)){ console.warn('Ligação com id desconhecido:', l); continue; }
+  if (l.k === 'depende') junta(com, l.b, {p: porId.get(l.a), nota: l.nota});
+  if (l.k === 'trava') junta(espera, l.b, porId.get(l.a));
+}
+
+/* ---------- ilhas: c e r dão a posição na malha; forma, tamanho e altura variam ---------- */
+// SOBE: cada ilha à frente fica mais alta, na medida em que as escadas saem quase na horizontal da tela.
+// Aí "subir para a frente" e "descer para trás" dão o mesmo desenho, e o olho não decide qual é qual.
+const PASSO = 228, ESP = 12, SOBE = 28;
+const ILHAS = [
+  {id:'mirante', c:0, r:0, forma:'circ', w:96, d:96, deco:1, nome:'Mirante', dx:10, dy:10, px:88, py:-22}, // px, py: a placa sai da frente da cúpula da sede
+  {id:'radar', c:1, r:0, w:136, d:128, dx:4, dy:-6},
+  {id:'redes', c:2, r:0, w:152, d:140, dx:-2, dy:6},
+  {id:'filial', c:3, r:0, w:150, d:150, forma:'oct', dx:6, dy:-4},
+  {id:'acervo', c:0, r:1, w:134, d:124, dx:-6, dy:2, nome:'Recepção'},
+  {id:'sistema', c:1, r:1, w:176, d:176, forma:'oct', q0:.52, q1:.86}, // q0, q1: os quadros começam depois das alas do prédio
+  {id:'site', c:2, r:1, w:132, d:126, dx:4, dy:-2},
+  {id:'dados', c:3, r:1, w:130, d:130, dx:-4, dy:6},
+  {id:'en', c:0, r:2, w:112, d:108, forma:'oct', dx:4, dy:-4},
+  {id:'news', c:1, r:2, w:146, d:136, dx:-4, dy:4},
+  {id:'praca', c:2, r:2, forma:'circ', w:172, d:172, deco:1, nome:'Praça'},
+  {id:'seo', c:3, r:2, w:144, d:140, dx:2, dy:-2},
+  {id:'hist', c:0, r:3, w:110, d:110, forma:'oct', dx:2, dy:6},
+  {id:'campanha', c:1, r:3, w:142, d:140, dx:-2, dy:-4},
+  {id:'imprensa', c:2, r:3, w:168, d:150, dy:6},
+  {id:'ads', c:3, r:3, w:128, d:124, dx:-6, dy:2},
+];
+const PONTES_DEF = [['mirante','acervo'],['acervo','sistema'],['sistema','site'],['site','dados'],['radar','redes'],['redes','filial'],
+  ['radar','sistema'],['redes','site'],['sistema','news'],['site','praca'],['news','praca'],['praca','seo'],['praca','imprensa'],['dados','seo'],
+  ['seo','ads'],['news','campanha'],['campanha','imprensa'],['en','news'],['acervo','en'],['en','hist'],['imprensa','ads']];
+const PAL = { // neon = a luz da borda e a que a ilha joga para baixo
+  rodando:    {piso:'#a8f5dc', l1:'#16b892', l2:'#0d9a7d', tap:'#6aeec6', neon:'#00ffb7', grade:'rgba(255,255,255,.3)'},
+  construcao: {piso:'#ffe296', l1:'#ff9f1c', l2:'#ec7f0c', tap:'#ffc94a', neon:'#ffe62e', grade:'rgba(255,255,255,.3)'},
+  concluido:  {piso:'#dccbff', l1:'#8b5cf6', l2:'#7140e6', tap:'#bd9cff', neon:'#e05cff', grade:'rgba(255,255,255,.3)'},
+  apoio:      {piso:'#eaf8ff', l1:'#5b8def', l2:'#4270d8', tap:'#b9edff', neon:'#1fe9ff', grade:'rgba(91,141,239,.11)'},
+  grama:      {piso:'#c6f56e', l1:'#4fbf3a', l2:'#3a9f2c', tap:'#a8ec4c', neon:'#c6ff1a', grade:'rgba(255,255,255,0)'},
+};
+const NOME_ESTADO = {rodando:'Rodando', construcao:'Em construção', concluido:'Concluído'};
+const ilhaPorId = new Map(ILHAS.map(i => [i.id, i]));
+const SALAS = ILHAS.filter(i => !i.deco);
+const salaDe = id => ilhaPorId.has(id) ? ilhaPorId.get(id) : ilhaPorId.get(porId.get(id).g);
+const pt = (x, y, z) => [x - y, (x + y)/2 - (z || 0)];
+
+// As faces da frente de um prisma de altura h, dado o contorno do topo já na tela (sentido direita → frente → esquerda → fundo)
+function faces(topo, h){
+  let iL = 0, iR = 0;
+  topo.forEach((q, k) => { if (q[0] < topo[iL][0]) iL = k; if (q[0] > topo[iR][0]) iR = k; });
+  const frente = [];
+  for (let k = iR; ; k = (k + 1) % topo.length){ frente.push(topo[k]); if (k === iL) break; }
+  let iF = 0; frente.forEach((q, k) => { if (q[1] > frente[iF][1]) iF = k; });
+  const lado = ch => ch.concat(ch.slice().reverse().map(q => [q[0], q[1] + h]));
+  return {h, frente, ponta: frente[iF], dir: lado(frente.slice(0, iF + 1)), esq: lado(frente.slice(iF))};
+}
+for (const I of ILHAS){
+  I.cx = 110 + I.c*PASSO + (I.dx || 0); I.cy = 110 + I.r*PASSO + (I.dy || 0);
+  I.x0 = I.cx - I.w/2; I.y0 = I.cy - I.d/2; I.x1 = I.x0 + I.w; I.y1 = I.y0 + I.d;
+  I.z = (I.c + I.r)*SOBE;
+  I.no = porId.get(I.id); I.nome = I.nome || I.no.n;
+  I.pal = I.deco ? PAL.grama : PAL[I.no.e] || PAL.apoio;
+  // contorno no mundo, no sentido direita → frente → esquerda → fundo
+  const p = [];
+  if (I.forma === 'circ'){ const r = I.w/2; for (let k = 0; k < 56; k++){ const a = -Math.PI/2 + k/56*6.2832; p.push([I.cx + r*Math.cos(a), I.cy + r*Math.sin(a)]); } }
+  else { const r = I.forma === 'oct' ? 24 : 13, n = I.forma === 'oct' ? 1 : 5;
+    for (const [ox, oy, a0] of [[I.x1 - r, I.y0 + r, -Math.PI/2], [I.x1 - r, I.y1 - r, 0], [I.x0 + r, I.y1 - r, Math.PI/2], [I.x0 + r, I.y0 + r, Math.PI]])
+      for (let k = 0; k <= n; k++){ const a = a0 + k/n*Math.PI/2; p.push([ox + r*Math.cos(a), oy + r*Math.sin(a)]); } }
+  I.topo = p.map(q => pt(q[0], q[1], I.z));
+  I.laje = faces(I.topo, ESP); I.frente = I.laje.ponta;
+  // quilha: um bloco menor por baixo da laje; a altura compensa o recuo, para sobrar sempre a mesma faixa à vista
+  I.quilha = faces(p.map(q => pt(I.cx + (q[0] - I.cx)*.8, I.cy + (q[1] - I.cy)*.8, I.z - ESP)), 10 + (I.w + I.d)*.05);
+  I.corQuilha = [escuro(I.pal.l1, .3), escuro(I.pal.l2, .3)];
+  I.fixos = []; I.vivos = []; I.escadas = []; I.figBase = I.figCena = null;
+  if (!I.deco){
+    const itens = NOS.filter(x => x.g === I.id && x.t === 'item');
+    I.tarefas = itens.filter(x => x.e === 'construcao' || x.e === 'travado');
+    I.feitosItens = itens.filter(x => x.e === 'rodando' || x.e === 'concluido');
+    I.notas = itens.filter(x => x.e === 'nota');
+    I.feitosLog = FEITOS[I.id] || [];
+    if (I.id === 'acervo'){ I.tarefas = HOJE.map(id => porId.get(id)); I.ehHoje = true; }
+    I.nFeito = I.feitosItens.length + I.feitosLog.length;
+    I.urgente = I.tarefas.some(x => x.u);
+    I.gente = Object.keys(ONDE).filter(q => ONDE[q].sala === I.id);
+  }
+}
+
+/* ---------- tela e câmera ---------- */
+const palco = $('#palco'), cv = $('#cena'), tela = cv.getContext('2d'), camadaRot = $('#rotulos');
+let ctx = tela, W = 0, H = 0, dpr = 1; // ctx: onde as primitivas desenham agora (a tela, ou uma figura sendo feita)
+const vista = {z:1, x:0, y:0}, alvo = {z:1, x:0, y:0};
+function mede(){ dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); ceuFeito = false; }
+const LIM = (() => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+  for (const I of ILHAS) for (const q of I.topo){ a = Math.min(a, q[0]); b = Math.max(b, q[0]); c = Math.min(c, q[1]); d = Math.max(d, q[1]); }
+  return {x0: a - 20, x1: b + 20, y0: c - 150, y1: d + ESP + 46}; })();
+const painel = $('#painel');
+const painelAberto = () => painel.classList.contains('aberto');
+function livre(){
+  const largo = W > 860;
+  return {x0: 0, x1: largo && painelAberto() ? W - 396 : W, y0: largo ? 70 : 56, y1: largo ? H - 66 : painelAberto() ? H*.44 : H - 128};
+}
+function zCabe(){ const a = livre(); return Math.min((a.x1 - a.x0 - 12)/(LIM.x1 - LIM.x0), (a.y1 - a.y0 - 6)/(LIM.y1 - LIM.y0)); }
+function ajusta(){ const a = livre(), z = zCabe(); alvo.z = z;
+  alvo.x = (a.x0 + a.x1)/2 - (LIM.x0 + LIM.x1)/2*z; alvo.y = (a.y0 + a.y1)/2 - (LIM.y0 + LIM.y1)/2*z; }
+function centra(lx, ly, zMin){ const a = livre(), z = Math.max(alvo.z, zMin || 0); alvo.z = z; alvo.x = (a.x0 + a.x1)/2 - lx*z; alvo.y = (a.y0 + a.y1)/2 - ly*z; }
+function zoomEm(px, py, fator){
+  segue = null;
+  const z0 = alvo.z, z1 = limita(z0*fator, .25, 6), lx = (px - alvo.x)/z0, ly = (py - alvo.y)/z0;
+  alvo.z = z1; alvo.x = px - lx*z1; alvo.y = py - ly*z1;
+}
+
+/* ---------- primitivas de desenho (tudo em coordenadas do mundo) ---------- */
+// Combinado: o traço fica sempre em TINTA, com 1,1 de largura; quem muda devolve.
+function estilo(){ ctx.lineWidth = 1.1; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = TINTA; }
+function linha(pts){ for (let k = 0; k < pts.length; k++) k ? ctx.lineTo(pts[k][0], pts[k][1]) : ctx.moveTo(pts[k][0], pts[k][1]); }
+function caminho(pts){ ctx.beginPath(); linha(pts); ctx.closePath(); }
+function poligono(pts, cor, traco){ caminho(pts); if (cor){ ctx.fillStyle = cor; ctx.fill(); }
+  if (traco !== null){ if (traco) ctx.strokeStyle = traco; ctx.stroke(); if (traco) ctx.strokeStyle = TINTA; } }
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function disco(x, y, r, cor, traco){ ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = cor; ctx.fill(); if (traco) ctx.stroke(); }
+function anel(x, y, rx, ry){ const p = []; for (let k = 0; k <= 26; k++) p.push([x + rx*Math.cos(k/26*6.2832), y + ry*Math.sin(k/26*6.2832)]); return p; }
+// tubo de neon: halo em dois traços largos, a cor e um miolo branco (sem shadowBlur, que não acompanha o zoom)
+function neon(linhas, cor, larg){
+  ctx.beginPath(); for (const p of linhas) linha(p);
+  ctx.strokeStyle = cor;
+  for (const [l, a] of [[6.5, .13], [3.2, .3], [1, 1]]){ ctx.globalAlpha = a; ctx.lineWidth = larg*l; ctx.stroke(); }
+  ctx.globalAlpha = .8; ctx.strokeStyle = '#fff'; ctx.lineWidth = larg*.36; ctx.stroke();
+  ctx.globalAlpha = 1; ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA;
+}
+function clarao(x, y, r, cor, a){ const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, alfa(cor, a)); g.addColorStop(1, alfa(cor, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2*r, 2*r); }
+function caixa(x, y, z, w, d, h, c){ // c = [topo, face esquerda (+y), face direita (+x)]
+  const B = pt(x + w, y, z), C = pt(x + w, y + d, z), D = pt(x, y + d, z);
+  const A2 = pt(x, y, z + h), B2 = pt(x + w, y, z + h), C2 = pt(x + w, y + d, z + h), D2 = pt(x, y + d, z + h);
+  poligono([D, C, C2, D2], c[1]); poligono([C, B, B2, C2], c[2]); poligono([A2, B2, C2, D2], c[0]);
+  if (h >= 8){ // escurece o pé das faces, para a caixa pesar no chão
+    const g = ctx.createLinearGradient(0, C2[1], 0, C[1]); g.addColorStop(.3, 'rgba(31,42,77,0)'); g.addColorStop(1, 'rgba(31,42,77,.17)');
+    caminho([D, C, B, B2, C2, D2]); ctx.fillStyle = g; ctx.fill(); }
+}
+// A luz vem da esquerda: a sombra cai curta para o lado +x, onde só há coisa que é pintada depois.
+function sombraDe(x, y, z, w, d, h){ const c = Math.min(13, 3 + h*.3);
+  poligono([pt(x + w, y, z), pt(x + w + c, y + c*.3, z), pt(x + w + c, y + d + c*.3, z), pt(x + c, y + d + c*.3, z), pt(x, y + d, z), pt(x + w, y + d, z)], 'rgba(31,42,77,.14)', null); }
+function movel(x, y, z, w, d, h, c){ sombraDe(x, y, z, w, d, h); caixa(x, y, z, w, d, h, c); }
+function cilindro(x, y, z, r, h, c){ // c = [topo, lado]
+  const [sx, sy] = pt(x, y, z), rx = r*1.414, ry = r*.707;
+  ctx.beginPath(); ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI); ctx.lineTo(sx - rx, sy - h); ctx.ellipse(sx, sy - h, rx, ry, 0, Math.PI, 0, true); ctx.closePath();
+  ctx.fillStyle = c[1]; ctx.fill();
+  if (h >= 4){ const g = ctx.createLinearGradient(sx - rx, 0, sx + rx, 0); g.addColorStop(0, 'rgba(255,255,255,.3)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(31,42,77,.2)'); ctx.fillStyle = g; ctx.fill(); }
+  ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(sx, sy - h, rx, ry, 0, 0, 6.2832); ctx.fillStyle = c[0]; ctx.fill(); ctx.stroke();
+}
+function sombra(sx, sy, r){ ctx.fillStyle = 'rgba(31,42,77,.15)'; ctx.beginPath(); ctx.ellipse(sx, sy, r, r*.5, 0, 0, 6.2832); ctx.fill(); }
+// painel em pé entre dois pontos da tela (os cantos de cima); f recebe largura e altura e desenha de pé, da esquerda para a direita
+function emPe(a, b, w, h, f){ ctx.save(); ctx.transform((b[0] - a[0])/w, (b[1] - a[1])/w, 0, 1, a[0], a[1]); f(w, h); ctx.restore(); }
+const painelX = (xa, xb, y, z0, z1, f) => emPe(pt(xa, y, z1), pt(xb, y, z1), xb - xa, z1 - z0, f); // no plano y = const (corre ao longo de x)
+const painelY = (ya, yb, x, z0, z1, f) => emPe(pt(x, yb, z1), pt(x, ya, z1), yb - ya, z1 - z0, f); // no plano x = const (corre ao longo de y)
+function ecra(w, h, cor, f){ // tela acesa: moldura escura, fundo em degradê e um reflexo
+  rr(0, 0, w, h, 2); ctx.fillStyle = '#222b49'; ctx.fill(); ctx.stroke();
+  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, cor[0]); g.addColorStop(1, cor[1]); ctx.fillStyle = g; ctx.fillRect(1.5, 1.5, w - 3, h - 3);
+  if (f) f(w, h);
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; caminho([[1.5, 1.5], [w*.5, 1.5], [w*.22, h - 1.5], [1.5, h - 1.5]]); ctx.fill();
+}
+function poste(x, y, z, h, cor){ const a = pt(x, y, z); ctx.strokeStyle = cor || TINTA; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(a[0], a[1] - h); ctx.stroke(); ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA; }
+
+/* ---------- figuras: o que não se mexe é desenhado uma vez e depois só copiado ---------- */
+// Contorno traçado a cada quadro custa caro (medido no Chrome: 6 quadros por segundo desenhando tudo ao vivo).
+// Cada ilha guarda duas figuras, a base (luz, plataforma e escadas) e a cena (os objetos fixos); a pessoa parada guarda a sua.
+// A figura é feita na escala da câmera e refeita quando o zoom assenta; enquanto ele anda, a velha é esticada.
+// Perto demais (acima de FIG_MAX) a figura ficaria enorme: aí se desenha ao vivo, e só o que está na tela.
+const FIG_MAX = 4, TELAS = new Set();
+let ESC = 1, assentou = true, refazer = 0; // escala da tela neste quadro; se o zoom parou; quantas figuras ainda se pode refazer neste quadro
+function fazFigura(f, cx, s, pinta){ // cx = [x0, y0, x1, y1], no mundo
+  const x = Math.floor(cx[0]*s)/s, y = Math.floor(cx[1]*s)/s, c = f ? f.c : document.createElement('canvas'), antes = ctx;
+  c.width = Math.ceil((cx[2] - x)*s); c.height = Math.ceil((cx[3] - y)*s); TELAS.add(c);
+  ctx = c.getContext('2d');
+  try { ctx.setTransform(s, 0, 0, s, -x*s, -y*s); estilo(); pinta(); } finally { ctx = antes; }
+  return {c, s, x, y, w: c.width/s, h: c.height/s};
+}
+function larga(dona, chave){ const f = dona[chave]; if (f){ f.c.width = f.c.height = 0; TELAS.delete(f.c); dona[chave] = null; } }
+// Carimba a figura dona[chave] em (ox, oy), fazendo ou refazendo se for o caso. Sem figura, pinta ao vivo.
+function carimba(dona, chave, cx, pinta, ox = 0, oy = 0){
+  let f = dona[chave];
+  if (!f || f.s !== ESC){
+    if (ESC > FIG_MAX){ if (assentou){ larga(dona, chave); f = null; } }
+    else if (!f || (assentou && refazer-- > 0)) f = dona[chave] = fazFigura(f, cx, ESC, pinta);
+  }
+  if (f) ctx.drawImage(f.c, Math.round((ox + f.x)*ESC)/ESC, Math.round((oy + f.y)*ESC)/ESC, f.w, f.h); // no pixel certo, para não borrar
+  else { ctx.save(); ctx.translate(ox, oy); pinta(); ctx.restore(); }
+}
+
+/* ---------- peças que se repetem ---------- */
+const MAD = ['#f7d3a0', '#d6a063', '#b58046'], CINZA = ['#f4f7fc', '#cbd4e6', '#aab5cc'], ESCURO = ['#5d6a8c', '#3d4969', '#2a3350'], BRANCO = ['#ffffff', '#e3e9f5', '#c9d3e8'];
+const CIANO = '#19e6ff', MAGENTA = '#ff3df0', LIMA = '#b6f500', AMBAR = '#ffc233', VIOLETA = '#9a6bff', CORAL = '#ff6f59', VERDE = '#17b890', AZUL = '#3b82f6', LUZ = '#ffe3a1';
+function arvore(x, y, z, s, tons){ const [sx, sy] = pt(x, y, z), c = tons || ['#dcf985', '#8fdc4e', '#49a83b'];
+  sombra(sx + 5*s, sy + 1.5*s, 13*s);
+  ctx.fillStyle = '#b5623f'; rr(sx - 2.3*s, sy - 14*s, 4.6*s, 14*s, 1.5*s); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx, sy - 52*s);
+  ctx.bezierCurveTo(sx + 18*s, sy - 44*s, sx + 22*s, sy - 15*s, sx + 6*s, sy - 9.5*s);
+  ctx.bezierCurveTo(sx + 2*s, sy - 7.5*s, sx - 2*s, sy - 7.5*s, sx - 6*s, sy - 9.5*s);
+  ctx.bezierCurveTo(sx - 22*s, sy - 15*s, sx - 18*s, sy - 44*s, sx, sy - 52*s);
+  const g = ctx.createLinearGradient(sx - 14*s, sy - 48*s, sx + 13*s, sy - 10*s); g.addColorStop(0, c[0]); g.addColorStop(.55, c[1]); g.addColorStop(1, c[2]);
+  ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.beginPath(); ctx.ellipse(sx - 6*s, sy - 33*s, 3*s, 8*s, .3, 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = alfa(c[2], .75); ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(sx, sy - 11*s); ctx.quadraticCurveTo(sx + s, sy - 24*s, sx + 6*s, sy - 31*s); ctx.moveTo(sx + .8*s, sy - 19*s); ctx.lineTo(sx - 5*s, sy - 25*s); ctx.stroke();
+  ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA;
+}
+function pinheiro(x, y, z, s){ const a = pt(x, y, z); sombra(a[0] + 3*s, a[1] + s, 8*s);
+  ctx.fillStyle = '#8a5a3c'; ctx.fillRect(a[0] - 1.6*s, a[1] - 6*s, 3.2*s, 6*s); ctx.strokeRect(a[0] - 1.6*s, a[1] - 6*s, 3.2*s, 6*s);
+  for (let k = 0; k < 3; k++){ const topo = a[1] - (34 - k*4)*s, base = a[1] - (19 - k*6.5)*s, l = (6 + k*2.6)*s;
+    caminho([[a[0], topo], [a[0] + l, base], [a[0] - l, base]]); ctx.fillStyle = k % 2 ? '#35a86b' : '#2a8f58'; ctx.fill(); ctx.stroke();
+    caminho([[a[0], topo], [a[0] + l, base], [a[0] + l*.2, base]]); ctx.fillStyle = 'rgba(31,42,77,.16)'; ctx.fill(); }
+}
+function vaso(x, y, z, s = 1){ const [sx, sy] = pt(x, y, z);
+  sombra(sx + 3*s, sy + s, 7*s);
+  cilindro(x, y, z, 3.2*s, 5.5*s, ['#ffb38a', '#e0683f']); cilindro(x, y, z + 5.5*s, 3.9*s, 1.4*s, ['#7a4a2e', '#f08a5d']);
+  for (const [a, l, c] of [[-1.05, 9, '#1fa866'], [1.05, 9, '#1fa866'], [-.5, 12, '#2fc47c'], [.5, 12, '#2fc47c'], [0, 13.5, '#5ee39a']]){
+    ctx.save(); ctx.translate(sx, sy - 7*s); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(3.4*s, -l*s*.55, 0, -l*s); ctx.quadraticCurveTo(-3.4*s, -l*s*.55, 0, 0);
+    ctx.fillStyle = c; ctx.fill(); ctx.stroke(); ctx.restore(); }
+}
+function mesa(x, y, z, w = 30){ // escrivaninha com monitor, teclado e caneca; quem senta fica do lado +y
+  sombraDe(x, y, z, w, 15, 10);
+  caixa(x + 1, y + 1, z, 2, 13, 8, ESCURO); caixa(x + w - 3, y + 1, z, 2, 13, 8, ESCURO);
+  caixa(x, y, z + 8, w, 15, 2, MAD);
+  caixa(x + w/2 - 1.5, y + 3, z + 10, 3, 2, 3, ESCURO);
+  painelX(x + w/2 - 8, x + w/2 + 8, y + 5, z + 12, z + 23, (a, b) => ecra(a, b, ['#2b3bd6', '#8a3df0'], () => {
+    ctx.fillStyle = CIANO; ctx.fillRect(3, 3, 6, 1.3); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(3, 5.3, 9, 1); ctx.fillRect(3, 7.1, 7, 1); ctx.fillStyle = LIMA; ctx.fillRect(11, 3, 2, 1.3); }));
+  caixa(x + w/2 - 5.5, y + 8.5, z + 10, 11, 4, .8, CINZA);
+  cilindro(x + w - 5, y + 9.5, z + 10, 1.5, 2.8, ['#5b3a22', '#ffffff']);
+}
+function cadeira(x, y, z, cor){ // de costas para quem olha: o encosto fica do lado +y
+  const c = tres(cor), a = pt(x + 4.5, y + 4.5, z); sombra(a[0] + 2, a[1] + .5, 7);
+  cilindro(x + 4.5, y + 4.5, z, 3.6, 1, [ESCURO[0], ESCURO[2]]); poste(x + 4.5, y + 4.5, z + 1, 5, ESCURO[2]);
+  caixa(x, y, z + 6, 9, 9, 2, c); caixa(x, y + 7.4, z + 8, 9, 1.6, 9, c);
+}
+function banqueta(x, y, z, cor){ const a = pt(x, y, z); sombra(a[0] + 1.5, a[1] + .5, 5);
+  cilindro(x, y, z, 2.6, .8, [ESCURO[0], ESCURO[2]]); poste(x, y, z + .8, 5, ESCURO[2]); cilindro(x, y, z + 5.6, 3.7, 1.8, [claro(cor, .3), cor]); }
+function pufe(x, y, z, cor){ const a = pt(x, y, z); sombra(a[0] + 3, a[1] + 1, 12);
+  cilindro(x, y, z, 7.6, 6, [claro(cor, .35), cor]); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(a[0] - 3, a[1] - 7, 3.6, 1.5, -.2, 0, 6.2832); ctx.fill(); }
+function sofa(x, y, z, w, cor){ const c = tres(cor), e = tres(escuro(cor, .12)); // encosto no fundo, assento virado para +y
+  sombraDe(x, y, z, w, 12, 9);
+  caixa(x, y, z, w, 12, 5, c); caixa(x, y, z + 5, w, 3.4, 8, e); caixa(x, y + 3.4, z + 5, 3, 8.6, 4, e); caixa(x + w - 3, y + 3.4, z + 5, 3, 8.6, 4, e);
+  const a = pt(x + w/2, y + 12, z + 5), b = pt(x + w/2, y + 3.4, z + 5); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+}
+function servidor(x, y, z){ movel(x, y, z, 13, 13, 31, ['#6a7799', '#3d4969', '#2a3350']);
+  painelX(x, x + 13, y + 13, z, z + 31, w => { ctx.fillStyle = '#1b2340'; for (let q = 0; q < 5; q++){ rr(1.5, 3.4 + q*5.4, w - 3, 3.6, 1); ctx.fill(); } });
+  neon([[pt(x, y + 13, z + 1.2), pt(x + 13, y + 13, z + 1.2), pt(x + 13, y, z + 1.2)]], CIANO, .8); }
+function servidorLuzes(x, y, z, t, k){ painelX(x, x + 13, y + 13, z, z + 31, () => { for (let q = 0; q < 5; q++){
+  ctx.fillStyle = reduzMov || ((t*3 + q*1.7 + k) | 0) % 3 ? '#5dffb0' : '#1f7a51'; ctx.fillRect(2.6, 4.5 + q*5.4, 1.6, 1.4);
+  ctx.fillStyle = reduzMov || ((t*2 + q*2.3 + k) | 0) % 4 ? CIANO : '#225f7a'; ctx.fillRect(5.4, 4.5 + q*5.4, 4.6, 1.4); } }); }
+function tripe(x, y, z){ const [sx, sy] = pt(x, y, z); sombra(sx + 2, sy + .5, 7);
+  ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx, sy - 17); ctx.lineTo(sx - 6.5, sy); ctx.moveTo(sx, sy - 17); ctx.lineTo(sx + 6.5, sy); ctx.moveTo(sx, sy - 17); ctx.lineTo(sx, sy + 3); ctx.stroke(); ctx.lineWidth = 1.1;
+  ctx.fillStyle = '#3d4969'; rr(sx - 6.5, sy - 26, 13, 9, 2.2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#2a3350'; rr(sx - 2, sy - 28.6, 6, 3, 1); ctx.fill(); ctx.stroke();
+  disco(sx - 6.5, sy - 21.5, 3, '#1b2340', true); disco(sx - 6.5, sy - 21.5, 1.5, CIANO); }
+function tripeLuz(x, y, z, t){ if (reduzMov || (t*1.4 | 0) % 2){ const [sx, sy] = pt(x, y, z); ctx.fillStyle = '#ff3b4e'; ctx.fillRect(sx + 3, sy - 24.6, 2.2, 2.2); } }
+function lampiao(x, y, z, h, cor = LUZ){ const [sx, sy] = pt(x, y, z); sombra(sx + 2, sy + .5, 4.5);
+  cilindro(x, y, z, 1.7, 2, [ESCURO[0], ESCURO[2]]); poste(x, y, z + 2, h - 2, ESCURO[2]);
+  clarao(sx, sy - h - 2, 17, cor, .6); disco(sx, sy - h - 2, 3.5, cor, true); disco(sx - 1.1, sy - h - 3.1, 1.1, 'rgba(255,255,255,.8)'); }
+function refletor(x, y, z, cor){ const [sx, sy] = pt(x, y, z); sombra(sx + 2, sy + .5, 6); // softbox de estúdio, aceso
+  ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(sx, sy - 10); ctx.lineTo(sx - 5, sy); ctx.moveTo(sx, sy - 10); ctx.lineTo(sx + 5, sy); ctx.stroke(); ctx.lineWidth = 1.1; poste(x, y, z + 8, 22, ESCURO[2]);
+  clarao(sx + 5, sy - 32, 22, cor, .75);
+  poligono([[sx - 5, sy - 38], [sx + 2, sy - 40], [sx + 2, sy - 25], [sx - 5, sy - 27]], '#3d4969');
+  poligono([[sx + 2, sy - 40], [sx + 11, sy - 43], [sx + 11, sy - 20], [sx + 2, sy - 25]], cor);
+  ctx.strokeStyle = 'rgba(31,42,77,.25)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(sx + 6.5, sy - 41.5); ctx.lineTo(sx + 6.5, sy - 22.5); ctx.moveTo(sx + 2, sy - 32.5); ctx.lineTo(sx + 11, sy - 31.5); ctx.stroke(); estilo(); }
+
+/* ---------- objetos de cena: cada tema põe os seus na ilha da vez ---------- */
+// add: objeto fixo, entra na figura da ilha. vivo: objeto que se mexe, pintado a cada quadro por cima do que é fixo
+// na mesma ilha; por isso leva pouco traço (retângulo cheio é barato, contorno não). chao: o piso próprio do tema.
+// Os dois são pintados do fundo para a frente, pela soma x + y do ponto dado.
+let daVez = null;
+const add = (x, y, f) => daVez.fixos.push({k: x + y, f});
+const vivo = (x, y, f) => daVez.vivos.push({k: x + y, f});
+const chao = f => { daVez.chao = f; };
+const quads = []; // áreas clicáveis dos quadros
+
+function quadroDe(I, tipo, w, h){
+  const t = tipo === 't', n = t ? I.tarefas.length : I.nFeito;
+  ctx.fillStyle = 'rgba(31,42,77,.2)'; rr(1.8, 2, w, h, 3); ctx.fill();
+  rr(0, 0, w, h, 3); ctx.fillStyle = t ? '#fffaf0' : '#f1fff8'; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.fillStyle = t ? AMBAR : VERDE; ctx.fillRect(0, 0, w, 9.6); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 0, w, 3.2); ctx.restore();
+  rr(0, 0, w, h, 3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 9.6); ctx.lineTo(w, 9.6); ctx.stroke();
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillStyle = t ? TINTA : '#fff'; ctx.font = '800 6.4px system-ui,sans-serif'; ctx.fillText(t ? (I.ehHoje ? 'HOJE' : 'TAREFAS') : 'FEITO', 3.5, 5.3);
+  ctx.fillStyle = TINTA; ctx.font = '800 17px system-ui,sans-serif'; ctx.fillText(String(n), 4, h/2 + 6);
+  const x0 = n > 9 ? 26 : 17, cols = Math.max(1, Math.floor((w - x0 - 3)/7.5));
+  ctx.lineWidth = .7;
+  for (let k = 0; k < Math.min(n, cols*3); k++){
+    const x = x0 + (k % cols)*7.5, y = 12.6 + Math.floor(k/cols)*7.2;
+    ctx.fillStyle = t ? (I.tarefas[k].e === 'travado' ? '#ff8c96' : '#ffd86b') : '#9df0c4';
+    rr(x, y, 6, 5.6, 1.2); ctx.fill(); ctx.stroke();
+    if (t){ ctx.fillStyle = 'rgba(31,42,77,.35)'; ctx.fillRect(x + 1.2, y + 1.5, 3.6, .8); ctx.fillRect(x + 1.2, y + 3.1, 2.4, .8); }
+    else { ctx.strokeStyle = '#11795e'; ctx.beginPath(); ctx.moveTo(x + 1.5, y + 3); ctx.lineTo(x + 2.7, y + 4.1); ctx.lineTo(x + 4.6, y + 1.7); ctx.stroke(); ctx.strokeStyle = TINTA; }
+  }
+  ctx.lineWidth = 1.1;
+}
+function montaQuadros(I){
+  const z = I.z, z0 = z + 13, z1 = z + 46, q0 = I.q0 || .30, q1 = I.q1 || .84;
+  const ya = I.y0 + I.d*q0, yb = I.y0 + I.d*q1, xq = I.x0 + 4;
+  add(xq, ya, () => {
+    poste(xq, ya + 4, z, 14, ESCURO[2]); poste(xq, yb - 4, z, 14, ESCURO[2]);
+    neon([[pt(xq, yb - 3, z0 - 1.6), pt(xq, ya + 3, z0 - 1.6)]], AMBAR, .9);
+    painelY(ya, yb, xq, z0, z1, (w, h) => quadroDe(I, 't', w, h));
+  });
+  if (I.urgente) vivo(xq, yb, t => { const a = pt(xq, yb - 2, z1 + 9), p = reduzMov ? 0 : .5 + .5*Math.sin(t*4);
+    disco(a[0], a[1], 7.5 + p*3.5, `rgba(255,59,78,${.3 - p*.2})`); disco(a[0], a[1], 6.4, '#ff3b4e');
+    ctx.fillStyle = '#fff'; ctx.font = '800 9.5px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', a[0], a[1] + .5); });
+  quads.push({I, foco:'tarefas', p:[pt(xq, yb, z1), pt(xq, ya, z1), pt(xq, ya, z0), pt(xq, yb, z0)]});
+  const xa = I.x0 + I.w*q0, xb = I.x0 + I.w*q1, yq = I.y0 + 4;
+  add(xa, yq, () => { poste(xa + 4, yq, z, 14, ESCURO[2]); poste(xb - 4, yq, z, 14, ESCURO[2]);
+    neon([[pt(xa + 3, yq, z0 - 1.6), pt(xb - 3, yq, z0 - 1.6)]], '#00ffb7', .9);
+    painelX(xa, xb, yq, z0, z1, (w, h) => quadroDe(I, 'f', w, h)); });
+  quads.push({I, foco:'feito', p:[pt(xa, yq, z1), pt(xb, yq, z1), pt(xb, yq, z0), pt(xa, yq, z0)]});
+}
+
+/* ---------- a sede: um prédio de fachada em curva ---------- */
+// A fachada é um arco voltado para quem olha, com centro em (fx, fy): alas em curva, corpo central com o portal, cúpula atrás.
+const SEDE_R = 62, SEDE_F = 16, SEDE_ALT = 64, SEDE_TOPO = 132; // raio da fachada, fundo das alas, altura da cornija e do alto da cúpula
+const PEDRA = '#f7eedb', PEDRA2 = '#e7d8bb', FRISO = '#fffaf0', SOMBRA = '#b9a582', ARDOSIA = '#4b536b', ARDOSIA2 = '#5f6883', VIDRO = '#3a4460';
+const noArco = (fx, fy, g, r) => { const a = (g - 135)*Math.PI/180; return [fx + r*Math.cos(a), fy + r*Math.sin(a)]; };
+function sede(fx, fy, z){
+  const R = SEDE_R, ALT = SEDE_ALT, Rc = R - 6, AC = 70; // Rc, AC: o corpo central avança e sobe um pouco mais
+  const em = (g, r, zz) => { const p = noArco(fx, fy, g, r); return pt(p[0], p[1], z + zz); };
+  const faixa = (g0, g1, r, zz) => { const p = []; for (let q = 0; q <= 10; q++) p.push(em(g0 + (g1 - g0)*q/10, r, zz)); return p; };
+  const trecho = (g0, g1, r, h, f) => emPe(em(g0, r, h), em(g1, r, h), 2*r*Math.sin((g1 - g0)*Math.PI/360), h, f); // um trecho reto da fachada, do chão até h
+  const arco = (cx, base, l, h, cor) => { ctx.beginPath(); ctx.moveTo(cx - l/2, base); ctx.lineTo(cx - l/2, base - h + l/2); ctx.arc(cx, base - h + l/2, l/2, Math.PI, 0); ctx.lineTo(cx + l/2, base); ctx.closePath(); ctx.fillStyle = cor; ctx.fill(); ctx.stroke(); };
+  const fino = l => { ctx.lineWidth = l; ctx.strokeStyle = SOMBRA; }, grosso = () => { ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA; };
+  poligono(faixa(-38, 38, R, 0).concat(faixa(-38, 38, R - 7, 0).reverse()), 'rgba(31,42,77,.1)', null); // sombra ao pé da fachada
+  // alas: terraço, empenas e a mansarda de ardósia com os óculos
+  poligono(faixa(-38, 38, R + SEDE_F, ALT + 7).concat(faixa(-38, 38, R + 5, ALT + 7).reverse()), ARDOSIA);
+  for (const [s, c] of [[-38, PEDRA], [38, PEDRA2]]){
+    poligono([em(s, R, 0), em(s, R + SEDE_F, 0), em(s, R + SEDE_F, ALT), em(s, R, ALT)], c);
+    poligono([em(s, R, ALT), em(s, R + SEDE_F, ALT), em(s, R + SEDE_F, ALT + 7), em(s, R + 5, ALT + 7)], ARDOSIA); }
+  for (let k = 0; k < 8; k++){
+    const g0 = k < 4 ? -38 + k*7 : 10 + (k - 4)*7, o = em(g0 + 3.5, R + 2.6, ALT + 3.6);
+    poligono([em(g0, R, ALT), em(g0 + 7, R, ALT), em(g0 + 7, R + 5, ALT + 7), em(g0, R + 5, ALT + 7)], ARDOSIA2);
+    disco(o[0], o[1], 1.9, PEDRA, true); disco(o[0], o[1], .9, VIDRO);
+    trecho(g0, g0 + 7, R, ALT, (w, h) => { const m = w/2 + .5;
+      ctx.fillStyle = PEDRA; ctx.fillRect(-.2, 0, w + .4, h);
+      ctx.fillStyle = '#9b9486'; ctx.fillRect(-.2, h - 6, w + .4, 6);                                              // embasamento
+      fino(.45); ctx.beginPath(); for (const y of [h - 10, h - 14, h - 18]){ ctx.moveTo(0, y); ctx.lineTo(w, y); } ctx.stroke(); // térreo rusticado
+      arco(m, h - 7, 3.9, 12.5, k % 3 ? LUZ : VIDRO);
+      ctx.fillStyle = FRISO; ctx.fillRect(-.2, h - 23, w + .4, 1.7); ctx.fillRect(-.2, 18, w + .4, 1.6); ctx.fillRect(-.2, 3, w + .4, 2.6); // cimalhas
+      ctx.fillStyle = k % 4 === 1 ? VIDRO : LUZ; ctx.fillRect(m - 1.8, 24, 3.6, 13.5); ctx.strokeRect(m - 1.8, 24, 3.6, 13.5);     // janela do andar nobre
+      ctx.beginPath(); ctx.moveTo(m - 2.6, 23.4); ctx.lineTo(m, 21.2); ctx.lineTo(m + 2.6, 23.4); ctx.stroke();
+      ctx.fillStyle = PEDRA2; ctx.fillRect(m - 2.6, 37.5, 5.2, 1.6); ctx.strokeRect(m - 2.6, 37.5, 5.2, 1.6);                    // sacada
+      ctx.fillStyle = k % 2 ? LUZ : VIDRO; ctx.fillRect(m - 1.3, 8.4, 2.6, 5.6); ctx.strokeRect(m - 1.3, 8.4, 2.6, 5.6);          // ático
+      ctx.fillStyle = PEDRA2; ctx.fillRect(0, 5.6, 1.3, h - 28.6); ctx.fillStyle = FRISO; ctx.fillRect(-.3, 5.6, 1.9, 1.4);       // pilastra
+      ctx.fillStyle = `rgba(60,40,10,${(.2 - (g0 + 38)*.0026).toFixed(3)})`; ctx.fillRect(-.2, 0, w + .4, h);                    // a ala da esquerda fica na sombra
+      grosso(); });
+  }
+  for (const [a, b] of [[-38, -10], [10, 38]]) for (const zz of [0, ALT]){ ctx.beginPath(); linha(faixa(a, b, R, zz)); ctx.stroke(); }
+  // cúpula: tambor com janelas, calota de ardósia, lanterna e remate
+  const c = noArco(fx, fy, 0, R + 9), [sx, sy] = pt(c[0], c[1], z + ALT + 5), by = sy - 9;
+  cilindro(c[0], c[1], z + ALT + 5, 13, 9, [PEDRA2, PEDRA]);
+  ctx.lineWidth = .5; for (let q = 0; q < 5; q++){ const a = Math.PI*(.2 + q*.15), x = sx + 18.4*Math.cos(a), y = sy + 9.2*Math.sin(a); ctx.fillStyle = LUZ; ctx.fillRect(x - 1.1, y - 7.4, 2.2, 4.6); ctx.strokeRect(x - 1.1, y - 7.4, 2.2, 4.6); }
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.ellipse(sx, by, 18.4, 9.2, 0, 0, Math.PI); ctx.bezierCurveTo(sx - 18.4, by - 17, sx - 10, by - 25, sx, by - 25); ctx.bezierCurveTo(sx + 10, by - 25, sx + 18.4, by - 17, sx + 18.4, by); ctx.closePath();
+  const g = ctx.createLinearGradient(sx - 18, 0, sx + 18, 0); g.addColorStop(0, ARDOSIA2); g.addColorStop(.5, ARDOSIA); g.addColorStop(1, '#343b52');
+  ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = .7;
+  for (const d of [-12, -5, 3, 11]){ ctx.beginPath(); ctx.moveTo(sx + d*.3, by - 24.5); ctx.quadraticCurveTo(sx + d*1.2, by - 14, sx + d*1.25, by + 9.2*Math.sqrt(1 - (d*1.25/18.4)**2)); ctx.stroke(); }
+  grosso();
+  ctx.fillStyle = PEDRA; rr(sx - 5.5, by - 35, 11, 11, 1.6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = LUZ; for (const d of [-3.6, -.9, 1.8]) ctx.fillRect(sx + d, by - 32.6, 1.8, 6.6);
+  ctx.beginPath(); ctx.moveTo(sx - 7, by - 35); ctx.quadraticCurveTo(sx - 5.5, by - 43, sx, by - 44); ctx.quadraticCurveTo(sx + 5.5, by - 43, sx + 7, by - 35); ctx.closePath(); ctx.fillStyle = ARDOSIA; ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(sx, by - 44); ctx.lineTo(sx, by - 51); ctx.stroke(); ctx.lineWidth = 1.1; disco(sx, by - 52, 1.7, '#ffd15c', true);
+  // corpo central: portal em arco, sacada, colunas e o frontão curvo
+  poligono(faixa(-11, 11, Rc, AC).concat(faixa(-11, 11, R + 4, AC).reverse()), PEDRA2);
+  poligono([em(-11, Rc, 0), em(-11, R, 0), em(-11, R, AC), em(-11, Rc, AC)], PEDRA); poligono([em(11, Rc, 0), em(11, R, 0), em(11, R, AC), em(11, Rc, AC)], PEDRA2);
+  trecho(-11, 11, Rc, AC, (w, h) => { const m = w/2;
+    ctx.fillStyle = FRISO; ctx.fillRect(0, 0, w, h); ctx.strokeRect(0, 0, w, h);
+    ctx.fillStyle = '#9b9486'; ctx.fillRect(.5, h - 5.5, w - 1, 5);
+    fino(.5); ctx.beginPath(); for (const y of [h - 10, h - 15, h - 20, h - 25]){ ctx.moveTo(.6, y); ctx.lineTo(w - .6, y); } ctx.stroke();
+    ctx.lineWidth = .8; ctx.strokeStyle = TINTA;
+    arco(m, h, 13, 27, PEDRA2); arco(m, h, 9.4, 24, VIDRO);
+    ctx.strokeStyle = LUZ; ctx.lineWidth = .55; ctx.beginPath(); for (const d of [-3.1, -1.05, 1.05, 3.1]){ ctx.moveTo(m + d, h - .5); ctx.lineTo(m + d, h - 19); } ctx.moveTo(m - 4.6, h - 15); ctx.lineTo(m + 4.6, h - 15); ctx.stroke(); // a grade de ferro
+    ctx.beginPath(); ctx.arc(m, h - 19.3, 2.4, Math.PI, 0); ctx.stroke();
+    ctx.strokeStyle = TINTA; ctx.lineWidth = .7;
+    for (const [d, l] of [[-5.6, 2.8], [-2.1, 4.2], [2.8, 2.8]]){ ctx.fillStyle = LUZ; ctx.fillRect(m + d, 17.5, l, 19); ctx.strokeRect(m + d, 17.5, l, 19); }
+    for (const x of [1.3, 4.2, w - 6.5, w - 3.6]){ ctx.fillStyle = PEDRA; ctx.fillRect(x, 16.6, 2.3, 21.4); ctx.strokeRect(x, 16.6, 2.3, 21.4); ctx.fillStyle = FRISO; ctx.fillRect(x - .5, 15.2, 3.3, 1.8); ctx.fillRect(x - .5, 37.4, 3.3, 1.4); }
+    ctx.fillStyle = PEDRA; ctx.fillRect(m - 7, 35.2, 14, 3.8); ctx.strokeRect(m - 7, 35.2, 14, 3.8); for (let q = 0; q < 6; q++) ctx.strokeRect(m - 6.1 + q*2.2, 35.9, 1, 2.4);
+    ctx.fillStyle = PEDRA2; ctx.fillRect(-.7, 39.2, w + 1.4, 2.2); ctx.fillRect(-.7, 11.4, w + 1.4, 2.6);
+    rr(m - 5, 4, 10, 5, 1); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.1; ctx.fillStyle = FRISO; ctx.beginPath(); ctx.moveTo(.6, 0); ctx.quadraticCurveTo(m, -17, w - .6, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    fino(.8); ctx.beginPath(); ctx.moveTo(4, -.6); ctx.quadraticCurveTo(m, -11.5, w - 4, -.6); ctx.stroke();
+    grosso(); ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(m, -3.6, 2.4, 2.8, 0, 0, 6.2832); ctx.fillStyle = PEDRA2; ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.1; });
+  for (let k = 0; k < 3; k++){ const r0 = Rc - 1 - k*3.2, zt = 4.5 - k*1.5; // os degraus da entrada
+    poligono(faixa(-7.5, 7.5, r0, zt).concat(faixa(-7.5, 7.5, r0 - 3.2, zt).reverse()), '#f3ead6');
+    poligono(faixa(-7.5, 7.5, r0 - 3.2, zt).concat(faixa(-7.5, 7.5, r0 - 3.2, zt - 1.5).reverse()), '#cfc0a0'); }
+}
+function patio(fx, fy, z){ // o pátio redondo, que a fachada acompanha
+  const c = pt(fx, fy, z), r = SEDE_R - 2;
+  ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(1.414, .707);
+  disco(0, 0, r, 'rgba(255,248,230,.92)'); ctx.strokeStyle = 'rgba(185,165,130,.85)'; ctx.lineWidth = .9;
+  for (const q of [r, r*.66, r*.33]){ ctx.beginPath(); ctx.arc(0, 0, q, 0, 6.2832); ctx.stroke(); }
+  ctx.beginPath(); for (let k = 0; k < 16; k++){ const a = k/16*6.2832; ctx.moveTo(Math.cos(a)*r*.33, Math.sin(a)*r*.33); ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); } ctx.stroke();
+  disco(0, 0, r*.14, '#ffd98a', true);
+  ctx.restore();
+}
+
+/* ---------- o tema de cada ilha ---------- */
+// Regra de lugar: nenhum objeto fixo fica à frente das vagas das pessoas (u + v acima de 1,3), para quem está parado
+// poder ser carimbado por cima da cena. Os quadros ocupam as duas bordas do fundo; o canto do fundo (u, v abaixo de 0,3) é livre.
+const TEMAS = {
+  seo(I, X, Y, z){ // redação: estante com a lupa da busca, mesa, pilha de artigos e abajur
+    const ex = X(.07), ey = Y(.07), px = X(.76), py = Y(.28);
+    add(ex + 10, ey + 6, () => { movel(ex, ey, z, 32, 11, 42, MAD);
+      painelX(ex + 2, ex + 30, ey + 11, z + 3, z + 40, w => { const cs = [CORAL, AZUL, AMBAR, VERDE, VIOLETA, '#ef4d5a'];
+        for (let q = 0; q < 3; q++){ ctx.fillStyle = '#8a5a34'; ctx.fillRect(0, q*12.4, w, 11.2);
+          for (let k = 0; k < 6; k++){ const a = 6 + ((q*5 + k*3) % 4); ctx.fillStyle = cs[(q*2 + k) % 6]; ctx.fillRect(1.2 + k*4.5, q*12.4 + 11.2 - a, 3.4, a); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(1.2 + k*4.5, q*12.4 + 12.6 - a, 3.4, .9); } } });
+      vaso(ex + 25, ey + 5.5, z + 42, .62);
+      const l = pt(ex + 9, ey + 5.5, z + 63); poste(ex + 9, ey + 5.5, z + 42, 14, ESCURO[2]);
+      neon([anel(l[0], l[1], 6.5, 6.5), [[l[0] + 4.6, l[1] + 4.6], [l[0] + 9.5, l[1] + 9.5]]], CIANO, 1.3); });
+    add(X(.4) + 17, Y(.42) + 8, () => mesa(X(.4), Y(.42), z, 34));
+    add(X(.4) + 16, Y(.42) + 24, () => cadeira(X(.4) + 12, Y(.42) + 19, z, CORAL));
+    add(px + 6, py + 7, () => { sombraDe(px, py, z, 12, 14, 9); for (let k = 0; k < 5; k++) caixa(px + (k % 2), py + (k % 3)*.6, z + k*2.6, 11, 14, 2.2, BRANCO);
+      cilindro(px + 21, py + 4, z, 2.4, 6, ['#ffe9b0', AMBAR]); });
+    add(X(.93), Y(.14), () => lampiao(X(.93), Y(.14), z, 32));
+    add(X(.2), Y(.9), () => vaso(X(.2), Y(.9), z));
+  },
+  redes(I, X, Y, z){ // estúdio: celular gigante, ring light, câmera, pufes e a curtida em neon
+    const cx = X(.09), cy = Y(.1), cs = [CORAL, AMBAR, AZUL, VERDE, VIOLETA, MAGENTA];
+    add(cx + 13, cy + 3, () => { movel(cx, cy, z, 26, 5, 52, ['#3d4969', '#2a3350', '#1f2740']);
+      painelX(cx + 2, cx + 24, cy + 5, z + 3, z + 49, (w, h) => { ctx.fillStyle = '#fff'; rr(0, 0, w, h, 2); ctx.fill(); ctx.fillStyle = '#e8ecf6'; ctx.fillRect(0, 0, w, 4); ctx.fillStyle = TINTA; ctx.fillRect(w/2 - 3, 1.4, 6, 1.2); }); });
+    vivo(cx + 13, cy + 3.1, t => painelX(cx + 2, cx + 24, cy + 5, z + 3, z + 49, (w, h) => { const r = reduzMov ? 0 : t*8, o = r % 14, n = Math.floor(r/14);
+      for (let k = -1; k < 4; k++){ const y = 5 + k*14 + o, a = Math.max(5, y), b = Math.min(h - 1, y + 9); // os cartões do feed sobem sem passar da tela
+        if (b > a){ ctx.fillStyle = cs[((k - n) % 6 + 6) % 6]; ctx.fillRect(2, a, w - 4, b - a); }
+        if (y + 11 > 5 && y + 12.4 < h - 1){ ctx.fillStyle = '#c9d2e6'; ctx.fillRect(2, y + 11, w*.6, 1.4); } } }));
+    add(X(.56), Y(.26), () => { const a = pt(X(.56), Y(.26), z); sombra(a[0] + 2, a[1] + .5, 5);
+      cilindro(X(.56), Y(.26), z, 2.4, 1.6, [ESCURO[0], ESCURO[2]]); poste(X(.56), Y(.26), z + 1.6, 27, ESCURO[2]);
+      clarao(a[0], a[1] - 39, 24, '#ffb3ec', .55); neon([anel(a[0], a[1] - 39, 9, 9)], '#ff7adf', 2); });
+    add(X(.8), Y(.34), () => tripe(X(.8), Y(.34), z)); vivo(X(.8), Y(.34) + .1, t => tripeLuz(X(.8), Y(.34), z, t));
+    add(X(.44), Y(.6), () => pufe(X(.44), Y(.6), z, CORAL)); add(X(.62), Y(.66), () => pufe(X(.62), Y(.66), z, AMBAR));
+    add(X(.92), Y(.16), () => { const a = pt(X(.92), Y(.16), z + 34); poste(X(.92), Y(.16), z, 26, ESCURO[2]);
+      ctx.fillStyle = '#2a1840'; rr(a[0] - 11, a[1] - 9, 22, 16, 5); ctx.fill(); ctx.stroke();
+      neon([[[0, 4.5], [-5, -.5], [-5, -3.5], [-2.5, -5], [0, -2.6], [2.5, -5], [5, -3.5], [5, -.5], [0, 4.5]].map(q => [a[0] + q[0], a[1] - 1 + q[1]])], MAGENTA, 1.1); });
+    add(X(.2), Y(.9), () => vaso(X(.2), Y(.9), z));
+  },
+  radar(I, X, Y, z){ // torre com a antena que gira, console com a varredura e um mastro de sinal
+    const tx = X(.08), ty = Y(.08), mx = tx + 11, my = ty + 11, kx = X(.46), ky = Y(.42);
+    add(mx, my, () => { movel(tx, ty, z, 22, 22, 12, CINZA); caixa(tx + 8, ty + 8, z + 12, 6, 6, 44, ESCURO); caixa(tx + 6, ty + 6, z + 56, 10, 10, 2, CINZA);
+      neon([[pt(tx, ty + 22, z + 6), pt(tx + 22, ty + 22, z + 6), pt(tx + 22, ty, z + 6)]], LIMA, 1); });
+    vivo(mx, my + .1, t => { const a = pt(mx, my, z + 66), g = reduzMov ? .7 : Math.cos(t*1.3);
+      ctx.fillStyle = '#f4f7fc'; ctx.beginPath(); ctx.ellipse(a[0], a[1], 16*Math.abs(g) + 2.5, 14, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = g > 0 ? '#cbd4e6' : '#aab5cc'; ctx.beginPath(); ctx.ellipse(a[0], a[1], 9*Math.abs(g) + 1.5, 8, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = CORAL; ctx.fillRect(a[0] - 1.3, a[1] - 1.3, 2.6, 2.6);
+      if (!reduzMov){ ctx.lineWidth = 1.6; for (let q = 0; q < 2; q++){ const r = (t*14 + q*20) % 40; ctx.strokeStyle = `rgba(0,200,140,${((1 - r/40)*.85).toFixed(2)})`; ctx.beginPath(); ctx.arc(a[0], a[1] - 12, 6 + r, -2.4, -.75); ctx.stroke(); }
+        ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA; } });
+    add(kx + 18, ky + 7, () => { movel(kx, ky, z, 36, 14, 11, CINZA);
+      painelX(kx + 3, kx + 33, ky + 2, z + 11, z + 33, (w, h) => ecra(w, h, ['#0d2b40', '#134458'], () => { ctx.strokeStyle = '#3cf0a8'; ctx.lineWidth = .8;
+        for (const r of [8, 4.5]){ ctx.beginPath(); ctx.arc(w/2, h/2, r, 0, 6.2832); ctx.stroke(); }
+        ctx.globalAlpha = .4; ctx.beginPath(); ctx.moveTo(w/2 - 9, h/2); ctx.lineTo(w/2 + 9, h/2); ctx.moveTo(w/2, h/2 - 9); ctx.lineTo(w/2, h/2 + 9); ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA; }));
+      [CORAL, AMBAR, VERDE, CIANO].forEach((c, k) => caixa(kx + 5 + k*7, ky + 8.5, z + 11, 4, 3, .9, tres(c))); });
+    vivo(kx + 18, ky + 7.1, t => painelX(kx + 3, kx + 33, ky + 2, z + 11, z + 33, (w, h) => { const g = reduzMov ? 1 : t*2;
+      ctx.strokeStyle = '#3cf0a8'; ctx.beginPath(); ctx.moveTo(w/2, h/2); ctx.lineTo(w/2 + Math.cos(g)*8, h/2 + Math.sin(g)*8); ctx.stroke(); ctx.strokeStyle = TINTA;
+      ctx.fillStyle = AMBAR; ctx.fillRect(w/2 + 3, h/2 - 4, 1.8, 1.8); ctx.fillRect(w/2 - 5.5, h/2 + 2, 1.8, 1.8); }));
+    add(X(.9), Y(.2), () => { const a = pt(X(.9), Y(.2), z); sombra(a[0] + 2, a[1] + .5, 4); poste(X(.9), Y(.2), z, 36, ESCURO[2]);
+      ctx.beginPath(); for (const h of [22, 29]){ ctx.moveTo(a[0] - 5, a[1] - h); ctx.lineTo(a[0] + 5, a[1] - h); } ctx.stroke(); });
+    vivo(X(.9), Y(.2) + .1, t => { const a = pt(X(.9), Y(.2), z + 37); if (reduzMov || (t*1.2 | 0) % 2) clarao(a[0], a[1], 7, '#ff3b4e', .55); ctx.fillStyle = '#ff3b4e'; ctx.fillRect(a[0] - 1.3, a[1] - 1.3, 2.6, 2.6); });
+    add(X(.2), Y(.9), () => vaso(X(.2), Y(.9), z));
+  },
+  dados(I, X, Y, z){ // telão de gráficos, servidores e a mesa de análise
+    const px = X(.12), py = Y(.1), cs = [CIANO, MAGENTA, LIMA, AMBAR, '#7da0ff'];
+    add(px + 25, py, () => { poste(px, py, z, 12, ESCURO[2]); poste(px + 50, py, z, 12, ESCURO[2]);
+      painelX(px - 3, px + 53, py, z + 11, z + 52, (w, h) => ecra(w, h, ['#1b2550', '#2f1d63'], () => {
+        ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(4, 4, 20, 1.8); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(4, 7.4, 13, 1.4); ctx.fillRect(4, h - 5.4, 31, .8);
+        let a0 = -1.57; [.42, .28, .18, .12].forEach((f, k) => { ctx.fillStyle = cs[k]; ctx.beginPath(); ctx.moveTo(w - 13, h/2 + 2); ctx.arc(w - 13, h/2 + 2, 9, a0, a0 + f*6.2832); ctx.closePath(); ctx.fill(); a0 += f*6.2832; });
+        disco(w - 13, h/2 + 2, 4, '#241f5a'); })); });
+    vivo(px + 25, py + .1, t => painelX(px - 3, px + 53, py, z + 11, z + 52, (w, h) => {
+      for (let k = 0; k < 5; k++){ const a = 8 + 12*(.5 + .5*Math.sin((reduzMov ? 0 : t*.9) + k*1.3)); ctx.fillStyle = cs[k]; ctx.fillRect(5 + k*5.8, h - 6 - a, 4, a); } }));
+    [[.76, .16, 0], [.76, .34, 5]].forEach(([u, v, k]) => { add(X(u) + 7, Y(v) + 7, () => servidor(X(u), Y(v), z)); vivo(X(u) + 7, Y(v) + 7.1, t => servidorLuzes(X(u), Y(v), z, t, k)); });
+    add(X(.3) + 15, Y(.52) + 8, () => mesa(X(.3), Y(.52), z, 30));
+    add(X(.3) + 15, Y(.52) + 24, () => cadeira(X(.3) + 10, Y(.52) + 19, z, AZUL));
+    add(X(.2), Y(.9), () => vaso(X(.2), Y(.9), z));
+  },
+  ads(I, X, Y, z){ // outdoor de neon, alvo com a seta, mesa e as moedas da verba
+    const bx = X(.14), by = Y(.12);
+    add(bx + 25, by, () => { poste(bx, by, z, 30, ESCURO[2]); poste(bx + 50, by, z, 30, ESCURO[2]);
+      painelX(bx - 4, bx + 54, by, z + 26, z + 62, (w, h) => { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ff5f6d'); g.addColorStop(1, '#7a4dff');
+        rr(0, 0, w, h, 3); ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 19px system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Ad', 5, h/2 - 3);
+        ctx.font = '700 6.5px system-ui,sans-serif'; ctx.fillText('ANÚNCIOS', 6, h - 6);
+        caminho([[w - 21, h/2 - 3], [w - 7, h/2 - 11], [w - 7, h/2 + 9], [w - 21, h/2 + 1]]); ctx.fill(); ctx.fillRect(w - 25, h/2 - 3, 5, 4);
+        neon([[[2.5, 2.5], [w - 2.5, 2.5], [w - 2.5, h - 2.5], [2.5, h - 2.5], [2.5, 2.5]]], AMBAR, .8); }); });
+    vivo(bx + 25, by + .1, t => painelX(bx - 4, bx + 54, by, z + 26, z + 62, (w, h) => { const p = reduzMov ? 0 : Math.sin(t*2.2), x = 31 + p*2, y = h - 11 - Math.abs(p)*3; // o cursor que clica no anúncio
+      ctx.fillStyle = TINTA; caminho([[x - .9, y - 1.3], [x + 7.6, y + 5.2], [x + 3.9, y + 5.8], [x + 1.9, y + 9.3]]); ctx.fill();
+      ctx.fillStyle = '#fff'; caminho([[x, y], [x + 6, y + 4.6], [x + 3.2, y + 5], [x + 1.7, y + 7.6]]); ctx.fill(); }));
+    add(X(.78), Y(.4), () => { const a = pt(X(.78), Y(.4), z); sombra(a[0] + 2, a[1] + .5, 5); poste(X(.78), Y(.4), z, 12, ESCURO[2]);
+      [[10, '#fff'], [7, '#ff3b4e'], [4, '#fff'], [1.7, '#ff3b4e']].forEach(([r, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(a[0], a[1] - 22, r*.8, r, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); });
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1] - 22); ctx.lineTo(a[0] + 11, a[1] - 30); ctx.stroke(); ctx.lineWidth = 1.1; caminho([[a[0] + 9, a[1] - 32], [a[0] + 14, a[1] - 32.5], [a[0] + 12.5, a[1] - 27.5]]); ctx.fillStyle = AMBAR; ctx.fill(); ctx.stroke(); });
+    add(X(.26) + 14, Y(.5) + 8, () => mesa(X(.26), Y(.5), z, 28));
+    add(X(.26) + 14, Y(.5) + 24, () => cadeira(X(.26) + 9, Y(.5) + 19, z, VIOLETA));
+    add(X(.62), Y(.62), () => { const a = pt(X(.62), Y(.62), z); sombra(a[0] + 4, a[1] + 1, 9);
+      [[0, 0, 7], [-6, 3, 4.5], [5, 4, 2.5]].forEach(([dx, dy, h]) => { for (let q = 0; q < h; q += 1.5) cilindro(X(.62) + dx, Y(.62) + dy, z + q, 2.9, 1.5, ['#ffe27a', '#f0a81c']); }); });
+    add(X(.92), Y(.3), () => vaso(X(.92), Y(.3), z));
+  },
+  news(I, X, Y, z){ // correio: envelope gigante, caixas de correio e a esteira de cartas
+    const ex = X(.1), ey = Y(.1), sx = X(.22), sy = Y(.56);
+    add(ex + 20, ey, () => { poste(ex + 3, ey, z, 10, ESCURO[2]); poste(ex + 37, ey, z, 10, ESCURO[2]);
+      painelX(ex, ex + 40, ey, z + 9, z + 38, (w, h) => { ctx.fillStyle = 'rgba(31,42,77,.2)'; rr(1.6, 1.8, w, h, 2.5); ctx.fill(); rr(0, 0, w, h, 2.5); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e9eefa'; caminho([[.6, h - .6], [w*.38, h*.44], [w*.62, h*.44], [w - .6, h - .6]]); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(.5, .5); ctx.lineTo(w/2, h*.6); ctx.lineTo(w - .5, .5); ctx.moveTo(.5, h - .5); ctx.lineTo(w*.37, h*.43); ctx.moveTo(w - .5, h - .5); ctx.lineTo(w*.63, h*.43); ctx.stroke();
+        disco(w/2, h*.6, 4.3, '#ff3b4e', true); disco(w/2, h*.6, 1.5, '#fff'); }); });
+    [CORAL, AZUL, AMBAR].forEach((c, k) => { const x = X(.82), y = Y(.14) + k*15; add(x + 4, y + 4, () => { const a = pt(x + 4.5, y + 4.5, z); sombra(a[0] + 2, a[1] + .5, 5);
+      poste(x + 4.5, y + 4.5, z, 10, ESCURO[2]); caixa(x, y, z + 9, 9, 9, 8, tres(c));
+      const b = pt(x + 4.5, y + 9, z + 14); ctx.fillStyle = TINTA; ctx.fillRect(b[0] - 3, b[1], 6, 1.2); const f = pt(x + 9, y + 2, z + 17); ctx.fillStyle = '#fff'; ctx.fillRect(f[0], f[1] - 5, 3.4, 2.6); ctx.strokeRect(f[0], f[1] - 5, 3.4, 2.6); }); });
+    add(sx + 35, sy + 5, () => { movel(sx, sy, z, 70, 11, 7, ESCURO); caixa(sx, sy, z + 7, 70, 11, 1, ['#8491b3', '#3d4969', '#2a3350']);
+      neon([[pt(sx, sy + 11, z + 3.5), pt(sx + 70, sy + 11, z + 3.5)]], CIANO, .8); });
+    vivo(sx + 35, sy + 5.1, t => { for (let k = 0; k < 4; k++){ const u = ((reduzMov ? 0 : t*9) + k*17) % 62, x = sx + 1 + u, y = sy + 2.5; // as cartas andam na esteira
+      ctx.fillStyle = '#fff'; caminho([pt(x, y, z + 8.3), pt(x + 7, y, z + 8.3), pt(x + 7, y + 6, z + 8.3), pt(x, y + 6, z + 8.3)]); ctx.fill();
+      const s = pt(x + 5, y + 1.5, z + 8.3); ctx.fillStyle = CORAL; ctx.fillRect(s[0] - 1, s[1] - .6, 2, 1.3); } });
+    add(X(.92), Y(.62), () => vaso(X(.92), Y(.62), z));
+    add(X(.2), Y(.9), () => vaso(X(.2), Y(.9), z));
+  },
+  imprensa(I, X, Y, z){ // coletiva: painel de fundo, púlpito com microfones, refletores, cadeiras e câmera
+    const px = X(.08), py = Y(.08), ux = X(.46), uy = Y(.3);
+    add(px + 23, py, () => { poste(px + 2, py, z, 8, ESCURO[2]); poste(px + 44, py, z, 8, ESCURO[2]);
+      painelX(px, px + 46, py, z + 7, z + 46, (w, h) => { const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, AZUL); g.addColorStop(1, '#6d4dff'); rr(0, 0, w, h, 2.5); ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+        for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++){ ctx.fillStyle = (a + b) % 2 ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.3)'; rr(4 + a*8.2, 4.5 + b*8.4, 5.6, 5.6, 1.4); ctx.fill(); } }); });
+    for (const [u, v, c] of [[.3, .3, '#fff6cf'], [.72, .2, '#ffe1f8']]) add(X(u), Y(v), () => refletor(X(u), Y(v), z, c));
+    add(ux + 6, uy + 5, () => { movel(ux, uy, z, 13, 9, 17, ['#fff', CORAL, '#d9523f']);
+      const a = pt(ux + 6.5, uy + 4.5, z + 17); ctx.lineWidth = 1.3;
+      [[-4, -9], [0, -11], [4, -8]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.moveTo(a[0] + dx*.4, a[1]); ctx.lineTo(a[0] + dx, a[1] + dy); ctx.stroke(); disco(a[0] + dx, a[1] + dy, 2, '#3d4969', true); });
+      ctx.lineWidth = 1.1; });
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 3; b++) add(X(.34) + b*16 + 4, Y(.54) + a*15 + 4, () => cadeira(X(.34) + b*16, Y(.54) + a*15, z, a ? '#7c88a8' : '#93a0c2'));
+    add(X(.84), Y(.42), () => tripe(X(.84), Y(.42), z)); vivo(X(.84), Y(.42) + .1, t => tripeLuz(X(.84), Y(.42), z, t));
+    add(X(.2), Y(.9), () => vaso(X(.2), Y(.9), z));
+  },
+  campanha(I, X, Y, z){ // campanha nos cafés: balcão com a máquina de café, banquetas, mesa e o cavalete com o cartaz
+    const bx = X(.12), by = Y(.12), V = ['#ffffff', VERDE, '#0f8f70'], mx = X(.64), my = Y(.5), cx = X(.3), cy = Y(.68);
+    add(bx + 20, by + 8, () => { sombraDe(bx, by, z, 52, 11, 13); caixa(bx, by, z, 52, 11, 13, V); caixa(bx, by + 11, z, 11, 26, 13, V);
+      neon([[pt(bx + 52, by + 11, z + 3), pt(bx + 11, by + 11, z + 3), pt(bx + 11, by + 37, z + 3)]], MAGENTA, .9);
+      caixa(bx + 3, by + 2, z + 13, 10, 7, 10, ESCURO); const m = pt(bx + 8, by + 9, z + 19); ctx.fillStyle = AMBAR; ctx.fillRect(m[0] - 2, m[1] - 1, 4, 1.6);
+      cilindro(bx + 24, by + 5, z + 13, 1.9, 3.2, ['#6b4226', '#ffffff']); cilindro(bx + 31, by + 5, z + 13, 1.9, 3.2, ['#6b4226', '#ffffff']);
+      cilindro(bx + 43, by + 5, z + 13, 2.4, 6, ['#ffd98a', CORAL]); });
+    [0, 1, 2].forEach(k => add(bx + 24 + k*13, by + 20, () => banqueta(bx + 24 + k*13, by + 20, z, AMBAR)));
+    add(mx, my, () => { const a = pt(mx, my, z); sombra(a[0] + 4, a[1] + 1, 15);
+      cilindro(mx, my, z, 2, 9, ['#3d4969', '#3d4969']); cilindro(mx, my, z + 9, 10, 1.6, ['#fff', '#cbd4e6']);
+      cilindro(mx - 3, my + 1, z + 10.6, 1.7, 3, ['#6b4226', '#ffffff']); cilindro(mx + 4, my - 2, z + 10.6, 1.4, 4.4, ['#ffd98a', VERDE]); });
+    add(mx + 11, my + 9, () => banqueta(mx + 11, my + 9, z, CORAL)); add(mx - 12, my + 6, () => banqueta(mx - 12, my + 6, z, CORAL));
+    add(cx, cy, () => { const a = pt(cx, cy, z); sombra(a[0] + 2, a[1] + 1, 9);
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0] - 2, a[1] - 27); ctx.lineTo(a[0] - 9, a[1] + 2); ctx.moveTo(a[0] + 8, a[1] - 23); ctx.lineTo(a[0] + 13, a[1] + 5); ctx.stroke(); ctx.lineWidth = 1.1;
+      painelX(cx - 9, cx + 9, cy, z + 5, z + 32, (w, h) => { rr(0, 0, w, h, 1.8); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); ctx.fillStyle = CORAL; ctx.fillRect(.6, .6, w - 1.2, 6.4);
+        disco(w/2, 13, 3.4, '#ffe3d6', true); ctx.fillStyle = '#c9d2e6'; for (let k = 0; k < 3; k++) ctx.fillRect(3, 19 + k*2.6, w - 6 - (k % 2)*4, 1.3); }); });
+    add(X(.92), Y(.3), () => vaso(X(.92), Y(.3), z));
+  },
+  site(I, X, Y, z){ // obra: andaime com a janela do site, tijolos, cones e cavalete
+    const x = X(.1), y = Y(.1), A = ['#ffe07a', '#ffb020', '#e08a10'], tx = X(.52), ty = Y(.3), bx = X(.2), by = Y(.5);
+    add(x + 25, y + 6, () => { sombraDe(x, y, z, 50, 12, 22);
+      for (const [dx, dy] of [[0, 0], [50, 0], [0, 12], [50, 12]]) poste(x + dx, y + dy, z, 52, '#e08a10');
+      ctx.strokeStyle = '#e08a10'; ctx.lineWidth = 1.3; ctx.beginPath(); linha([pt(x, y + 12, z + 26), pt(x + 50, y + 12, z + 50)]); linha([pt(x + 50, y + 12, z + 26), pt(x, y + 12, z + 50)]); ctx.stroke(); ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA;
+      caixa(x - 1, y - 1, z + 24, 52, 14, 1.6, A); caixa(x - 1, y - 1, z + 50, 52, 14, 1.6, A);
+      painelX(x + 3, x + 47, y + 13, z + 3, z + 23, (w, h) => { ctx.fillStyle = 'rgba(31,42,77,.2)'; rr(1.5, 1.6, w, h, 2); ctx.fill(); rr(0, 0, w, h, 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e3e9f5'; ctx.fillRect(.6, .6, w - 1.2, 4.6); [CORAL, AMBAR, VERDE].forEach((c, k) => { ctx.fillStyle = c; ctx.fillRect(2.5 + k*3.2, 2, 2, 2); });
+        const g = ctx.createLinearGradient(3, 0, 19, 0); g.addColorStop(0, CORAL); g.addColorStop(1, MAGENTA); ctx.fillStyle = g; ctx.fillRect(3, 7.5, 16, 7.4);
+        ctx.fillStyle = '#c9d2e6'; ctx.fillRect(22, 7.5, w - 25, 1.8); ctx.fillRect(22, 10.6, w - 30, 1.8); ctx.fillStyle = '#e3e9f5'; ctx.fillRect(22, 14.4, w - 25, 2); }); });
+    vivo(x + 25, y + 6.1, t => painelX(x + 3, x + 47, y + 13, z + 3, z + 23, w => { ctx.fillStyle = VERDE; ctx.fillRect(22, 14.4, (w - 25)*(reduzMov ? .7 : (t*.25) % 1), 2); }));
+    add(tx + 8, ty + 6, () => { sombraDe(tx, ty, z, 16, 13, 8); for (let k = 0; k < 5; k++) caixa(tx + (k % 2)*6 + (k > 3 ? 3 : 0), ty + (k % 3 === 2 ? 7 : 0), z + (k > 2 ? 5 : 0), 10, 6, 5, ['#ffa37a', '#e2603f', '#c94f31']); });
+    for (const [u, v] of [[.4, .62], [.56, .72]]) add(X(u), Y(v), () => { const a = pt(X(u), Y(v), z); sombra(a[0] + 2, a[1] + .5, 6.5);
+      caminho([[a[0] - 7, a[1] - .5], [a[0], a[1] + 3], [a[0] + 7, a[1] - .5], [a[0], a[1] - 4]]); ctx.fillStyle = '#e25d1c'; ctx.fill(); ctx.stroke();
+      caminho([[a[0], a[1] - 17], [a[0] + 5, a[1] - .5], [a[0] - 5, a[1] - .5]]); ctx.fillStyle = '#ff7a2e'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; caminho([[a[0] - 2, a[1] - 10.5], [a[0] + 2, a[1] - 10.5], [a[0] + 2.9, a[1] - 7.3], [a[0] - 2.9, a[1] - 7.3]]); ctx.fill(); });
+    add(bx + 11, by, () => { poste(bx + 1.5, by, z, 13, ESCURO[2]); poste(bx + 20.5, by, z, 13, ESCURO[2]);
+      painelX(bx, bx + 22, by, z + 7, z + 14, (w, h) => { rr(0, 0, w, h, 1.2); ctx.fillStyle = AMBAR; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = TINTA; for (let k = -1; k < 5; k++){ caminho([[k*6, h], [k*6 + 3, h], [k*6 + 7, 0], [k*6 + 4, 0]]); ctx.fill(); } ctx.restore(); rr(0, 0, w, h, 1.2); ctx.stroke(); }); });
+    add(X(.93), Y(.24), () => vaso(X(.93), Y(.24), z));
+  },
+  filial(I, X, Y, z){ // filial na serra: montanhas, pinheiros, a casinha com chaminé e um caminho até a porta
+    const hx = X(.46), hy = Y(.46);
+    chao(() => { gramado(I);
+      poligono([pt(I.x0 + 10, I.y0 + 10, z), pt(I.x1 - 14, I.y0 + 18, z), pt(I.x1 - 30, I.y1 - 50, z), pt(I.x0 + 30, I.y1 - 30, z)], '#c6f56e', null);
+      const a = pt(hx + 11, hy + 18, z), b = pt(hx + 2, hy + 46, z), c = pt(hx + 22, hy + 62, z); ctx.strokeStyle = '#f6e3b0'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0], b[1], c[0], c[1]); ctx.stroke();
+      ctx.strokeStyle = 'rgba(190,160,100,.5)'; ctx.lineWidth = .8; ctx.setLineDash([2, 4]); ctx.stroke(); ctx.setLineDash([]); estilo();
+      for (let k = 0; k < 9; k++){ const f = pt(I.x0 + 20 + ((k*47) % 96)/96*(I.w - 44), I.y0 + 40 + ((k*31) % 77)/77*(I.d - 70), z); disco(f[0], f[1], 1.3, ['#ff8ad8', '#ffe27a', '#fff'][k % 3]); } });
+    add(X(.2), Y(.2), () => { const a = pt(X(.22), Y(.2), z);
+      const monte = (dx, w, h, c1, c2) => { caminho([[a[0] + dx - w, a[1] + 6], [a[0] + dx, a[1] - h], [a[0] + dx + w, a[1] + 6]]);
+        const g = ctx.createLinearGradient(0, a[1] - h, 0, a[1] + 6); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+        caminho([[a[0] + dx, a[1] - h], [a[0] + dx + w, a[1] + 6], [a[0] + dx + w*.25, a[1] + 6]]); ctx.fillStyle = 'rgba(31,42,77,.16)'; ctx.fill();
+        caminho([[a[0] + dx, a[1] - h], [a[0] + dx + w*.24, a[1] - h*.72], [a[0] + dx + w*.06, a[1] - h*.78], [a[0] + dx - w*.1, a[1] - h*.68], [a[0] + dx - w*.24, a[1] - h*.72]]); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); };
+      monte(-12, 30, 60, '#9be0b4', '#5aa56a'); monte(24, 26, 46, '#a9e8c0', '#69b178'); });
+    for (const [u, v, s] of [[.82, .22, 1], [.9, .42, .8], [.14, .56, .85], [.3, .34, .7]]) add(X(u), Y(v), () => pinheiro(X(u), Y(v), z, s));
+    add(hx + 12, hy + 9, () => { movel(hx, hy, z, 24, 18, 12, ['#fff', '#fff0d2', '#f3cf9a']);
+      caixa(hx + 16, hy + 4, z + 16, 4, 4, 11, ['#d9523f', '#c94f31', '#a83c22']);
+      poligono([pt(hx - 2, hy + 20, z + 12), pt(hx + 26, hy + 20, z + 12), pt(hx + 26, hy + 9, z + 24), pt(hx - 2, hy + 9, z + 24)], '#ff5a66'); poligono([pt(hx + 26, hy - 2, z + 12), pt(hx + 26, hy + 20, z + 12), pt(hx + 26, hy + 9, z + 24)], '#d13a48');
+      painelX(hx, hx + 24, hy + 18, z, z + 12, (w, h) => { ctx.fillStyle = '#8a5a3c'; ctx.fillRect(9, 4, 5, 8); ctx.strokeRect(9, 4, 5, 8); ctx.fillStyle = LUZ; ctx.fillRect(16.5, 4, 4.6, 4.4); ctx.strokeRect(16.5, 4, 4.6, 4.4); ctx.fillRect(2.6, 4, 4.6, 4.4); ctx.strokeRect(2.6, 4, 4.6, 4.4); }); });
+    vivo(hx + 12, hy + 9.1, t => { if (reduzMov) return; const a = pt(hx + 18, hy + 6, z + 28); // a fumaça da chaminé
+      for (let k = 0; k < 3; k++){ const u = (t*.35 + k/3) % 1; disco(a[0] + Math.sin(u*5 + k)*3, a[1] - u*22, 2 + u*4, `rgba(255,255,255,${(.75*(1 - u)).toFixed(2)})`); } });
+  },
+  hist(I, X, Y, z){ // museu: o pórtico de colunas, a ânfora no pedestal, um quadro e o cordão
+    const px = X(.52), py = Y(.46), col = [[.12, .24], [.18, .18], [.24, .12]];
+    col.forEach(([u, v]) => add(X(u), Y(v), () => { const a = pt(X(u), Y(v), z); sombra(a[0] + 2, a[1] + .5, 6);
+      cilindro(X(u), Y(v), z, 4.2, 3, ['#fff', '#e3e9f5']); cilindro(X(u), Y(v), z + 3, 3, 30, ['#fff', '#f4f7fc']); cilindro(X(u), Y(v), z + 33, 4.2, 2.6, ['#fff', '#e3e9f5']);
+      ctx.strokeStyle = 'rgba(31,42,77,.2)'; ctx.lineWidth = .6; ctx.beginPath(); for (const d of [-1.6, 1.2]){ ctx.moveTo(a[0] + d, a[1] - 4); ctx.lineTo(a[0] + d, a[1] - 32); } ctx.stroke(); estilo(); }));
+    add(X(.25), Y(.13), () => { const a = pt(X(.12), Y(.24), z + 35.6), b = pt(X(.24), Y(.12), z + 35.6); // a viga e o frontão, de frente para quem olha
+      ctx.fillStyle = '#fff'; ctx.fillRect(a[0] - 7, a[1] - 5.5, b[0] - a[0] + 14, 5.5); ctx.strokeRect(a[0] - 7, a[1] - 5.5, b[0] - a[0] + 14, 5.5);
+      caminho([[a[0] - 8.5, a[1] - 5.5], [(a[0] + b[0])/2, a[1] - 17], [b[0] + 8.5, a[1] - 5.5]]); ctx.fillStyle = '#f4f7fc'; ctx.fill(); ctx.stroke(); disco((a[0] + b[0])/2, a[1] - 9.6, 2, '#d8cffa', true); });
+    add(px + 7, py + 7, () => { movel(px, py, z, 14, 14, 12, BRANCO);
+      const a = pt(px + 7, py + 7, z + 12); ctx.beginPath(); ctx.moveTo(a[0] - 2.2, a[1]); ctx.bezierCurveTo(a[0] - 9, a[1] - 5, a[0] - 7, a[1] - 15, a[0] - 2.6, a[1] - 17); ctx.lineTo(a[0] - 3.4, a[1] - 21); ctx.lineTo(a[0] + 3.4, a[1] - 21); ctx.lineTo(a[0] + 2.6, a[1] - 17); ctx.bezierCurveTo(a[0] + 7, a[1] - 15, a[0] + 9, a[1] - 5, a[0] + 2.2, a[1]); ctx.closePath();
+      const g = ctx.createLinearGradient(a[0] - 7, 0, a[0] + 7, 0); g.addColorStop(0, '#ffd98a'); g.addColorStop(1, '#f0921c'); ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = TINTA; ctx.fillRect(a[0] - 5.4, a[1] - 11.6, 10.8, 1.1); ctx.fillRect(a[0] - 4.6, a[1] - 8.4, 9.2, .8); });
+    add(X(.84), Y(.3), () => { poste(X(.84), Y(.3) + 3, z, 12, ESCURO[2]); painelY(Y(.3) - 9, Y(.3) + 9, X(.84), z + 10, z + 32, (w, h) => { rr(0, 0, w, h, 1.5); ctx.fillStyle = '#ffd98a'; ctx.fill(); ctx.stroke();
+      const g = ctx.createLinearGradient(0, 3, 0, h - 3); g.addColorStop(0, '#7da0ff'); g.addColorStop(1, '#d8cffa'); ctx.fillStyle = g; ctx.fillRect(3, 3, w - 6, h - 6); ctx.strokeRect(3, 3, w - 6, h - 6);
+      disco(w/2 + 2, h/2 - 3, 2.6, '#fff6c9'); caminho([[3, h - 3], [w*.4, h*.55], [w*.6, h*.7], [w - 3, h*.5], [w - 3, h - 3]]); ctx.fillStyle = '#7566c3'; ctx.fill(); }); });
+    const cor = [[.4, .66], [.66, .56]];
+    add(X(.53), Y(.61), () => { const [a, b] = cor.map(([u, v]) => pt(X(u), Y(v), z + 11)); // o cordão na frente da peça
+      cor.forEach(([u, v]) => { cilindro(X(u), Y(v), z, 2, 1, ['#ffe27a', '#f0a81c']); poste(X(u), Y(v), z + 1, 10, '#c98a12'); });
+      ctx.strokeStyle = '#d13a48'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo((a[0] + b[0])/2, (a[1] + b[1])/2 + 8, b[0], b[1]); ctx.stroke(); estilo();
+      disco(a[0], a[1], 1.8, '#ffe27a', true); disco(b[0], b[1], 1.8, '#ffe27a', true); });
+  },
+  en(I, X, Y, z){ // tradução: o globo que gira, as placas nas duas línguas e os balões de fala
+    const gx = X(.2), gy = Y(.2);
+    add(gx, gy, () => { const a = pt(gx, gy, z); sombra(a[0] + 3, a[1] + 1, 9); cilindro(gx, gy, z, 6, 4, [MAD[0], MAD[1]]); poste(gx, gy, z + 4, 9, ESCURO[2]); });
+    vivo(gx, gy + .1, t => { const a = pt(gx, gy, z + 29), o = reduzMov ? 0 : (t*6) % 60;
+      ctx.save(); ctx.beginPath(); ctx.arc(a[0], a[1], 15, 0, 6.2832); const g = ctx.createLinearGradient(a[0] - 12, a[1] - 12, a[0] + 12, a[1] + 12); g.addColorStop(0, '#7fd8ff'); g.addColorStop(1, '#3f7bf0'); ctx.fillStyle = g; ctx.fill(); ctx.clip();
+      ctx.fillStyle = '#8fe69b'; ctx.beginPath(); for (let k = -1; k < 2; k++){ const x = a[0] + o + k*60; ctx.moveTo(x - 21, a[1] - 4); ctx.ellipse(x - 30, a[1] - 4, 9, 6, .4, 0, 6.2832); ctx.moveTo(x - 1, a[1] + 6); ctx.ellipse(x - 8, a[1] + 6, 7, 5, -.3, 0, 6.2832); ctx.moveTo(x + 17, a[1] - 7); ctx.ellipse(x + 12, a[1] - 7, 5, 4, 0, 0, 6.2832); } ctx.fill();
+      ctx.restore(); ctx.beginPath(); ctx.arc(a[0], a[1], 15, 0, 6.2832); ctx.stroke(); });
+    const placa = (u, v, txt, cor) => add(X(u), Y(v), () => { const a = pt(X(u), Y(v), z); sombra(a[0] + 2, a[1] + .5, 4); poste(X(u), Y(v), z, 14, ESCURO[2]);
+      painelX(X(u) - 13, X(u) + 13, Y(v), z + 13, z + 28, (w, h) => { ctx.fillStyle = 'rgba(31,42,77,.2)'; rr(1.4, 1.6, w, h, 2.5); ctx.fill(); rr(0, 0, w, h, 2.5); ctx.fillStyle = cor; ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '800 8.5px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, w/2, h/2 + .5); }); });
+    placa(.6, .3, 'Olá', VERDE); placa(.72, .56, 'Hello', AZUL);
+    add(X(.36), Y(.6), () => { const a = pt(X(.36), Y(.6), z + 26); poste(X(.36), Y(.6), z, 16, ESCURO[2]); // os balões de fala, em neon
+      neon([[[-11, -7], [3, -7], [3, 2], [-4, 2], [-7, 5.5], [-7, 2], [-11, 2], [-11, -7]].map(q => [a[0] + q[0], a[1] + q[1]])], CIANO, 1);
+      neon([[[1, -1], [13, -1], [13, 7], [10, 7], [10, 10], [7, 7], [1, 7], [1, -1]].map(q => [a[0] + q[0], a[1] + q[1] + 3])], MAGENTA, 1); });
+    add(X(.9), Y(.3), () => vaso(X(.9), Y(.3), z));
+  },
+  sistema(I, X, Y, z){ // a sede: o prédio, o pátio redondo, lampiões na entrada, árvores e o servidor
+    const fx = I.cx, fy = I.cy, meio = noArco(fx, fy, 0, SEDE_R);
+    chao(() => { ladrilhos(I); patio(fx, fy, z); });
+    add(meio[0], meio[1], () => sede(fx, fy, z)); // entra na ordem pelo meio da fachada
+    for (const g of [-17, 17]){ const p = noArco(fx, fy, g, SEDE_R - 22); add(p[0], p[1], () => lampiao(p[0], p[1], z, 24)); }
+    for (const [u, v] of [[.6, .33], [.33, .6]]) add(X(u), Y(v), () => arvore(X(u), Y(v), z, .62, ['#c9f59a', '#7fd45f', '#3f9d48']));
+    add(X(.78) + 7, Y(.44) + 7, () => servidor(X(.78), Y(.44), z)); vivo(X(.78) + 7, Y(.44) + 7.1, t => servidorLuzes(X(.78), Y(.44), z, t, 2));
+  },
+  acervo(I, X, Y, z){ // recepção e arquivo: gaveteiros, balcão com sineta, sofá de espera e mesinha
+    const bx = X(.38), by = Y(.36);
+    [0, 1, 2].forEach(k => add(X(.08) + k*15 + 6, Y(.08) + 6, () => { const x = X(.08) + k*15, y = Y(.08), h = 26 + (k % 2)*6; movel(x, y, z, 13, 12, h, CINZA);
+      painelX(x, x + 13, y + 12, z, z + h, w => { ctx.lineWidth = .7; for (let q = 0; q < 3; q++){ rr(1.6, 2.4 + q*8, w - 3.2, 6.4, 1); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5d6a8c'; ctx.fillRect(w/2 - 1.6, 4.8 + q*8, 3.2, 1.2); } ctx.lineWidth = 1.1; }); }));
+    add(bx + 25, by + 6, () => { movel(bx, by, z, 50, 12, 13, ['#fff', CORAL, '#d9523f']);
+      neon([[pt(bx, by + 12, z + 3), pt(bx + 50, by + 12, z + 3)]], AMBAR, .9);
+      cilindro(bx + 40, by + 6, z + 13, 2.6, 2.4, ['#ffe27a', AMBAR]); caixa(bx + 16, by + 2.5, z + 13, 3, 2, 3, ESCURO);
+      painelX(bx + 11, bx + 24, by + 4.5, z + 15, z + 24, (w, h) => ecra(w, h, ['#2b3bd6', '#19b6e6'], () => { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(2.6, 2.8, 6, 1); ctx.fillRect(2.6, 4.6, 4, 1); })); });
+    add(X(.06) + 13, Y(.36) + 6, () => sofa(X(.06), Y(.36), z, 26, VIOLETA));
+    add(X(.34), Y(.62), () => { const a = pt(X(.34), Y(.62), z); sombra(a[0] + 3, a[1] + 1, 10); cilindro(X(.34), Y(.62), z, 1.6, 5, ['#3d4969', '#3d4969']); cilindro(X(.34), Y(.62), z + 5, 6.4, 1.4, ['#fff', '#cbd4e6']); cilindro(X(.34) + 1, Y(.62) - 1, z + 6.4, 1.5, 2.6, ['#6b4226', '#ffffff']); });
+    add(X(.92), Y(.26), () => vaso(X(.92), Y(.26), z));
+  },
+  praca(I, X, Y, z){ // praça: caminhos cruzados, fonte, árvores, bancos, lampiões e canteiros
+    chao(() => { gramado(I);
+      poligono([pt(I.x0, I.cy - 12, z), pt(I.x1, I.cy - 12, z), pt(I.x1, I.cy + 12, z), pt(I.x0, I.cy + 12, z)], '#f6e7bd', null);
+      poligono([pt(I.cx - 12, I.y0, z), pt(I.cx + 12, I.y0, z), pt(I.cx + 12, I.y1, z), pt(I.cx - 12, I.y1, z)], '#f6e7bd', null);
+      const a = pt(I.cx, I.cy, z); ctx.fillStyle = '#f6e7bd'; ctx.beginPath(); ctx.ellipse(a[0], a[1], 48, 24, 0, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = 'rgba(190,160,100,.55)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.ellipse(a[0], a[1], 40, 20, 0, 0, 6.2832); ctx.stroke(); estilo();
+      for (const [u, v, c] of [[.3, .3, '#ff8ad8'], [.7, .3, '#ffe27a'], [.3, .7, '#ffe27a'], [.7, .7, '#ff8ad8']]){ const b = pt(X(u), Y(v), z); ctx.fillStyle = '#7fd04a'; ctx.beginPath(); ctx.ellipse(b[0], b[1], 15, 7.5, 0, 0, 6.2832); ctx.fill();
+        for (let k = 0; k < 7; k++) disco(b[0] + Math.cos(k*.9)*9, b[1] + Math.sin(k*.9)*4.4, 1.5, k % 2 ? c : '#fff'); } });
+    add(I.cx, I.cy, () => { const a = pt(I.cx, I.cy, z); sombra(a[0] + 5, a[1] + 2, 30);
+      cilindro(I.cx, I.cy, z, 19, 5, ['#f4f7fc', '#cbd4e6']);
+      const g = ctx.createLinearGradient(a[0] - 22, 0, a[0] + 22, 0); g.addColorStop(0, '#9be9ff'); g.addColorStop(1, '#4ab4f5'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(a[0], a[1] - 5, 22.5, 11.2, 0, 0, 6.2832); ctx.fill(); ctx.stroke();
+      cilindro(I.cx, I.cy, z + 5, 3, 12, ['#f4f7fc', '#cbd4e6']); cilindro(I.cx, I.cy, z + 17, 7.5, 2, ['#9be9ff', '#cbd4e6']); });
+    vivo(I.cx, I.cy + .1, t => { if (reduzMov) return; const a = pt(I.cx, I.cy, z + 5); // os jatos: um traço só
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let k = 0; k < 6; k++){ const g = k/6*6.2832 + t*.4, r = 6 + ((t*9 + k*3) % 10); ctx.moveTo(a[0], a[1] - 15); ctx.quadraticCurveTo(a[0] + Math.cos(g)*r*.7, a[1] - 26, a[0] + Math.cos(g)*r*1.5, a[1] + Math.sin(g)*r*.55); }
+      ctx.stroke(); ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA; });
+    for (const [u, v, s] of [[.2, .36, 1.05], [.36, .17, .85], [.8, .3, .95], [.18, .7, .9], [.7, .86, 1], [.9, .6, .8]]) add(X(u), Y(v), () => arvore(X(u), Y(v), z, s, s > .9 ? undefined : ['#c9f59a', '#7fd45f', '#3f9d48']));
+    for (const [u, v] of [[.64, .44], [.42, .7]]) add(X(u) + 9, Y(v) + 3, () => { sombraDe(X(u), Y(v), z, 18, 6, 6); caixa(X(u) + 1, Y(v) + 1, z, 2, 4, 4, ESCURO); caixa(X(u) + 15, Y(v) + 1, z, 2, 4, 4, ESCURO); caixa(X(u), Y(v), z + 4, 18, 6, 1.4, MAD); caixa(X(u), Y(v), z + 5.4, 18, 1.4, 6, MAD); });
+    for (const [u, v] of [[.86, .8], [.3, .52]]) add(X(u), Y(v), () => lampiao(X(u), Y(v), z, 27));
+  },
+  mirante(I, X, Y, z){ // mirante: árvore, luneta, banco e o balão
+    const bal = {}, pintaBalao = () => { ctx.beginPath(); ctx.moveTo(-8, 14); ctx.lineTo(-4, 26); ctx.moveTo(8, 14); ctx.lineTo(4, 26); ctx.stroke();
+      [[17, CORAL], [11, AMBAR], [5, MAGENTA]].forEach(([r, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(0, 0, r, 19, 0, 0, 6.2832); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(-9, -6, 3, 8, .3, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = MAD[1]; rr(-5, 25, 10, 7, 1.5); ctx.fill(); ctx.stroke(); };
+    chao(() => gramado(I));
+    add(X(.4), Y(.36), () => arvore(X(.4), Y(.36), z, .95));
+    add(X(.2) + 8, Y(.62) + 3, () => { sombraDe(X(.2), Y(.62), z, 16, 6, 6); caixa(X(.2), Y(.62), z + 4, 16, 6, 1.4, MAD); caixa(X(.2), Y(.62), z + 5.4, 16, 1.4, 6, MAD); caixa(X(.2) + 1, Y(.62) + 1, z, 2, 4, 4, ESCURO); caixa(X(.2) + 13, Y(.62) + 1, z, 2, 4, 4, ESCURO); });
+    add(X(.68), Y(.66), () => { const a = pt(X(.68), Y(.66), z); sombra(a[0] + 2, a[1] + .5, 6); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a[0], a[1] - 14); ctx.lineTo(a[0] - 5, a[1]); ctx.moveTo(a[0], a[1] - 14); ctx.lineTo(a[0] + 5, a[1]); ctx.stroke(); ctx.lineWidth = 1.1;
+      ctx.save(); ctx.translate(a[0], a[1] - 16); ctx.rotate(-.5); ctx.fillStyle = AMBAR; rr(-9, -3, 18, 6, 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = CIANO; ctx.fillRect(7, -2.2, 1.6, 4.4); ctx.restore(); });
+    vivo(I.cx + 400, I.cy + 400, t => { const a = pt(I.cx - 30, I.cy - 30, z + 92 + (reduzMov ? 0 : Math.sin(t*.7)*5)); carimba(bal, 'fig', [-20, -22, 20, 35], pintaBalao, a[0], a[1]); });
+  },
+};
+function ladrilhos(I){ const T = 22; // piso em xadrez discreto
+  for (let i = 0, x = I.x0; x < I.x1; x += T, i++) for (let j = 0, y = I.y0; y < I.y1; y += T, j++)
+    if ((i + j) % 2) poligono([pt(x, y, I.z), pt(x + T, y, I.z), pt(x + T, y + T, I.z), pt(x, y + T, I.z)], I.pal.grade, null); }
+function tapete(I){ // na frente, onde as pessoas ficam
+  const u0 = I.x0 + I.w*.34, u1 = I.x1 - 12, v0 = I.y0 + I.d*.5, v1 = I.y1 - 12, q = (m, zz) => [pt(u0 + m, v0 + m, zz), pt(u1 - m, v0 + m, zz), pt(u1 - m, v1 - m, zz), pt(u0 + m, v1 - m, zz)];
+  poligono(q(0, I.z), I.pal.tap, 'rgba(255,255,255,.85)'); poligono(q(3.5, I.z), null, 'rgba(255,255,255,.5)'); }
+function gramado(I){ ctx.fillStyle = 'rgba(255,255,255,.45)';
+  for (let k = 0; k < 34; k++){ const a = pt(I.x0 + ((k*37) % 97)/97*I.w, I.y0 + ((k*53) % 89)/89*I.d, I.z); ctx.fillRect(a[0], a[1], 2.2, 1.2); ctx.fillRect(a[0] + 1.6, a[1] - 1.4, 1, 1.4); } }
+
+for (const I of ILHAS){
+  const X = u => I.x0 + u*I.w, Y = v => I.y0 + v*I.d;
+  daVez = I;
+  if (!I.deco) montaQuadros(I);
+  TEMAS[I.id](I, X, Y, I.z);
+  I.fixos.sort((a, b) => a.k - b.k); I.vivos.sort((a, b) => a.k - b.k);
+  I.pintaBase = () => pintaBase(I); I.pintaCena = () => { for (const o of I.fixos) o.f(); };
+}
+
+/* ---------- escadas: degraus soltos entre as ilhas ---------- */
+// Degraus quadrados: vistos daqui, são iguais no sentido de x e no de y, então não dizem para que lado a escada sobe.
+// A é sempre a ilha de trás; é ela que desenha a escada e quem está nela.
+const DEGRAU = 13;
+const PONTES = PONTES_DEF.map(([ia, ib]) => {
+  let A = ilhaPorId.get(ia), B = ilhaPorId.get(ib);
+  const eixoX = A.r === B.r; // vizinhas na mesma linha: a escada corre ao longo de x
+  if (eixoX ? A.c > B.c : A.r > B.r) [A, B] = [B, A];
+  const meio = (a0, a1, b0, b1, ca, cb) => limita((ca + cb)/2, Math.max(a0, b0) + 24, Math.min(a1, b1) - 24);
+  const borda = (I, sinal, m) => { // onde a escada toca a ilha (conta a curva das redondas)
+    if (I.forma !== 'circ') return eixoX ? (sinal > 0 ? I.x1 : I.x0) : (sinal > 0 ? I.y1 : I.y0);
+    const r = I.w/2, dd = Math.sqrt(Math.max(0, r*r - Math.pow(m - (eixoX ? I.cy : I.cx), 2)));
+    return (eixoX ? I.cx : I.cy) + sinal*dd; };
+  let pa, pb;
+  if (eixoX){ const m = meio(A.y0, A.y1, B.y0, B.y1, A.cy, B.cy); pa = {x: borda(A, 1, m), y: m, z: A.z}; pb = {x: borda(B, -1, m), y: m, z: B.z}; }
+  else { const m = meio(A.x0, A.x1, B.x0, B.x1, A.cx, B.cx); pa = {x: m, y: borda(A, 1, m), z: A.z}; pb = {x: m, y: borda(B, -1, m), z: B.z}; }
+  const n = Math.max(3, Math.round(Math.hypot(pb.x - pa.x, pb.y - pa.y)/21)), degraus = [];
+  for (let k = 0; k < n; k++){ const f = (k + .5)/n; degraus.push([pa.x + (pb.x - pa.x)*f, pa.y + (pb.y - pa.y)*f, pa.z + (pb.z - pa.z)*f]); }
+  const b = {A, B, pa, pb, eixoX, degraus}; A.escadas.push(b); return b;
+});
+// o retângulo de cada figura da ilha, no mundo: a base vai até a luz de baixo e as escadas; a cena, até o objeto mais alto
+for (const I of ILHAS){
+  let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+  const poe = q => { a = Math.min(a, q[0]); b = Math.max(b, q[0]); c = Math.min(c, q[1]); d = Math.max(d, q[1]); };
+  I.topo.forEach(poe); I.cxCena = [a - 36, c - 150, b + 36, d + 14];
+  for (const e of I.escadas) for (const g of e.degraus) poe(pt(g[0], g[1], g[2]));
+  I.cxBase = [a - 26, c - 16, b + 26, d + ESP + 62];
+  I.limite = [a - 36, I.cxCena[1], b + 36, I.cxBase[3]];
+}
+
+/* ---------- gente ---------- */
+const TRAJES = {
+  ana: {cor:'#ef4d5a', bone:'#c7323f'}, bruno: {cor:'#3b82f6', bone:'#2563c9'}, caio: {cor:'#a855f7', bone:'#8633d6'},
+  direcao: {cor:'#3d4a63', bone:'#9aa2b1', gravata:1}, claude: {cor:'#e8805e', bone:'#b4573c', robo:1},
+};
+// Onde cada pessoa fica, na frente da ilha (ver a regra de lugar nos temas).
+const VAGAS = [[.42, .9], [.9, .5], [.7, .72], [.9, .86]];
+const PESSOAS = [], pessoaPorId = new Map();
+const vizinhos = new Map(ILHAS.map(i => [i.id, []]));
+for (const b of PONTES){ vizinhos.get(b.A.id).push({de: b.A, para: b.B, b, ida: true}); vizinhos.get(b.B.id).push({de: b.B, para: b.A, b, ida: false}); }
+function rota(de, para, destino){ // menor caminho pelas escadas; cada ponto diz qual ilha desenha a pessoa naquele trecho
+  const ant = new Map([[de.id, null]]), fila = [de];
+  while (fila.length){ const I = fila.shift(); if (I === para) break;
+    for (const v of vizinhos.get(I.id)) if (!ant.has(v.para.id)){ ant.set(v.para.id, v); fila.push(v.para); } }
+  const passos = []; for (let v = ant.get(para.id); v; v = ant.get(v.de.id)) passos.unshift(v);
+  const pts = [];
+  for (const v of passos){ const a = v.ida ? v.b.pa : v.b.pb, b = v.ida ? v.b.pb : v.b.pa; pts.push({...a, dono: v.de}, {...b, dono: v.b.A}); }
+  pts.push({...destino, dono: para}); return pts;
+}
+const ponto = (I, u, v) => ({x: I.x0 + u*I.w, y: I.y0 + v*I.d, z: I.z});
+for (const I of SALAS) I.gente.forEach((id, k) => {
+  const v = VAGAS[k % VAGAS.length], casa = ponto(I, v[0], v[1]), tr = TRAJES[id];
+  const destinos = [...new Set(LIGACOES.filter(l => l.k === 'depende' && l.a === id).map(l => salaDe(l.b)))].filter(s => s !== I);
+  const P = {id, no: porId.get(id), casa: I, casaPt: casa, ilha: I, x: casa.x, y: casa.y, z: casa.z, ...tr, manga: escuro(tr.cor, .16),
+    ordem: k, destinos, prox: PESSOAS.length % Math.max(1, destinos.length), rota: [], espera: 0, fase: 0, semente: PESSOAS.length*1.7, fig: null};
+  P.pinta = () => boneco(P, null); PESSOAS.push(P); pessoaPorId.set(id, P);
+});
+const foca = (P, zMin) => { const a = pt(P.x, P.y, P.z + 20); centra(a[0], a[1], zMin); };
+function passeia(P){ // do clique: vai até a próxima sala onde tem tarefa, fica um pouco e volta sozinha; a câmera acompanha
+  if (reduzMov || !P.destinos.length) return;
+  segue = P;
+  if (P.rota.length || P.ilha !== P.casa) return; // já está no passeio
+  const I = P.destinos[P.prox++ % P.destinos.length];
+  P.rota = rota(P.casa, I, ponto(I, .3 + (P.semente % 1)*.12, .64 + (P.semente*.37 % 1)*.1)); P.espera = 4.5;
+}
+function andaGente(dt){
+  for (const P of PESSOAS){
+    if (!P.rota.length){
+      if (P.ilha === P.casa) continue;       // em casa, parada
+      if ((P.espera -= dt) > 0) continue;    // na sala da tarefa, por um tempo
+      P.rota = rota(P.ilha, P.casa, P.casaPt);
+    }
+    P.fase += dt*9; vistaSuja = true;
+    let passo = 30*dt;
+    while (passo > 0 && P.rota.length){
+      const q = P.rota[0], d = Math.hypot(q.x - P.x, q.y - P.y); P.ilha = q.dono;
+      if (d <= passo){ P.x = q.x; P.y = q.y; P.z = q.z; passo -= d; P.rota.shift(); }
+      else { const f = passo/d; P.x += (q.x - P.x)*f; P.y += (q.y - P.y)*f; P.z += (q.z - P.z)*f; passo = 0; }
+    }
+    if (segue === P){ foca(P); if (!P.rota.length && P.ilha === P.casa) segue = null; }
+  }
+}
+const PELE = '#f6cda6', CX_BONECO = [-15, -52, 15, 8];
+function boneco(P, fase){ // pés em (0, 0); fase = o passo da caminhada, ou null para parada
+  const perna = fase == null ? 0 : Math.sin(fase)*3.4, pulo = fase == null ? 0 : Math.abs(Math.sin(fase))*1.3;
+  ctx.save(); ctx.scale(1.12, 1.12);
+  sombra(0, 0, 8); ctx.translate(0, -pulo);
+  ctx.lineWidth = 3.6; ctx.strokeStyle = P.robo ? '#8b95ad' : '#2b3550';
+  ctx.beginPath(); ctx.moveTo(-2.3, -11.5); ctx.lineTo(-2.3 + perna, -2.2); ctx.moveTo(2.3, -11.5); ctx.lineTo(2.3 - perna, -2.2); ctx.stroke();
+  ctx.fillStyle = TINTA; rr(-4.9 + perna, -2.6, 4.9, 2.8, 1.2); ctx.fill(); rr(0 - perna, -2.6, 4.9, 2.8, 1.2); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = P.manga;
+  ctx.beginPath(); ctx.moveTo(-5.5, -20.5); ctx.lineTo(-7.4 - perna*.5, -13.6); ctx.moveTo(5.5, -20.5); ctx.lineTo(7.4 + perna*.5, -13.6); ctx.stroke();
+  for (const s of [-1, 1]) disco(s*(7.6 + perna*.5), -12.7, 1.75, P.robo ? P.bone : PELE);
+  ctx.lineWidth = 1; ctx.strokeStyle = TINTA;
+  ctx.fillStyle = P.cor; rr(-5.6, -24.2, 11.2, 13.8, 3.8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(31,42,77,.15)'; rr(1.9, -23.5, 3.2, 12.4, 1.8); ctx.fill();
+  if (P.gravata){ ctx.fillStyle = '#fff'; caminho([[-2.6, -24], [2.6, -24], [0, -18.5]]); ctx.fill(); ctx.fillStyle = '#ff3b4e'; caminho([[-1, -23.4], [1, -23.4], [.9, -17], [0, -15.6], [-.9, -17]]); ctx.fill(); }
+  if (P.robo){
+    ctx.fillStyle = '#fff4e6'; rr(-3.2, -21.4, 6.4, 5, 1.2); ctx.fill(); ctx.fillStyle = CIANO; ctx.fillRect(-1.9, -20, 3.8, 1.1); ctx.fillStyle = AMBAR; ctx.fillRect(-1.9, -18.3, 2.2, 1.1);
+    ctx.fillStyle = P.bone; ctx.fillRect(-7.6, -32.6, 1.8, 4.2); ctx.fillRect(5.8, -32.6, 1.8, 4.2);
+    ctx.fillStyle = P.cor; rr(-6.3, -36.6, 12.6, 11.4, 3.4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#232c4a'; rr(-4.7, -34.2, 9.4, 5.8, 2); ctx.fill();
+    ctx.fillStyle = '#7df9ff'; rr(-3.4, -32.6, 2.4, 2.6, .8); ctx.fill(); rr(1, -32.6, 2.4, 2.6, .8); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -36.6); ctx.lineTo(0, -40.6); ctx.stroke(); disco(0, -41.6, 1.8, AMBAR, true);
+  } else {
+    ctx.fillStyle = PELE; ctx.fillRect(-1.7, -25.8, 3.4, 2.4);
+    disco(0, -30.4, 5.5, PELE, true);
+    ctx.fillStyle = P.bone; ctx.beginPath(); ctx.arc(0, -31.4, 5.7, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (!P.gravata){ rr(-7.6, -32.3, 7.4, 1.9, .9); ctx.fill(); ctx.stroke(); } // a aba do boné
+    ctx.fillStyle = TINTA; ctx.fillRect(-2.5, -30, 1.1, 1.6); ctx.fillRect(1.3, -30, 1.1, 1.6);
+    ctx.fillStyle = 'rgba(255,111,89,.45)'; ctx.fillRect(-4, -28.2, 1.6, 1); ctx.fillRect(2.5, -28.2, 1.6, 1);
+    ctx.lineWidth = .7; ctx.beginPath(); ctx.arc(-.1, -28.3, 1.5, .25, Math.PI - .25); ctx.stroke();
+  }
+  ctx.restore(); ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA;
+}
+function desenhaPessoa(P, t){
+  const fora = P.rota.length || P.ilha !== P.casa, eu = sel && sel.tipo === 'pessoa' && sel.id === P.id;
+  if (eu || (sobre && sobre.tipo === 'pessoa' && sobre.id === P.id)) neon([anel(P.sx, P.sy, 12, 6)], eu ? CORAL : AMBAR, 1.2);
+  if (P.rota.length){ ctx.save(); ctx.translate(P.sx, P.sy); boneco(P, P.fase); ctx.restore(); }
+  else carimba(P, 'fig', CX_BONECO, P.pinta, P.sx, P.sy);
+  if (fora){ const k = P.x + P.y; for (const o of P.ilha.fixos) if (o.k > k) o.f(); } // fora da vaga, passa por trás do que está à frente
+  else if (!reduzMov){ // em casa, trabalhando: uma telinha no ar
+    ctx.save(); ctx.transform(1, .5, 0, 1, P.sx + 10, P.sy - 38 + Math.sin(t*1.6 + P.semente)*.8);
+    ctx.fillStyle = 'rgba(25,230,255,.22)'; ctx.fillRect(0, 0, 12, 9); ctx.fillStyle = CIANO; ctx.fillRect(0, 0, 12, .7); ctx.fillRect(0, 8.3, 12, .7);
+    ctx.fillStyle = '#fff'; for (let k = 0; k < 3; k++) ctx.fillRect(1.6, 2 + k*2.2, 3 + ((t*3 + k*2.7 + P.semente) % 3)*2, .9);
+    ctx.restore(); }
+  if (P.robo && !reduzMov && (t*1.5 | 0) % 2){ ctx.fillStyle = '#fff'; ctx.fillRect(P.sx - .8, P.sy - 47.5, 1.6, 1.6); } // a antena pisca
+}
+
+/* ---------- aviões de papel: o que uma ilha manda para a outra ---------- */
+const VOOS = LIGACOES.filter(l => l.k === 'alimenta').map((l, k) => { const A = ilhaPorId.get(l.a), B = ilhaPorId.get(l.b);
+  const a = pt(A.cx, A.cy, A.z - 46), b = pt(B.cx, B.cy, B.z - 46);
+  return {l, A, B, a, b, n: Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])/9), dur: 7 + (k*3 % 5), fase: (k*.37) % 1}; });
+function noVoo(v, u){ const A = v.A, B = v.B, d = Math.hypot(B.cx - A.cx, B.cy - A.cy);
+  return pt(A.cx + (B.cx - A.cx)*u, A.cy + (B.cy - A.cy)*u, A.z + (B.z - A.z)*u + 34 + Math.sin(Math.PI*u)*(40 + d*.16)); }
+function desenhaLigacoes(t){ // por baixo das ilhas: pontilhado entre as que conversam, com um pulso de luz no sentido do envio
+  ctx.fillStyle = 'rgba(122,108,232,.42)';
+  for (const v of VOOS) for (let k = 1; k < v.n; k++) ctx.fillRect(v.a[0] + (v.b[0] - v.a[0])*k/v.n - 1.2, v.a[1] + (v.b[1] - v.a[1])*k/v.n - .7, 2.4, 1.4);
+  if (reduzMov) return;
+  for (const v of VOOS){ const u = (t/v.dur*1.6 + v.fase) % 1, x = v.a[0] + (v.b[0] - v.a[0])*u, y = v.a[1] + (v.b[1] - v.a[1])*u;
+    clarao(x, y, 9, MAGENTA, .7); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5, y - 1, 3, 2); }
+}
+function desenhaVoos(t){
+  const foco = sel && sel.tipo === 'sala' ? sel.id : null;
+  for (const v of VOOS){
+    const meu = foco && (v.l.a === foco || v.l.b === foco);
+    if (foco && !meu) continue;
+    if (meu){ ctx.setLineDash([5, 5]); ctx.strokeStyle = v.l.a === foco ? CORAL : AZUL; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k <= 24; k++){ const p = noVoo(v, k/24); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); } ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1.1; ctx.strokeStyle = TINTA; }
+    if (reduzMov) continue;
+    const u = (t/v.dur + v.fase) % (meu ? 1 : 1.7);
+    if (u > 1) continue;
+    const p = noVoo(v, u), q = noVoo(v, Math.min(1, u + .02));
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.atan2(q[1] - p[1], q[0] - p[0])); // só preenchimento: o contorno é um avião escuro por baixo
+    ctx.fillStyle = TINTA; caminho([[11, 0], [-8.5, -7], [-4.6, 0], [-8.5, 7]]); ctx.fill();
+    ctx.fillStyle = '#fff'; caminho([[9, 0], [-7, -5.5], [-3.5, 0]]); ctx.fill(); ctx.fillStyle = '#d5dcef'; caminho([[9, 0], [-3.5, 0], [-7, 5.5]]); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; for (let k = 1; k < 4; k++) ctx.fillRect(-7 - k*5, -.6, 2.4, 1.2);
+    ctx.restore();
+  }
+}
+
+/* ---------- a base de cada ilha: luz embaixo, quilha, laje, piso e as escadas que saem dela ---------- */
+function pintaBase(I){
+  const P = I.pal, c = pt(I.cx, I.cy, I.z - ESP - 24), R = (I.w + I.d)*.5;
+  ctx.save(); ctx.translate(c[0], c[1]); ctx.scale(1, .52); clarao(0, 0, R*1.06, P.neon, .5); ctx.restore();
+  poligono(I.quilha.dir, I.corQuilha[1]); poligono(I.quilha.esq, I.corQuilha[0]);
+  neon([I.quilha.frente.map(q => [q[0], q[1] + I.quilha.h])], P.neon, 1.1);
+  poligono(I.laje.dir, P.l2); poligono(I.laje.esq, P.l1);
+  caminho(I.laje.frente.map(q => [q[0], q[1] + ESP - 3.4]).concat(I.laje.frente.slice().reverse().map(q => [q[0], q[1] + ESP]))); ctx.fillStyle = 'rgba(31,42,77,.2)'; ctx.fill();
+  neon([I.laje.frente.map(q => [q[0], q[1] + ESP*.46])], P.neon, 1.5);
+  caminho(I.topo); ctx.fillStyle = P.piso; ctx.fill();
+  ctx.save(); ctx.clip();
+  const g = ctx.createLinearGradient(c[0] - R, c[1] - R*.6, c[0] + R*.5, c[1] + R*.5); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(c[0] - R - 4, c[1] - R, 2*R + 8, 2*R);
+  if (I.chao) I.chao(); else { ladrilhos(I); tapete(I); }
+  ctx.restore(); estilo();
+  caminho(I.topo); ctx.stroke();
+  const m = DEGRAU/2, luz = [[], []];
+  for (const b of I.escadas) for (const [x, y, z] of b.degraus){
+    const s = pt(x, y, z - 13); ctx.save(); ctx.translate(s[0], s[1]); ctx.scale(1, .5); clarao(0, 0, 15, b.eixoX ? MAGENTA : CIANO, .4); ctx.restore();
+    caixa(x - m, y - m, z - 4, DEGRAU, DEGRAU, 4, ['#ffffff', '#cfc0ff', '#ab90ff']);
+    luz[b.eixoX ? 0 : 1].push([pt(x - m, y + m, z - 2.2), pt(x + m, y + m, z - 2.2), pt(x + m, y - m, z - 2.2)]); }
+  neon(luz[0], MAGENTA, .9); neon(luz[1], CIANO, .9);
+}
+
+/* ---------- rótulos ---------- */
+const rot = [];
+function rotulo(e, lx, ly, zMin){ camadaRot.append(e); const r = {e, lx, ly, zMin: zMin || 0}; rot.push(r); return r; }
+function aplicaRotulos(){
+  for (const r of rot){
+    r.e.style.left = (vista.x + r.lx*vista.z) + 'px'; r.e.style.top = (vista.y + r.ly*vista.z) + 'px';
+    r.e.style.display = vista.z < r.zMin ? 'none' : '';
+  }
+}
+for (const I of ILHAS){
+  if (I.deco) rotulo(el('div', {class:'placa decor', text:I.nome}), I.frente[0] + (I.px || 0), I.frente[1] + 3 + (I.py || 0), .55);
+  else I.placa = rotulo(el('button', {class:'placa', 'aria-pressed':'false', 'aria-label':`${I.nome}: ${I.tarefas.length} tarefas, ${I.nFeito} feitas`,
+    onclick:() => seleciona({tipo:'sala', id:I.id})}, el('i', {class:'ponto', style:`--c:${I.pal.l1}`}), I.nome), I.frente[0], I.frente[1] + 3).e;
+}
+for (const P of PESSOAS)
+  P.rot = rotulo(el('button', {class:'etq', 'aria-pressed':'false', 'aria-label':`${P.no.n}, trabalhando em ${P.casa.nome}`, text:P.no.n, onclick:() => clicaPessoa(P)}), 0, 0);
+for (const P of PESSOAS) P.rot.e.style.marginTop = -(P.ordem*15) + 'px';
+
+/* ---------- seleção e painel ---------- */
+let sel = null, sobre = null, segue = null; // segue: quem a câmera acompanha no passeio, até a pessoa mexer na vista
+function seleciona(o){
+  sel = o; segue = null;
+  for (const I of SALAS) I.placa.setAttribute('aria-pressed', String(!!o && o.tipo === 'sala' && o.id === I.id));
+  for (const P of PESSOAS) P.rot.e.setAttribute('aria-pressed', String(!!o && o.tipo === 'pessoa' && o.id === P.id));
+  pintaPainel();
+  if (o){
+    const zMin = Math.min(2.4, Math.max(1.25, zCabe()*1.7));
+    if (o.tipo === 'sala'){ const I = ilhaPorId.get(o.id), a = pt(I.cx, I.cy, I.z + 20); centra(a[0], a[1], zMin); }
+    else foca(pessoaPorId.get(o.id), zMin);
+  }
+}
+function clicaPessoa(P){ seleciona({tipo:'pessoa', id:P.id}); passeia(P); }
+function chipPessoa(P, comMotivo){
+  return el('button', {class:'chip', onclick:() => clicaPessoa(P)},
+    el('span', {class:'cara', style:`--c:${P.cor}`}),
+    el('span', null, el('span', {text:P.no.n}), comMotivo ? el('small', {text:ONDE[P.id].motivo}) : el('small', {text:' · ' + P.casa.nome})));
+}
+function linhaTarefa(x, salaAtual){
+  const quem = (com.get(x.id) || []).map(c => c.p.n + (c.nota ? ` (${c.nota})` : '')).join(' · ');
+  const esp = (espera.get(x.id) || []).map(n => n.n).join(', ');
+  const dona = salaDe(x.id);
+  return el('li', {class: x.e === 'travado' ? 'travado' : 'afazer'}, el('span', {class:'marca'}),
+    el('div', null,
+      el('b', {text:x.n}), x.u ? el('span', {class:'selo urgente', text:'Urgente', style:'margin-left:6px'}) : null,
+      el('p', {text:x.r || ''}),
+      quem ? el('p', {class:'meta', text:'Com: ' + quem}) : null,
+      esp ? el('p', {class:'meta', text:'Espera por: ' + esp}) : null,
+      dona && dona !== salaAtual ? el('button', {class:'botao ir', text:'Ir para ' + dona.nome, onclick:() => seleciona({tipo:'sala', id:dona.id, foco:'tarefas'})}) : null));
+}
+function pintaPainel(){
+  if (!sel){ painel.classList.remove('aberto'); painel.replaceChildren(); return; }
+  const fecha = el('button', {class:'botao fecha', 'aria-label':'Fechar', text:'✕', onclick:() => seleciona(null)});
+  const corpo = el('div', {class:'corpo'});
+  let titulo, selos = [], cor = '#e8ecf6';
+  if (sel.tipo === 'sala'){
+    const s = ilhaPorId.get(sel.id);
+    titulo = s.nome; cor = s.pal.piso;
+    selos = [el('span', {class:'selo', text:NOME_ESTADO[s.no.e] || 'Apoio'})];
+    corpo.append(el('p', {text:s.no.r || ''}));
+    if (s.no.d) corpo.append(el('ul', {style:'margin:4px 0;padding-left:18px'}, ...s.no.d.map(t => el('li', {text:t}))));
+    const aqui = PESSOAS.filter(p => p.casa === s);
+    corpo.append(el('h3', {text:`Quem está aqui (${aqui.length})`}));
+    corpo.append(aqui.length ? el('div', {class:'gente'}, ...aqui.map(p => chipPessoa(p, true))) : el('p', {class:'vazio', text:'Ninguém nesta ilha agora.'}));
+    corpo.append(el('h3', {id:'sec-tarefas', text:`${s.ehHoje ? 'Quadro de tarefas: o "Hoje"' : 'Quadro de tarefas'} (${s.tarefas.length})`}));
+    corpo.append(s.tarefas.length ? el('ul', {class:'lista'}, ...s.tarefas.map(x => linhaTarefa(x, s))) : el('p', {class:'vazio', text:'Nenhuma tarefa em aberto.'}));
+    corpo.append(el('h3', {id:'sec-feito', text:`Quadro do feito (${s.nFeito})`}));
+    const feitos = [
+      ...s.feitosItens.map(x => el('li', {class:'feito'}, el('span', {class:'marca', text:'✓'}), el('div', null, el('b', {text:x.n}), el('p', {text:x.r || ''})))),
+      ...s.feitosLog.map(([d, t]) => el('li', {class:'feito'}, el('span', {class:'marca', text:'✓'}), el('div', null, el('span', {class:'data', text:d}), t)))];
+    corpo.append(feitos.length ? el('ul', {class:'lista'}, ...feitos) : el('p', {class:'vazio', text:'Nada registrado ainda.'}));
+    if (s.notas.length){
+      corpo.append(el('h3', {text:`Datas e notas (${s.notas.length})`}));
+      corpo.append(el('ul', {class:'lista'}, ...s.notas.map(x => el('li', {class:'nota'}, el('span', {class:'marca'}), el('div', null, el('b', {text:x.n}), el('p', {text:x.r || ''}))))));
+    }
+    const viz = LIGACOES.filter(l => l.k === 'alimenta' && (l.a === s.id || l.b === s.id));
+    if (viz.length){
+      corpo.append(el('h3', {text:'Aviões de papel: o que vai e o que chega'}));
+      corpo.append(el('ul', {class:'lista'}, ...viz.map(l => { const sai = l.a === s.id, o = ilhaPorId.get(sai ? l.b : l.a);
+        return el('li', {class:'nota'}, el('span', {class:'marca', text: sai ? '→' : '←'}),
+          el('div', null, el('b', {text:(sai ? 'Manda para ' : 'Recebe de ') + o.nome}), el('p', {class:'meta', text:l.nota || ''}),
+            el('button', {class:'botao ir', text:'Ir para ' + o.nome, onclick:() => seleciona({tipo:'sala', id:o.id})}))); })));
+    }
+  } else {
+    const P = pessoaPorId.get(sel.id);
+    titulo = P.no.n; cor = '#ffe1d6';
+    selos = [el('span', {class:'selo', text:'Pessoa'})];
+    corpo.append(el('p', {text:P.no.r || ''}));
+    corpo.append(el('h3', {text:'Onde está trabalhando'}));
+    corpo.append(el('ul', {class:'lista'}, el('li', {class:'nota'}, el('span', {class:'marca'}),
+      el('div', null, el('b', {text:P.casa.nome}), el('p', {text:ONDE[P.id].motivo}),
+        el('button', {class:'botao ir', text:'Ver a ilha', onclick:() => seleciona({tipo:'sala', id:P.casa.id})})))));
+    const itens = LIGACOES.filter(l => l.k === 'depende' && l.a === P.id).map(l => porId.get(l.b));
+    corpo.append(el('h3', {text:`Com esta pessoa (${itens.length})`}));
+    corpo.append(itens.length ? el('ul', {class:'lista'}, ...itens.map(x => linhaTarefa(x, null))) : el('p', {class:'vazio', text:'Nada em aberto com esta pessoa.'}));
+  }
+  const cab = el('header', null, el('div', null, ...selos, el('h2', {text:titulo})), fecha);
+  cab.style.setProperty('--pc', cor);
+  painel.replaceChildren(cab, corpo);
+  painel.classList.add('aberto');
+  const sec = sel.foco && document.getElementById('sec-' + sel.foco);
+  if (sec) sec.scrollIntoView({block:'start'}); else corpo.scrollTop = 0;
+}
+
+/* ---------- o céu: degradê com dois clarões, malha de pontos, ligações e nuvens ---------- */
+const ceu = document.createElement('canvas'); let ceuFeito = false; // do tamanho da tela; refeito quando ela muda
+function pintaCeu(){
+  ceu.width = cv.width; ceu.height = cv.height; ceuFeito = true; TELAS.add(ceu);
+  const c = ceu.getContext('2d'), w = ceu.width, h = ceu.height, f = c.createLinearGradient(0, 0, 0, h);
+  f.addColorStop(0, '#c9e2ff'); f.addColorStop(.55, '#dcf3ff'); f.addColorStop(1, '#f0e3ff'); c.fillStyle = f; c.fillRect(0, 0, w, h);
+  for (const [x, y, r, cor, a] of [[.84, .08, .6, '#ff9de8', .34], [.08, .92, .62, '#7df3ff', .4], [.5, .45, .55, '#ffffff', .55]]){
+    const g = c.createRadialGradient(x*w, y*h, 0, x*w, y*h, r*Math.max(w, h)); g.addColorStop(0, alfa(cor, a)); g.addColorStop(1, alfa(cor, 0)); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+}
+const MALHA = PASSO/4, malha = (() => { // um ponto em cada nó da malha do chão, repetido como estampa
+  const c = document.createElement('canvas'); c.width = MALHA*4; c.height = MALHA*2; TELAS.add(c);
+  const g = c.getContext('2d'); g.scale(2, 2); g.fillStyle = 'rgba(255,255,255,.9)';
+  for (const [x, y] of [[0, 0], [MALHA*2, 0], [0, MALHA], [MALHA*2, MALHA], [MALHA, MALHA/2]]){ g.beginPath(); g.arc(x, y, 1.15, 0, 6.2832); g.fill(); }
+  const p = tela.createPattern(c, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix([.5, 0, 0, .5, 0, 0])); return p; })();
+const NUVENS = Array.from({length:8}, (_, k) => ({x: LIM.x0 + ((k*397) % 1000)/1000*(LIM.x1 - LIM.x0), y: LIM.y0 + ((k*613) % 1000)/1000*(LIM.y1 - LIM.y0), s: .55 + (k % 4)*.22, v: 3 + (k % 3)*2}));
+const nuvem = fazFigura(null, [-84, -26, 84, 30], 2, () => { // macia de propósito: feita uma vez e esticada
+  const bolha = (x, y, rx, ry) => { ctx.save(); ctx.translate(x, y); ctx.scale(rx, ry); clarao(0, 0, 1, '#ffffff', .95); ctx.restore(); };
+  ctx.globalAlpha = .5; ctx.save(); ctx.translate(0, 6); ctx.scale(70, 20); clarao(0, 0, 1, '#b9a8ff', .5); ctx.restore(); ctx.globalAlpha = 1; // o lado de baixo, lilás
+  bolha(0, 0, 60, 20); bolha(-30, 6, 42, 15); bolha(32, 7, 46, 16); bolha(4, -6, 32, 17); });
+function desenhaFundo(t, vx0, vy0, vx1, vy1){
+  ctx.fillStyle = malha; ctx.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);
+  const larg = LIM.x1 - LIM.x0 + 340;
+  for (const n of NUVENS){ const x = LIM.x0 - 170 + ((n.x - LIM.x0 + 170 + (reduzMov ? 0 : t*n.v)) % larg); ctx.drawImage(nuvem.c, x - 84*n.s, n.y - 26*n.s, nuvem.w*n.s, nuvem.h*n.s); }
+  desenhaLigacoes(t);
+}
+
+/* ---------- vida no ar: aves e o drone da sede ---------- */
+function desenhaAr(t){
+  if (reduzMov) return;
+  const larg = LIM.x1 - LIM.x0 + 240;
+  ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let k = 0; k < 5; k++){
+    const x = LIM.x0 - 120 + ((t*30 + k*47 + (k > 2 ? 600 : 0)) % larg), y = LIM.y0 + 70 + (k % 3)*20 + (k > 2 ? 520 : 0) + Math.sin(t*1.3 + k)*9, b = Math.sin(t*9 + k*2)*4;
+    ctx.moveTo(x - 7, y - b); ctx.quadraticCurveTo(x - 3, y - 3 - b*.3, x, y); ctx.quadraticCurveTo(x + 3, y - 3 - b*.3, x + 7, y - b);
+  }
+  ctx.stroke(); ctx.lineWidth = 1.1;
+  const T = ilhaPorId.get('sistema'), d = noArco(T.cx, T.cy, 0, SEDE_R + 9), g = t*.7, a = pt(d[0] + Math.cos(g)*52, d[1] + Math.sin(g)*52, T.z + SEDE_TOPO + Math.sin(t*2.2)*3); // em volta da cúpula
+  ctx.fillStyle = 'rgba(31,42,77,.14)'; for (const dx of [-9, 9]){ ctx.beginPath(); ctx.ellipse(a[0] + dx, a[1] - 3, 7, 2.2, 0, 0, 6.2832); ctx.fill(); }
+  ctx.fillStyle = TINTA; ctx.fillRect(a[0] - 9.6, a[1] - 3.4, 19.2, 1.2); rr(a[0] - 6.6, a[1] - 2.6, 13.2, 7.2, 3); ctx.fill();
+  ctx.fillStyle = '#4a5578'; rr(a[0] - 5.6, a[1] - 1.8, 11.2, 5.4, 2.4); ctx.fill();
+  ctx.fillStyle = (t*3 | 0) % 2 ? '#5dffb0' : '#1f7a51'; ctx.fillRect(a[0] - 1, a[1] + .4, 2, 1.6);
+  ctx.fillStyle = TINTA; ctx.fillRect(a[0] - 3.8, a[1] + 4, 7.6, 5.4); ctx.fillStyle = '#fff'; ctx.fillRect(a[0] - 3, a[1] + 4.6, 6, 4);
+}
+
+/* ---------- cada quadro ---------- */
+const ORDEM = ILHAS.slice().sort((a, b) => (a.cx + a.cy) - (b.cx + b.cy));
+for (const I of ILHAS) I.contorno = I.topo.concat([I.topo[0]]);
+let ultimo = 0, vistaSuja = true;
+function quadro(agora){
+  if (ctl.signal.aborted) return;
+  requestAnimationFrame(quadro);
+  const dt = Math.min(.1, (agora - ultimo)/1000), t = agora/1000; ultimo = agora;
+  if (vista.z !== alvo.z || vista.x !== alvo.x || vista.y !== alvo.y){ // a câmera vai até o alvo e para exatamente nele
+    const k = reduzMov ? 1 : 1 - Math.exp(-dt*9), longe = Math.abs(alvo.z - vista.z) > .0004 || Math.abs(alvo.x - vista.x) > .2 || Math.abs(alvo.y - vista.y) > .2;
+    for (const e of 'zxy') vista[e] = longe ? vista[e] + (alvo[e] - vista[e])*k : alvo[e];
+    vistaSuja = true;
+  }
+  andaGente(dt);
+
+  ESC = dpr*vista.z; assentou = vista.z === alvo.z; refazer = 4;
+  const tx = Math.round(dpr*vista.x), ty = Math.round(dpr*vista.y); // a vista cai em pixel inteiro, para a figura não borrar
+  const vx0 = -tx/ESC, vy0 = -ty/ESC, vx1 = vx0 + cv.width/ESC, vy1 = vy0 + cv.height/ESC;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!ceuFeito) pintaCeu();
+  ctx.drawImage(ceu, 0, 0);
+  ctx.setTransform(ESC, 0, 0, ESC, tx, ty); estilo();
+  desenhaFundo(t, vx0, vy0, vx1, vy1);
+
+  for (const P of PESSOAS){ const a = pt(P.x, P.y, P.z); P.sx = a[0]; P.sy = a[1]; P.rot.lx = a[0]; P.rot.ly = a[1] - 50; }
+  for (const I of ORDEM){ // do fundo para a frente; de cada ilha: base, cena, e por cima o que se mexe e a gente
+    const L = I.limite;
+    if (L[2] < vx0 || L[0] > vx1 || L[3] < vy0 || L[1] > vy1){ larga(I, 'figBase'); larga(I, 'figCena'); continue; } // fora da tela
+    carimba(I, 'figBase', I.cxBase, I.pintaBase);
+    if (!I.deco){ const s = sel && sel.tipo === 'sala' && sel.id === I.id;
+      if (s || (sobre && sobre.tipo === 'sala' && sobre.id === I.id)) neon([I.contorno], s ? CORAL : '#ffffff', s ? 2 : 1.5); }
+    carimba(I, 'figCena', I.cxCena, I.pintaCena);
+    const gente = PESSOAS.filter(P => P.ilha === I).sort((a, b) => (a.x + a.y) - (b.x + b.y));
+    let g = 0;
+    for (const o of I.vivos){ while (g < gente.length && gente[g].x + gente[g].y < o.k) desenhaPessoa(gente[g++], t); o.f(t); }
+    while (g < gente.length) desenhaPessoa(gente[g++], t);
+  }
+  if (sobre && sobre.foco){ const q = quads.find(x => x.I.id === sobre.id && x.foco === sobre.foco); poligono(q.p, 'rgba(255,255,255,.35)', CORAL); }
+  desenhaVoos(t); desenhaAr(t);
+
+  if (vistaSuja){ aplicaRotulos(); vistaSuja = false; }
+}
+
+/* ---------- ponteiro ---------- */
+function dentro(pts, x, y){
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++){
+    const a = pts[i], b = pts[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0])*(y - a[1])/(b[1] - a[1]) + a[0]) c = !c;
+  }
+  return c;
+}
+function pega(px, py){
+  const lx = (px - vista.x)/vista.z, ly = (py - vista.y)/vista.z;
+  for (const P of PESSOAS) if (Math.abs(lx - P.sx) < 11 && ly > P.sy - 47 && ly < P.sy + 4) return {tipo:'pessoa', id:P.id};
+  for (const q of quads) if (dentro(q.p, lx, ly)) return {tipo:'sala', id:q.I.id, foco:q.foco};
+  for (let k = ORDEM.length - 1; k >= 0; k--){ const I = ORDEM[k]; if (!I.deco && dentro(I.topo, lx, ly)) return {tipo:'sala', id:I.id}; }
+  return null;
+}
+const dica = $('#dica');
+function mostraDica(o, x, y){
+  if (!o){ dica.style.display = 'none'; return; }
+  let t;
+  if (o.tipo === 'pessoa'){ const P = pessoaPorId.get(o.id); t = `${P.no.n} · trabalhando em ${P.casa.nome}`; }
+  else { const s = ilhaPorId.get(o.id);
+    t = o.foco === 'tarefas' ? `Quadro de tarefas (${s.tarefas.length})` : o.foco === 'feito' ? `Quadro do feito (${s.nFeito})` : `${s.nome}: ${s.tarefas.length} tarefas, ${s.nFeito} feitas`; }
+  dica.textContent = t; dica.style.display = 'block';
+  dica.style.left = limita(x + 14, 6, W - dica.offsetWidth - 6) + 'px';
+  dica.style.top = limita(y + 18, 6, H - dica.offsetHeight - 6) + 'px';
+}
+const pts = new Map(); let arrasto = null, pinca = null;
+const distPts = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+const meioPts = () => { const [a, b] = [...pts.values()]; return [(a.x + b.x)/2, (a.y + b.y)/2]; };
+const noPalco = e => e.target === cv || e.target === palco || e.target === camadaRot;
+ouve(palco, 'pointerdown', e => {
+  if (!noPalco(e)) return;
+  segue = null;
+  palco.setPointerCapture(e.pointerId);
+  pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pts.size === 1){ arrasto = {x:e.clientX, y:e.clientY, mov:0}; palco.classList.add('pegando'); }
+  else if (pts.size === 2){ pinca = {d:distPts()}; arrasto = null; }
+  mostraDica(null);
+});
+ouve(palco, 'pointermove', e => {
+  if (pts.has(e.pointerId)){
+    pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pts.size === 2 && pinca){ const d = distPts(), m = meioPts(); zoomEm(m[0], m[1], d/pinca.d); pinca.d = d; }
+    else if (arrasto){
+      const dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+      arrasto.x = e.clientX; arrasto.y = e.clientY; arrasto.mov += Math.abs(dx) + Math.abs(dy);
+      alvo.x += dx; alvo.y += dy; vista.x += dx; vista.y += dy; vistaSuja = true;
+    }
+  } else if (e.pointerType === 'mouse'){
+    const o = noPalco(e) ? pega(e.clientX, e.clientY) : null;
+    sobre = o; palco.classList.toggle('sobre', !!o); mostraDica(o, e.clientX, e.clientY);
+  }
+});
+function solta(e, cancelado){
+  if (!pts.has(e.pointerId)) return;
+  const clique = !cancelado && arrasto && arrasto.mov < 7 && pts.size === 1;
+  pts.delete(e.pointerId); palco.classList.remove('pegando');
+  if (clique){ const o = pega(e.clientX, e.clientY); if (o && o.tipo === 'pessoa') clicaPessoa(pessoaPorId.get(o.id)); else if (o) seleciona(o); else if (sel) seleciona(null); }
+  arrasto = null; if (pts.size < 2) pinca = null;
+}
+ouve(palco, 'pointerup', e => solta(e, false));
+ouve(palco, 'pointercancel', e => solta(e, true));
+ouve(palco, 'pointerleave', () => { sobre = null; mostraDica(null); });
+ouve(palco, 'wheel', e => { e.preventDefault(); zoomEm(e.clientX, e.clientY, Math.exp(-e.deltaY*.0015)); }, {passive:false});
+
+ouve($('#btMais'), 'click', () => zoomEm(W/2, H/2, 1.3));
+ouve($('#btMenos'), 'click', () => zoomEm(W/2, H/2, 1/1.3));
+ouve($('#btAjusta'), 'click', () => { seleciona(null); ajusta(); });
+ouve($('#btHoje'), 'click', () => seleciona({tipo:'sala', id:'acervo', foco:'tarefas'}));
+ouve(window, 'keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && sel) seleciona(null);
+  else if (e.key === '+' || e.key === '=') zoomEm(W/2, H/2, 1.3);
+  else if (e.key === '-') zoomEm(W/2, H/2, 1/1.3);
+  else if (e.key === '0'){ seleciona(null); ajusta(); }
+});
+ouve(window, 'resize', () => { mede(); vistaSuja = true; if (!sel) ajusta(); });
+
+/* ---------- início ---------- */
+$('#estadoEm').textContent = ESTADO_EM;
+$('#posicoesEm').textContent = POSICOES_EM;
+$('#btHoje').textContent = `Hoje (${HOJE.length})`;
+$('#quem').replaceChildren(...Object.keys(ONDE).map(id => chipPessoa(pessoaPorId.get(id), false)));
+mede(); ajusta();
+if (alvo.z < .42){ // tela estreita: abre perto da ilha com mais gente, e a pessoa arrasta
+  const cheia = SALAS.slice().sort((a, b) => b.gente.length - a.gente.length)[0], a = pt(cheia.cx, cheia.cy, cheia.z + 20);
+  alvo.z = .6; centra(a[0], a[1], .6);
+}
+Object.assign(vista, alvo);
+if (GUARDA.vista){ // motor reiniciado com dados novos: volta para onde a pessoa estava
+  const s = GUARDA.sel;
+  if (s && (s.tipo === 'sala' ? SALAS.some(I => I.id === s.id) : pessoaPorId.has(s.id))) seleciona(s);
+  Object.assign(alvo, GUARDA.alvo); Object.assign(vista, GUARDA.vista);
+}
+ctl.signal.addEventListener('abort', () => { GUARDA.vista = {...vista}; GUARDA.alvo = {...alvo}; GUARDA.sel = sel;
+  for (const c of TELAS) c.width = c.height = 0; }); // as figuras não esperam o coletor de lixo
+quadro(performance.now()); // desenha já o primeiro quadro, para a troca de dados não piscar em branco
+}
+
+/* ======================================================================
+   BASE — a página pode ler os dados de uma base, no documento campus/estado.
+   Ela só lê: quando chega uma versão nova, confere o formato, encerra o
+   motor e o inicia de novo com ela. Sem base, ou para quem não pode ler,
+   fica o exemplo embutido.
+   ====================================================================== */
+const SALAS_DA_BASE = ['radar','redes','filial','acervo','sistema','site','dados','en','news','seo','hist','campanha','imprensa','ads'];
+const PESSOAS_DA_BASE = ['ana','claude','bruno','caio','direcao']; // também é a ordem em que aparecem
+const ESTADOS_DA_BASE = ['rodando','construcao','travado','concluido','nota'];
+
+function para(){
+  if (CTL){ CTL.abort(); CTL = null; }
+  document.querySelector('#rotulos').replaceChildren();
+  const p = document.querySelector('#painel'); p.classList.remove('aberto'); p.replaceChildren();
+  document.querySelector('#dica').style.display = 'none';
+  document.querySelector('#palco').classList.remove('pegando', 'sobre');
+}
+
+function dadosValidos(d){
+  try {
+    const txt = v => typeof v === 'string', lista = Array.isArray, sala = id => SALAS_DA_BASE.includes(id);
+    if (!d || !txt(d.versao) || !txt(d.estadoEm) || !txt(d.posicoesEm)) return false;
+    if (!lista(d.nos) || d.nos.length > 400 || !lista(d.ligacoes) || d.ligacoes.length > 800 || !lista(d.hoje)) return false;
+    if (!d.feitos || typeof d.feitos !== 'object' || !d.onde || typeof d.onde !== 'object') return false;
+    const no = new Map();
+    for (const n of d.nos){
+      if (!n || !txt(n.id) || !txt(n.n) || no.has(n.id)) return false;
+      if (!['projeto','item','pessoa','sistema'].includes(n.t)) return false;
+      if (n.e !== undefined && !ESTADOS_DA_BASE.includes(n.e)) return false;
+      if (n.r !== undefined && !txt(n.r)) return false;
+      if (n.d !== undefined && !(lista(n.d) && n.d.every(txt))) return false;
+      if (n.t === 'item' && !sala(n.g)) return false;
+      no.set(n.id, n);
+    }
+    if (!SALAS_DA_BASE.every(id => no.has(id) && no.get(id).t !== 'item')) return false;
+    const temSala = id => sala(id) || (no.has(id) && sala(no.get(id).g));
+    for (const l of d.ligacoes){
+      if (!l || !no.has(l.a) || !no.has(l.b) || (l.nota !== undefined && !txt(l.nota))) return false;
+      if (l.k === 'alimenta'){ if (!sala(l.a) || !sala(l.b)) return false; }
+      else if (l.k === 'depende'){ if (no.get(l.a).t !== 'pessoa' || !temSala(l.b)) return false; }
+      else if (l.k !== 'trava') return false;
+    }
+    if (!d.hoje.every(id => no.has(id) && no.get(id).t === 'item')) return false;
+    for (const id in d.onde){
+      const o = d.onde[id];
+      if (!PESSOAS_DA_BASE.includes(id) || !no.has(id) || !o || !sala(o.sala) || !txt(o.motivo)) return false;
+    }
+    for (const id in d.feitos)
+      if (!lista(d.feitos[id]) || !d.feitos[id].every(f => lista(f) && f.length === 2 && f.every(txt))) return false;
+    return true;
+  } catch (e){ return false; }
+}
+
+function aplica(d){
+  if (!dadosValidos(d)){ console.warn('Base do campus: formato inesperado, fica a cópia que já estava na tela.'); return false; }
+  const antes = {estadoEm: ESTADO_EM, posicoesEm: POSICOES_EM, nos: NOS, ligacoes: LIGACOES, feitos: FEITOS, hoje: HOJE, onde: ONDE};
+  const poe = x => { ESTADO_EM = x.estadoEm; POSICOES_EM = x.posicoesEm; NOS = x.nos; LIGACOES = x.ligacoes; FEITOS = x.feitos; HOJE = x.hoje; ONDE = x.onde; };
+  para();
+  try {
+    const c = JSON.parse(JSON.stringify(d));
+    // a base devolve as chaves em ordem alfabética: repõe a ordem das pessoas
+    c.onde = Object.fromEntries(PESSOAS_DA_BASE.filter(id => c.onde[id]).map(id => [id, c.onde[id]]));
+    poe(c); inicia(); return true;
+  }
+  catch (e){ console.warn('Base do campus: não deu para desenhar os dados novos.', e); para(); poe(antes); inicia(); return false; }
+}
+
+inicia();
+
+(async () => {
+  let db = null;
+  try { db = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; } catch (e){}
+  if (!db) return;
+  let naTela = null;
+  try {
+    db.doc('campus/estado').onSnapshot(snap => {
+      if (!snap.exists) return;
+      const d = snap.data();
+      if (!d || d.versao === naTela) return;
+      if (aplica(d)){ naTela = d.versao; document.querySelector('#aoVivo').hidden = false; }
+    }, e => console.warn('Base do campus indisponível:', e && e.code));
+  } catch (e){ console.warn('Base do campus indisponível.', e); }
+})();
+</script>
+</body>
+</html>
