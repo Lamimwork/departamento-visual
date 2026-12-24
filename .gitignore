@@ -1,0 +1,6 @@
+# Dados de quem usa: nunca vão para o repositório.
+meus-dados*.json
+
+# Protetor de tela: o pacote baixado e o que é compilado.
+protetor/pacotes/
+*.scr
