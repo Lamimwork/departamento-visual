@@ -1,5 +1,14 @@
 # Visual department
 
+[![data-visualization](https://img.shields.io/badge/data--visualization-0f766e)](https://github.com/topics/data-visualization)
+[![canvas](https://img.shields.io/badge/canvas-0f766e)](https://github.com/topics/canvas)
+[![vanilla-js](https://img.shields.io/badge/vanilla--js-0f766e)](https://github.com/topics/vanilla-js)
+[![single-file](https://img.shields.io/badge/single--file-0f766e)](https://github.com/topics/single-file)
+[![isometric](https://img.shields.io/badge/isometric-0f766e)](https://github.com/topics/isometric)
+[![solar-system](https://img.shields.io/badge/solar--system-0f766e)](https://github.com/topics/solar-system)
+[![screensaver](https://img.shields.io/badge/screensaver-0f766e)](https://github.com/topics/screensaver)
+[![project-management](https://img.shields.io/badge/project--management-0f766e)](https://github.com/topics/project-management)
+
 A personal study: one communications department seen in two ways, from the same data model.
 
 | Folder | What it is |
