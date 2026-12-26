@@ -14,25 +14,25 @@ Relance is a personal study of visual management: to see at a glance what is mov
 
 | Folder | What it is |
 | --- | --- |
-| `campus/` | Isometric campus: one island per area, with its task board and its board of what is already done, the people, and what one area sends to another. |
-| `panorama/` | 3D panorama: the same department as a solar system, with the team around a star, the areas as planets, the items as moons and threads linking the areas. |
+| `campus/` | **A Glance at Earth**, the isometric campus: one island per area, with its task board and its board of what is already done, the people, and what one area sends to another. |
+| `panorama/` | **A Glance from Orbit**, the 3D panorama: the same department as a solar system, with the team around a star, the areas as planets, the items as moons and threads linking the areas. |
 | `data/` | `example.json`, the example data both pages show. |
 | `adapt/` | To see your own work in the panorama: the guide you hand to an AI assistant and the checker for the data file. |
 | `screensaver/` | The panorama as a Windows screensaver. |
 
 Each page is a single HTML file, drawn on canvas, with no library. To see one, open the `index.html` of its folder in a browser.
 
-Live: [campus](https://lamimwork.github.io/relance/campus/) and [panorama](https://lamimwork.github.io/relance/panorama/).
+Live: [A Glance at Earth](https://lamimwork.github.io/relance/campus/) and [A Glance from Orbit](https://lamimwork.github.io/relance/panorama/).
 
 ## One project, three pieces
 
-Relance is this repository and [relance-desk](https://github.com/Lamimwork/relance-desk): one project with one goal. Each piece shows the work from a different distance:
+Relance is this repository and [relance-desk](https://github.com/Lamimwork/relance-desk): one project with one goal. Each piece is a glance at the work from a different distance (Earth, Orbit and Desk, for short):
 
 | Piece | Where | Its part |
 | --- | --- | --- |
-| Relance Campus | `campus/` | The team's room: you go in to see what each area has on its boards, who is where and what one area sends to another. |
-| Relance Panorama | `panorama/` | The view from far away: everything at once. It also runs as a screensaver. |
-| Relance Desk | [its own repository](https://github.com/Lamimwork/relance-desk) | The panel on the desk: what needs you right now. |
+| A Glance at Earth | `campus/` | The team's room: you go in to see what each area has on its boards, who is where and what one area sends to another. |
+| A Glance from Orbit | `panorama/` | The view from far away: everything at once. It also runs as a screensaver. |
+| A Glance at my Desk | [its own repository](https://github.com/Lamimwork/relance-desk) | The panel on the desk: what needs you right now. |
 
 ## Use the panorama with your own data
 
