@@ -1,6 +1,6 @@
-# CLAUDE.md — visual-department
+# CLAUDE.md — relance
 
-A personal study of visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. It is one project with [desk-companion](https://github.com/Lamimwork/desk-companion); what each piece is for is in the README, under "One project, three pieces", and nowhere else.
+Relance is a personal study of visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. This repository holds Relance Campus and Relance Panorama; Relance Desk is in [relance-desk](https://github.com/Lamimwork/relance-desk). What each piece is for is in the README, under "One project, three pieces", and nowhere else.
 
 - **Language**: everything in this repository is written in English: the text on the pages, comments, docs, example data and commit messages. Names of functions, variables, CSS classes and element ids are in Portuguese and stay that way; do not rename them. Reply to the maintainer in Brazilian Portuguese.
 - **One data model, two ways of seeing it**: `campus/` and `panorama/` show the same `data/example.json` (`nodes` and `links` in both; `today`, `where` and `done` only in the campus; `core` and `dates` only in the panorama). The ids and the names are the same in both pages.

@@ -1,5 +1,6 @@
-# Visual department
+# Relance
 
+[![relance](https://img.shields.io/badge/relance-0f766e)](https://github.com/topics/relance)
 [![data-visualization](https://img.shields.io/badge/data--visualization-0f766e)](https://github.com/topics/data-visualization)
 [![canvas](https://img.shields.io/badge/canvas-0f766e)](https://github.com/topics/canvas)
 [![vanilla-js](https://img.shields.io/badge/vanilla--js-0f766e)](https://github.com/topics/vanilla-js)
@@ -9,7 +10,7 @@
 [![screensaver](https://img.shields.io/badge/screensaver-0f766e)](https://github.com/topics/screensaver)
 [![project-management](https://img.shields.io/badge/project--management-0f766e)](https://github.com/topics/project-management)
 
-A personal study of visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. Here, one communications department is seen in two ways, from the same data model.
+Relance is a personal study of visual management: to see at a glance what is moving, what is stuck and who has it, without having to ask. The name is Portuguese for "a glance". Here, one communications department is seen in two ways, from the same data model.
 
 | Folder | What it is |
 | --- | --- |
@@ -21,17 +22,17 @@ A personal study of visual management: to see at a glance what is moving, what i
 
 Each page is a single HTML file, drawn on canvas, with no library. To see one, open the `index.html` of its folder in a browser.
 
-Live: [campus](https://lamimwork.github.io/visual-department/campus/) and [panorama](https://lamimwork.github.io/visual-department/panorama/).
+Live: [campus](https://lamimwork.github.io/relance/campus/) and [panorama](https://lamimwork.github.io/relance/panorama/).
 
 ## One project, three pieces
 
-This repository and [desk-companion](https://github.com/Lamimwork/desk-companion) are one project with one goal. Each piece shows the work from a different distance:
+Relance is this repository and [relance-desk](https://github.com/Lamimwork/relance-desk): one project with one goal. Each piece shows the work from a different distance:
 
 | Piece | Where | Its part |
 | --- | --- | --- |
-| Campus | `campus/` | The team's room: you go in to see what each area has on its boards, who is where and what one area sends to another. |
-| Panorama | `panorama/` | The view from far away: everything at once. It also runs as a screensaver. |
-| Desk companion | [its own repository](https://github.com/Lamimwork/desk-companion) | The panel on the desk: what needs you right now. |
+| Relance Campus | `campus/` | The team's room: you go in to see what each area has on its boards, who is where and what one area sends to another. |
+| Relance Panorama | `panorama/` | The view from far away: everything at once. It also runs as a screensaver. |
+| Relance Desk | [its own repository](https://github.com/Lamimwork/relance-desk) | The panel on the desk: what needs you right now. |
 
 ## Use the panorama with your own data
 
